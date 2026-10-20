@@ -30,8 +30,9 @@ type Props = {
   children: ReactNode;
 };
 
-export function Reveal({ as: Tag = "div", variant = "up", delay = 0, className = "", style, children }: Props) {
+export function Reveal({ as, variant = "up", delay = 0, className = "", style, children }: Props) {
   const { ref, visible } = useInView<HTMLElement>();
+  const Tag: ElementType = as ?? (variant === "line" ? "span" : "div");
   const cls = variant === "clip" ? "reveal-clip" : variant === "line" ? "reveal-line" : "reveal";
   return (
     <Tag
