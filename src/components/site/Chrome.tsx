@@ -71,7 +71,7 @@ export function Nav() {
 
 export function Footer() {
   return (
-    <footer className="grain relative overflow-hidden bg-ink pt-40 text-cream curve-top -mt-24">
+    <footer className="grain relative overflow-hidden bg-ink pt-32 text-cream">
       <div className="mx-auto max-w-[1400px] px-6 md:px-12">
         <p className="script text-5xl text-gold md:text-7xl">Come as you are</p>
         <h2 className="mt-4 max-w-4xl font-display text-5xl leading-[0.95] md:text-8xl">

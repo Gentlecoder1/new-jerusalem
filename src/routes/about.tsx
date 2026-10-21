@@ -52,7 +52,7 @@ function About() {
       <section className="grain relative bg-ink py-40 text-cream slant-top slant-bottom">
         <div className="mx-auto grid max-w-[1400px] gap-20 px-6 md:grid-cols-2 md:px-12">
           <div className="relative hidden h-[900px] md:block">
-            <Reveal variant="clip" className="arch absolute left-0 top-0 h-[520px] w-[60%]">
+            <Reveal variant="clip" className="absolute left-0 top-0 h-[520px] w-[60%]">
               <img src={choir} alt="" loading="lazy" className="h-full w-full object-cover" />
             </Reveal>
             <Reveal variant="clip" delay={200} className="absolute bottom-0 right-0 aspect-[4/3] w-[70%]">
@@ -98,7 +98,7 @@ function About() {
       {/* Leadership */}
       <section className="mx-auto max-w-[1400px] px-6 pb-56 pt-32 md:px-12">
         <div className="grid items-center gap-16 md:grid-cols-12">
-          <Reveal variant="clip" className="arch md:col-span-5 aspect-[3/4]">
+          <Reveal variant="clip" className="md:col-span-5 aspect-[3/4]">
             <img src={pastor} alt="Pastor Daniel Okafor" loading="lazy" className="h-full w-full object-cover" />
           </Reveal>
           <div className="md:col-span-6 md:col-start-7">
