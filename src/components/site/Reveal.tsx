@@ -8,7 +8,7 @@ export function useInView<T extends Element>(threshold = 0.18) {
     if (!el) return;
     const io = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting) {
+        if (e?.isIntersecting) {
           setVisible(true);
           io.disconnect();
         }

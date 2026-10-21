@@ -44,7 +44,7 @@ function Hero() {
       ))}
       <div className="veil absolute inset-0" />
       <div className="relative mx-auto flex h-full max-w-[1400px] flex-col justify-end px-6 pb-24 md:px-12">
-        <p key={i} className="script rise text-5xl text-gold md:text-7xl">{slides[i].line}</p>
+        <p key={i} className="script rise text-5xl text-gold md:text-7xl">{slides[i]?.line}</p>
         <h1 className="rise mt-2 font-display text-[16vw] leading-[0.82] md:text-[11vw]" style={{ animationDelay: "200ms" }}>
           Grace <em className="font-light">Haven</em>
         </h1>
@@ -98,7 +98,7 @@ function Home() {
             </Reveal>
           </div>
           <div className="relative h-[620px] md:col-span-7 md:h-[760px]">
-            <Reveal variant="clip" className="arch absolute right-0 top-0 h-[78%] w-[58%] shadow-lift">
+            <Reveal variant="clip" className="absolute right-0 top-0 h-[78%] w-[58%] shadow-lift">
               <img src={pastor} alt="Pastor Daniel holding a bible" loading="lazy" className="h-full w-full object-cover" />
             </Reveal>
             <Reveal variant="clip" delay={250} className="absolute bottom-0 left-0 aspect-square w-[46%] shadow-lift">
@@ -164,27 +164,27 @@ function Home() {
         </div>
       </section>
 
-      {/* Ministries — arch gallery, mixed heights */}
-      <section className="bg-secondary py-32 curve-top">
-        <div className="mx-auto max-w-[1400px] px-6 pt-16 md:px-12">
-          <Reveal className="text-center">
-            <p className="script text-6xl text-clay">find your place</p>
-            <h2 className="font-display text-6xl md:text-8xl">Life together</h2>
+      {/* Ministries — bento grid */}
+      <section className="bg-secondary py-32">
+        <div className="mx-auto max-w-[1400px] px-6 md:px-12">
+          <Reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <h2 className="font-display text-6xl leading-none md:text-8xl">Life <em className="text-clay">together</em></h2>
+            <p className="max-w-sm text-muted-foreground">Ministries for every season of life — find the people you'll grow with.</p>
           </Reveal>
-          <div className="mt-24 grid gap-8 md:grid-cols-4 md:items-end">
+          <div className="mt-20 grid auto-rows-[220px] grid-cols-2 gap-4 md:grid-cols-4 md:auto-rows-[240px]">
             {[
-              { img: choir, name: "Worship & Arts", h: "h-[520px]" },
-              { img: youth, name: "Youth Collective", h: "h-[340px]" },
-              { img: baptism, name: "New Life", h: "h-[600px]" },
-              { img: hero3, name: "Community Groups", h: "h-[420px]" },
+              { img: choir, name: "Worship & Arts", cls: "col-span-2 row-span-2 md:col-span-2 md:row-span-3" },
+              { img: youth, name: "Youth Collective", cls: "col-span-2 md:col-span-2" },
+              { img: baptism, name: "New Life", cls: "row-span-2" },
+              { img: candle, name: "Prayer", cls: "" },
+              { img: hero3, name: "Community Groups", cls: "col-span-2 md:col-span-1 md:row-span-1" },
             ].map((m, n) => (
-              <Reveal key={m.name} delay={n * 120} className={n % 2 ? "md:mb-24" : ""}>
-                <div className="group cursor-pointer">
-                  <div className={`${n % 2 ? "" : "arch"} relative ${m.h} overflow-hidden`}>
-                    <img src={m.img} alt={m.name} loading="lazy" className="h-full w-full object-cover grayscale-[40%] transition-all duration-1000 group-hover:scale-105 group-hover:grayscale-0" />
-                    <div className="absolute inset-0 bg-ink/0 transition-colors duration-700 group-hover:bg-ink/20" />
-                  </div>
-                  <p className="mt-6 font-display text-3xl italic transition-colors group-hover:text-clay">{m.name}</p>
+              <Reveal key={m.name} variant="clip" delay={n * 120} className={`group relative cursor-pointer overflow-hidden ${m.cls}`}>
+                <img src={m.img} alt={m.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1.4s] group-hover:scale-110" />
+                <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-6 text-cream">
+                  <p className="font-display text-3xl italic md:text-4xl">{m.name}</p>
+                  <span className="eyebrow translate-y-3 opacity-0 transition-all duration-700 group-hover:translate-y-0 group-hover:opacity-100">Join</span>
                 </div>
               </Reveal>
             ))}

@@ -83,27 +83,34 @@ function Giving() {
         </div>
       </section>
 
-      {/* Impact — mixed ratio images with numbers */}
-      <section className="bg-secondary pb-56 pt-40 curve-top">
+      {/* Impact — bento grid */}
+      <section className="bg-secondary pb-40 pt-32">
         <div className="mx-auto max-w-[1400px] px-6 md:px-12">
-          <Reveal className="text-center">
-            <p className="script text-6xl text-clay">your gifts at work</p>
-            <h2 className="font-display text-6xl md:text-8xl">This year, together</h2>
+          <Reveal>
+            <h2 className="font-display text-6xl md:text-8xl">This year, <em className="text-clay">together</em></h2>
           </Reveal>
-          <div className="mt-24 grid gap-10 md:grid-cols-3 md:items-start">
-            {[
-              { img: hero3, n: "12,400", l: "meals shared with neighbours", r: "aspect-[4/5]" },
-              { img: youth, n: "860", l: "young people mentored weekly", r: "aspect-[4/3] md:mt-32" },
-              { img: baptism, n: "214", l: "new lives baptised", r: "arch aspect-[2/3]" },
-            ].map((x, n) => (
-              <Reveal key={x.l} delay={n * 150} className={x.r.includes("mt-32") ? "md:mt-32" : ""}>
-                <div className={`${x.r.replace("md:mt-32", "")} overflow-hidden`}>
-                  <img src={x.img} alt="" loading="lazy" className="h-full w-full object-cover" />
-                </div>
-                <p className="mt-8 font-display text-7xl text-clay">{x.n}</p>
-                <p className="mt-2 text-lg text-muted-foreground">{x.l}</p>
-              </Reveal>
-            ))}
+          <div className="mt-20 grid auto-rows-[200px] grid-cols-2 gap-4 md:grid-cols-4">
+            <Reveal variant="clip" className="col-span-2 row-span-2 overflow-hidden">
+              <img src={hero3} alt="" loading="lazy" className="h-full w-full object-cover" />
+            </Reveal>
+            <Reveal className="flex flex-col justify-end bg-ink p-8 text-cream">
+              <p className="font-display text-6xl text-gold">12,400</p>
+              <p className="mt-2 text-cream/70">meals shared</p>
+            </Reveal>
+            <Reveal variant="clip" delay={150} className="row-span-2 overflow-hidden">
+              <img src={baptism} alt="" loading="lazy" className="h-full w-full object-cover" />
+            </Reveal>
+            <Reveal delay={100} className="flex flex-col justify-end bg-gold p-8 text-ink">
+              <p className="font-display text-6xl">214</p>
+              <p className="mt-2">new lives baptised</p>
+            </Reveal>
+            <Reveal variant="clip" delay={200} className="col-span-2 overflow-hidden md:col-span-3">
+              <img src={youth} alt="" loading="lazy" className="h-full w-full object-cover" />
+            </Reveal>
+            <Reveal delay={150} className="col-span-2 flex flex-col justify-end border border-border p-8 md:col-span-1">
+              <p className="font-display text-6xl text-clay">860</p>
+              <p className="mt-2 text-muted-foreground">young people mentored</p>
+            </Reveal>
           </div>
           <Reveal className="mx-auto mt-32 max-w-3xl border-t border-border pt-12 text-center">
             <p className="eyebrow text-clay">Other ways to give</p>
