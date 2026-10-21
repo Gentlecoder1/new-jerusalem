@@ -113,7 +113,7 @@ function About() {
           </div>
         </div>
         <div className="mt-32 grid grid-cols-2 gap-6 md:grid-cols-4">
-          {[
+          {([
             [candle, "Rev. Ada Nwosu", "Associate Pastor", "aspect-square"],
             [baptism, "Tunde Bakare", "Worship Director", "aspect-[3/4] md:mt-16"],
             [hero3, "Grace Eze", "Community Life", "aspect-[4/5]"],
