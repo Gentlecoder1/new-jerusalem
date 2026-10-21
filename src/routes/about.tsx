@@ -8,6 +8,7 @@ import candle from "@/assets/candle.jpg";
 import hero3 from "@/assets/hero-3.jpg";
 import { Reveal, Parallax } from "@/components/site/Reveal";
 import { PageHero, Marquee } from "@/components/site/Chrome";
+import { BeliefsScroller } from "@/components/site/BeliefsScroller";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -71,27 +72,10 @@ function About() {
         </div>
       </section>
 
-      {/* Beliefs — numbered folded cards */}
-      <section className="mx-auto max-w-[1400px] px-6 py-32 md:px-12">
-        <h2 className="font-display text-6xl md:text-8xl">
-          <Reveal variant="line">What we</Reveal>
-          <Reveal variant="line" delay={120}><em className="text-clay">believe</em></Reveal>
-        </h2>
-        <div className="mt-20 grid gap-px bg-border md:grid-cols-2">
-          {beliefs.map(([t, d], n) => (
-            <Reveal key={t} delay={n * 100} className="bg-background">
-              <div className="group relative overflow-hidden p-12 md:p-16">
-                <div className="absolute inset-0 origin-bottom scale-y-0 bg-ink transition-transform duration-700 ease-out group-hover:scale-y-100" />
-                <div className="relative transition-colors duration-700 group-hover:text-cream">
-                  <span className="font-display text-xl italic text-clay group-hover:text-gold">0{n + 1}</span>
-                  <h3 className="mt-6 font-display text-5xl">{t}</h3>
-                  <p className="mt-4 max-w-sm text-muted-foreground transition-colors duration-700 group-hover:text-cream/70">{d}</p>
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
+      {/* Beliefs — pinned horizontal scroll */}
+      <BeliefsScroller
+        items={beliefs.map(([title, text], n) => ({ title, text, image: [candle, baptism, choir, youth][n] }))}
+      />
 
       <Marquee words={["Faith", "Hope", "Love"]} />
 
