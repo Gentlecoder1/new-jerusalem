@@ -44,7 +44,7 @@ function Hero() {
       ))}
       <div className="veil absolute inset-0" />
       <div className="relative mx-auto flex h-full max-w-[1400px] flex-col justify-end px-6 pb-24 md:px-12">
-        <p key={i} className="script rise text-5xl text-gold md:text-7xl">{slides[i].line}</p>
+        <p key={i} className="script rise text-5xl text-gold md:text-7xl">{slides[i]?.line}</p>
         <h1 className="rise mt-2 font-display text-[16vw] leading-[0.82] md:text-[11vw]" style={{ animationDelay: "200ms" }}>
           Grace <em className="font-light">Haven</em>
         </h1>
@@ -98,7 +98,7 @@ function Home() {
             </Reveal>
           </div>
           <div className="relative h-[620px] md:col-span-7 md:h-[760px]">
-            <Reveal variant="clip" className="arch absolute right-0 top-0 h-[78%] w-[58%] shadow-lift">
+            <Reveal variant="clip" className="absolute right-0 top-0 h-[78%] w-[58%] shadow-lift">
               <img src={pastor} alt="Pastor Daniel holding a bible" loading="lazy" className="h-full w-full object-cover" />
             </Reveal>
             <Reveal variant="clip" delay={250} className="absolute bottom-0 left-0 aspect-square w-[46%] shadow-lift">

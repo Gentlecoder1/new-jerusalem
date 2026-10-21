@@ -118,7 +118,7 @@ function About() {
             [baptism, "Tunde Bakare", "Worship Director", "aspect-[3/4] md:mt-16"],
             [hero3, "Grace Eze", "Community Life", "aspect-[4/5]"],
             [youth, "Samuel Ade", "Youth Pastor", "aspect-[2/3] md:mt-24"],
-          ].map(([img, name, role, cls], n) => (
+          ] as string[][]).map(([img, name, role, cls = ""], n) => (
             <Reveal key={name} delay={n * 120} className={cls.includes("mt") ? cls.split(" ").slice(1).join(" ") : ""}>
               <div className={`${cls.split(" ")[0]} overflow-hidden`}>
                 <Parallax speed={0.06}>
