@@ -74,7 +74,7 @@ function About() {
 
       {/* Beliefs — pinned horizontal scroll */}
       <BeliefsScroller
-        items={beliefs.map(([title, text], n) => ({ title, text, image: [candle, baptism, choir, youth][n] }))}
+        items={beliefs.map(([title, text], n) => ({ title: title ?? "", text: text ?? "", image: [candle, baptism, choir, youth][n] ?? candle }))}
       />
 
       <Marquee words={["Faith", "Hope", "Love"]} />
