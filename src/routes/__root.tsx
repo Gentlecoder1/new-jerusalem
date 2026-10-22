@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Nav, Footer } from "../components/site/Chrome";
+import { ComeAsYouAre } from "../components/site/ComeAsYouAre";
 
 function NotFoundComponent() {
   return (
@@ -123,6 +124,7 @@ function RootComponent() {
       <Nav />
       <main>
         <Outlet />
+        <ComeAsYouAre />
       </main>
       <Footer />
     </QueryClientProvider>

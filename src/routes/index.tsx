@@ -217,7 +217,7 @@ function Home() {
       </section>
 
       {/* Events teaser — editorial list */}
-      <section className="mx-auto max-w-[1400px] px-6 pb-56 pt-32 md:px-12">
+      <section className="mx-auto max-w-[1400px] px-6 pb-32 pt-32 md:px-12">
         <div className="grid gap-16 md:grid-cols-12">
           <div className="md:col-span-4">
             <Reveal><p className="eyebrow text-clay">What's ahead</p></Reveal>
