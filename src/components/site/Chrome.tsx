@@ -45,7 +45,7 @@ export function Nav() {
                 {l.label}
               </Link>
             ))}
-            <Link to="/giving" className="eyebrow rounded-full border border-gold/60 px-5 py-2.5 text-gold-soft transition-colors hover:bg-gold hover:text-ink">
+            <Link to="/visit" className="eyebrow rounded-full border border-gold/60 px-5 py-2.5 text-gold-soft transition-colors hover:bg-gold hover:text-ink">
               Plan a visit
             </Link>
           </nav>
@@ -127,8 +127,8 @@ export function PageHero({ image, eyebrow, title, script }: { image: string; eye
 export function Marquee({ words }: { words: string[] }) {
   const row = [...words, ...words, ...words, ...words];
   return (
-    <div className="overflow-hidden border-y border-border py-8">
-      <div className="marquee flex w-max gap-12 whitespace-nowrap font-display text-5xl italic md:text-5xl">
+    <div className="overflow-hidden border-y border-border py-5">
+      <div className="marquee flex w-max gap-10 whitespace-nowrap font-display text-2xl italic md:text-3xl">
         {row.map((w, i) => (
           <span key={i} className={i % 2 ? "text-gold" : ""}>
             {w} <span className="mx-6 text-gold">—</span>

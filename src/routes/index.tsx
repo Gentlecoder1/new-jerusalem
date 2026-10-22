@@ -56,7 +56,7 @@ function Hero() {
             A church in the heart of Lagos where weary souls find rest, faith finds roots, and every story is welcome.
           </p>
           <div className="flex items-center gap-8">
-            <Link to="/about" className="eyebrow rounded-full bg-gold px-8 py-4 text-ink transition-transform hover:scale-105">
+            <Link to="/visit" className="eyebrow rounded-full bg-gold px-8 py-4 text-ink transition-transform hover:scale-105">
               Plan your visit
             </Link>
             <Link to="/sermons" className="eyebrow link-draw pb-1">Watch online</Link>
