@@ -8,6 +8,9 @@ import choir from "@/assets/choir.jpg";
 import candle from "@/assets/candle.jpg";
 import youth from "@/assets/youth.jpg";
 import baptism from "@/assets/baptism.jpg";
+import worship from "@/assets/worship.jpg";
+import study from "@/assets/study.jpg";
+import fellowship from "@/assets/fellowship.jpg";
 import { Reveal, Parallax } from "@/components/site/Reveal";
 import { Marquee } from "@/components/site/Chrome";
 
@@ -113,24 +116,30 @@ function Home() {
 
       <Marquee words={["Worship", "Word", "Wonder", "Welcome"]} />
 
-      {/* Service times — dark slanted band */}
-      <section className="grain relative mt-24 bg-ink py-48 text-cream slant-top slant-bottom">
-        <div className="mx-auto grid max-w-[1400px] gap-16 px-6 md:grid-cols-3 md:px-12">
-          {[
-            { day: "Sunday", time: "8:00 AM", name: "First Light", note: "Quiet, liturgical, reflective" },
-            { day: "Sunday", time: "10:30 AM", name: "Celebration", note: "Full band, kids church, coffee after" },
-            { day: "Wednesday", time: "6:30 PM", name: "Midweek", note: "Prayer, teaching & small tables" },
-          ].map((s, n) => (
-            <Reveal key={s.name} delay={n * 150} className={n === 1 ? "md:translate-y-20" : ""}>
-              <div className="group border-t border-gold/40 pt-8">
-                <p className="eyebrow text-gold-soft">{s.day}</p>
-                <p className="mt-4 font-display text-5xl md:text-6xl transition-colors duration-500 group-hover:text-gold">{s.time}</p>
-                <p className="mt-4 font-display text-3xl italic">{s.name}</p>
-                <p className="mt-2 text-cream/60">{s.note}</p>
-              </div>
-            </Reveal>
-          ))}
+      {/* Weekly gatherings — alternating full-bleed rows */}
+      <section className="grain relative mt-24 bg-ink text-cream">
+        <div className="mx-auto max-w-[1400px] px-6 pb-16 pt-28 md:px-12">
+          <p className="eyebrow text-gold-soft">Every week</p>
+          <h2 className="mt-4 font-display text-4xl md:text-5xl">Three ways to <em className="text-gold">gather</em></h2>
         </div>
+        {[
+          { day: "Sunday", time: "8:00 & 10:30 AM", name: "Worship & Teachings", note: "Heartfelt worship and a message from God's word for the whole family, with kids church in both services.", img: worship },
+          { day: "Wednesday", time: "6:30 PM", name: "Bible Study & Prayers", note: "An evening around open Bibles — honest questions, careful teaching and time to pray for one another.", img: study },
+          { day: "Friday", time: "6:00 PM", name: "Fellowship & Care", note: "Shared meals, laughter and real friendship. A night to be known, cared for and to care for others.", img: fellowship },
+        ].map((s, n) => (
+          <div key={s.name} className="grid min-h-[70vh] md:grid-cols-2">
+            <div className={`flex items-center px-6 py-16 md:px-16 ${n % 2 ? "md:order-2" : ""}`}>
+              <Reveal className="max-w-md">
+                <p className="eyebrow text-gold-soft">{s.day} · {s.time}</p>
+                <h3 className="mt-5 font-display text-4xl md:text-5xl">{s.name}</h3>
+                <p className="mt-5 leading-relaxed text-cream/70">{s.note}</p>
+              </Reveal>
+            </div>
+            <Reveal variant="clip" className={`relative min-h-[50vh] overflow-hidden ${n % 2 ? "md:order-1" : ""}`}>
+              <img src={s.img} alt={s.name} loading="lazy" width={1280} height={960} className="absolute inset-0 h-full w-full object-cover" />
+            </Reveal>
+          </div>
+        ))}
       </section>
 
       {/* Sermons — sticky stacking cards */}
