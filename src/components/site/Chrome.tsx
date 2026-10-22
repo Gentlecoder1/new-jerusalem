@@ -45,7 +45,7 @@ export function Nav() {
                 {l.label}
               </Link>
             ))}
-            <Link to="/giving" className="eyebrow rounded-full border border-gold/60 px-5 py-2.5 text-gold-soft transition-colors hover:bg-gold hover:text-ink">
+            <Link to="/visit" className="eyebrow rounded-full border border-gold/60 px-5 py-2.5 text-gold-soft transition-colors hover:bg-gold hover:text-ink">
               Plan a visit
             </Link>
           </nav>
@@ -60,7 +60,7 @@ export function Nav() {
         }`}
       >
         {links.map((l) => (
-          <Link key={l.to} to={l.to} className="font-display text-6xl italic">
+          <Link key={l.to} to={l.to} className="font-display text-5xl italic">
             {l.label}
           </Link>
         ))}
@@ -69,37 +69,47 @@ export function Nav() {
   );
 }
 
+const socials = [
+  { label: "Facebook", href: "https://facebook.com" },
+  { label: "Instagram", href: "https://instagram.com" },
+  { label: "YouTube", href: "https://youtube.com" },
+  { label: "X", href: "https://x.com" },
+];
+
 export function Footer() {
   return (
-    <footer className="grain relative overflow-hidden bg-ink pt-32 text-cream">
+    <footer className="grain relative overflow-hidden bg-ink pt-20 text-cream">
       <div className="mx-auto max-w-[1400px] px-6 md:px-12">
-        <p className="script text-5xl text-gold md:text-7xl">Come as you are</p>
-        <h2 className="mt-4 max-w-4xl font-display text-5xl leading-[0.95] md:text-8xl">
-          There is a seat saved <em className="text-gold-gradient">for you</em> this Sunday.
-        </h2>
-        <div className="mt-20 grid gap-12 border-t border-cream/15 py-16 md:grid-cols-4">
+        <div className="grid gap-12 py-12 md:grid-cols-3">
           <div>
             <p className="eyebrow text-gold-soft">Visit</p>
-            <p className="mt-4 text-cream/75">24 Covenant Avenue<br />Ikoyi, Lagos</p>
-          </div>
-          <div>
-            <p className="eyebrow text-gold-soft">Gather</p>
-            <p className="mt-4 text-cream/75">Sundays · 8:00 & 10:30 AM<br />Wednesdays · 6:30 PM</p>
-          </div>
-          <div>
-            <p className="eyebrow text-gold-soft">Write</p>
-            <p className="mt-4 text-cream/75">hello@gracehaven.church<br />+234 800 000 0000</p>
+            <p className="mt-4 font-display text-2xl italic">@ Grace Haven Church</p>
+            <p className="mt-2 text-cream/75">24 Covenant Avenue<br />Ikoyi, Lagos</p>
           </div>
           <div className="flex flex-col gap-2">
             <p className="eyebrow text-gold-soft">Explore</p>
-            {links.map((l) => (
-              <Link key={l.to} to={l.to} className="link-draw w-fit text-cream/75 hover:text-cream">
-                {l.label}
-              </Link>
-            ))}
+            <div className="mt-2 flex flex-col gap-2">
+              {[...links, { to: "/visit", label: "Plan a visit" } as const].map((l) => (
+                <Link key={l.to} to={l.to} className="link-draw w-fit text-cream/75 hover:text-cream">
+                  {l.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+          <div>
+            <p className="eyebrow text-gold-soft">Contact</p>
+            <p className="mt-4 text-cream/75">hello@gracehaven.church<br />+234 800 000 0000</p>
+            <p className="eyebrow mt-10 text-gold-soft">Socials</p>
+            <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+              {socials.map((s) => (
+                <a key={s.label} href={s.href} target="_blank" rel="noreferrer" className="link-draw text-cream/75 hover:text-cream">
+                  {s.label}
+                </a>
+              ))}
+            </div>
           </div>
         </div>
-        <div className="flex flex-col justify-between gap-2 pb-10 text-xs text-cream/40 md:flex-row">
+        <div className="flex flex-col justify-between gap-2 border-t border-cream/15 py-8 text-xs text-cream/40 md:flex-row">
           <span>© {new Date().getFullYear()} Grace Haven Church</span>
           <span className="italic">“The Lord is my shepherd; I shall not want.”</span>
         </div>
@@ -115,8 +125,8 @@ export function PageHero({ image, eyebrow, title, script }: { image: string; eye
       <div className="veil absolute inset-0" />
       <div className="relative mx-auto w-full max-w-[1400px] px-6 pb-[12vw] md:px-12">
         <p className="eyebrow rise text-gold-soft">{eyebrow}</p>
-        <p className="script rise mt-4 text-5xl text-gold md:text-7xl" style={{ animationDelay: "150ms" }}>{script}</p>
-        <h1 className="rise max-w-5xl font-display text-6xl leading-[0.9] md:text-[9rem]" style={{ animationDelay: "300ms" }}>
+        <p className="script rise mt-4 text-5xl text-gold md:text-5xl" style={{ animationDelay: "150ms" }}>{script}</p>
+        <h1 className="rise max-w-5xl font-display text-5xl leading-[0.9] md:text-7xl" style={{ animationDelay: "300ms" }}>
           {title}
         </h1>
       </div>
@@ -127,8 +137,8 @@ export function PageHero({ image, eyebrow, title, script }: { image: string; eye
 export function Marquee({ words }: { words: string[] }) {
   const row = [...words, ...words, ...words, ...words];
   return (
-    <div className="overflow-hidden border-y border-border py-8">
-      <div className="marquee flex w-max gap-12 whitespace-nowrap font-display text-5xl italic md:text-7xl">
+    <div className="overflow-hidden border-y border-border py-5">
+      <div className="marquee flex w-max gap-10 whitespace-nowrap font-display text-2xl italic md:text-3xl">
         {row.map((w, i) => (
           <span key={i} className={i % 2 ? "text-gold" : ""}>
             {w} <span className="mx-6 text-gold">—</span>

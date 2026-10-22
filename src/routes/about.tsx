@@ -43,7 +43,7 @@ function About() {
 
       <section className="mx-auto max-w-[1400px] px-6 py-32 md:px-12">
         <Reveal>
-          <p className="max-w-5xl font-display text-4xl leading-snug md:text-6xl">
+          <p className="max-w-5xl font-display text-4xl leading-snug md:text-5xl">
             We began as twelve friends and a borrowed living room. Today we are a family of thousands — still <em className="text-clay">gathering around the same simple hope.</em>
           </p>
         </Reveal>
@@ -64,7 +64,7 @@ function About() {
             <p className="eyebrow text-gold-soft">The journey</p>
             {timeline.map(([y, t], n) => (
               <Reveal key={y} delay={n * 120} className="border-b border-cream/15 py-10">
-                <p className="font-display text-8xl italic text-gold-gradient">{y}</p>
+                <p className="font-display text-6xl italic text-gold-gradient">{y}</p>
                 <p className="mt-2 max-w-sm text-lg text-cream/70">{t}</p>
               </Reveal>
             ))}
@@ -79,15 +79,41 @@ function About() {
 
       <Marquee words={["Faith", "Hope", "Love"]} />
 
+      {/* Testimonies */}
+      <section className="bg-secondary py-28">
+        <div className="mx-auto max-w-[1400px] px-6 md:px-12">
+          <Reveal><p className="eyebrow text-clay">Testimonies</p></Reveal>
+          <h2 className="mt-4 font-display text-4xl md:text-5xl">Stories of <em className="text-clay">grace</em></h2>
+          <div className="mt-16 grid gap-6 md:grid-cols-3">
+            {[
+              ["I walked in grieving and unsure of God. Two years later I lead a prayer table every Wednesday.", "Chioma A.", "Member since 2022", baptism],
+              ["My family found more than a church — we found aunties, uncles and friends for our children.", "Kunle & Bisi O.", "Members since 2018", hero3],
+              ["Friday fellowship pulled me out of a lonely season. I finally feel known here.", "Emeka N.", "Member since 2024", youth],
+            ].map(([q, name, since, img], n) => (
+              <Reveal key={name} delay={n * 120} className={n === 1 ? "md:mt-12" : ""}>
+                <figure className="flex h-full flex-col justify-between bg-card p-8 shadow-lift">
+                  <blockquote className="font-display text-2xl italic leading-snug">“{q}”</blockquote>
+                  <figcaption className="mt-8 flex items-center gap-4">
+                    <img src={img} alt={name} loading="lazy" className="h-14 w-14 rounded-full object-cover" />
+                    <span><span className="block font-display text-xl">{name}</span><span className="eyebrow text-muted-foreground">{since}</span></span>
+                  </figcaption>
+                </figure>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+
       {/* Leadership */}
-      <section className="mx-auto max-w-[1400px] px-6 pb-56 pt-32 md:px-12">
+      <section className="mx-auto max-w-[1400px] px-6 pb-32 pt-32 md:px-12">
         <div className="grid items-center gap-16 md:grid-cols-12">
           <Reveal variant="clip" className="md:col-span-5 aspect-[3/4]">
             <img src={pastor} alt="Pastor Daniel Okafor" loading="lazy" className="h-full w-full object-cover" />
           </Reveal>
           <div className="md:col-span-6 md:col-start-7">
             <p className="eyebrow text-clay">Lead pastor</p>
-            <h2 className="mt-4 font-display text-6xl md:text-7xl">Daniel Okafor</h2>
+            <h2 className="mt-4 font-display text-5xl md:text-5xl">Daniel Okafor</h2>
             <Reveal delay={150}>
               <p className="mt-8 text-lg leading-relaxed text-muted-foreground">
                 Daniel has served Grace Haven for eighteen years. A teacher at heart, he loves long walks, slow coffee and helping people discover that the gospel is truly good news.
