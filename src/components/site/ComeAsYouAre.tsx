@@ -30,7 +30,7 @@ export function ComeAsYouAre() {
   }, []);
 
   return (
-    <section ref={wrap} className="flex h-screen items-center justify-center overflow-hidden bg-background py-6">
+    <section ref={wrap} className="flex h-screen items-center justify-center overflow-hidden bg-background">
       <div ref={box} className="relative flex h-[60%] w-[72%] items-center justify-center overflow-hidden rounded-[32px] bg-ink text-cream">
         <img ref={img} src={hero1} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-0" />
         <div className="relative px-6 text-center">
