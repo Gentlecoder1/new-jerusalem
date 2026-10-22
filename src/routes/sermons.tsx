@@ -52,7 +52,7 @@ function Sermons() {
           </Reveal>
           <div className="md:col-span-4">
             <p className="eyebrow text-clay">Latest · Series “Unseen”</p>
-            <h2 className="mt-4 font-display text-6xl leading-none">The Weight of Glory</h2>
+            <h2 className="mt-4 font-display text-5xl leading-none">The Weight of Glory</h2>
             <p className="mt-6 text-muted-foreground">2 Corinthians 4:16–18. What if the things we cannot see are more real than the things we can?</p>
             <p className="script mt-8 text-4xl text-clay">Pastor Daniel</p>
           </div>
@@ -63,7 +63,7 @@ function Sermons() {
       <section className="grain bg-ink pb-56 pt-40 text-cream slant-top">
         <div className="mx-auto max-w-[1400px] px-6 md:px-12">
           <div className="flex flex-wrap items-end justify-between gap-8">
-            <h2 className="font-display text-6xl md:text-8xl"><em>The archive</em></h2>
+            <h2 className="font-display text-5xl md:text-6xl"><em>The archive</em></h2>
             <div className="flex flex-wrap gap-2">
               {series.map((s) => (
                 <button

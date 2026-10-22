@@ -44,8 +44,8 @@ function Hero() {
       ))}
       <div className="veil absolute inset-0" />
       <div className="relative mx-auto flex h-full max-w-[1400px] flex-col justify-end px-6 pb-24 md:px-12">
-        <p key={i} className="script rise text-5xl text-gold md:text-7xl">{slides[i]?.line}</p>
-        <h1 className="rise mt-2 font-display text-[16vw] leading-[0.82] md:text-[11vw]" style={{ animationDelay: "200ms" }}>
+        <p key={i} className="script rise text-5xl text-gold md:text-5xl">{slides[i]?.line}</p>
+        <h1 className="rise mt-2 font-display text-[12vw] leading-[0.82] md:text-[7vw]" style={{ animationDelay: "200ms" }}>
           Grace <em className="font-light">Haven</em>
         </h1>
         <div className="rise mt-10 flex flex-col justify-between gap-8 md:flex-row md:items-end" style={{ animationDelay: "500ms" }}>
@@ -85,7 +85,7 @@ function Home() {
         <div className="grid items-center gap-16 md:grid-cols-12">
           <div className="md:col-span-5">
             <Reveal><p className="eyebrow text-clay">Welcome home</p></Reveal>
-            <h2 className="mt-6 font-display text-5xl leading-[0.95] md:text-7xl">
+            <h2 className="mt-6 font-display text-5xl leading-[0.95] md:text-5xl">
               <Reveal variant="line">We are a people</Reveal>
               <Reveal variant="line" delay={120}>being <em className="text-clay">made whole</em></Reveal>
               <Reveal variant="line" delay={240}>by grace.</Reveal>
@@ -105,7 +105,7 @@ function Home() {
               <img src={candle} alt="Candle held in worship" loading="lazy" className="h-full w-full object-cover" />
             </Reveal>
             <Parallax speed={0.2} className="absolute bottom-[18%] right-[4%]">
-              <p className="script text-7xl text-gold md:text-8xl">since 1991</p>
+              <p className="script text-5xl text-gold md:text-6xl">since 1991</p>
             </Parallax>
           </div>
         </div>
@@ -124,7 +124,7 @@ function Home() {
             <Reveal key={s.name} delay={n * 150} className={n === 1 ? "md:translate-y-20" : ""}>
               <div className="group border-t border-gold/40 pt-8">
                 <p className="eyebrow text-gold-soft">{s.day}</p>
-                <p className="mt-4 font-display text-7xl md:text-8xl transition-colors duration-500 group-hover:text-gold">{s.time}</p>
+                <p className="mt-4 font-display text-5xl md:text-6xl transition-colors duration-500 group-hover:text-gold">{s.time}</p>
                 <p className="mt-4 font-display text-3xl italic">{s.name}</p>
                 <p className="mt-2 text-cream/60">{s.note}</p>
               </div>
@@ -136,7 +136,7 @@ function Home() {
       {/* Sermons — sticky stacking cards */}
       <section className="mx-auto max-w-[1400px] px-6 py-32 md:px-12">
         <div className="mb-20 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <h2 className="font-display text-6xl leading-none md:text-8xl">
+          <h2 className="font-display text-5xl leading-none md:text-6xl">
             <Reveal variant="line">Recent</Reveal>
             <Reveal variant="line" delay={120}><em className="text-clay">messages</em></Reveal>
           </h2>
@@ -148,7 +148,7 @@ function Home() {
               <Link to="/sermons" className="group grid overflow-hidden bg-ink text-cream shadow-lift md:grid-cols-5" style={{ transform: `rotate(${(n - 1) * 0.6}deg)` }}>
                 <div className="relative h-72 overflow-hidden md:col-span-3 md:h-[440px]">
                   <img src={s.img} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-[1.6s] group-hover:scale-110" />
-                  <span className="absolute left-6 top-6 font-display text-8xl italic text-cream/90">0{n + 1}</span>
+                  <span className="absolute left-6 top-6 font-display text-6xl italic text-cream/90">0{n + 1}</span>
                 </div>
                 <div className="flex flex-col justify-between p-10 md:col-span-2">
                   <p className="eyebrow text-gold-soft">{s.series} · {s.date}</p>
@@ -168,7 +168,7 @@ function Home() {
       <section className="bg-secondary py-32">
         <div className="mx-auto max-w-[1400px] px-6 md:px-12">
           <Reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <h2 className="font-display text-6xl leading-none md:text-8xl">Life <em className="text-clay">together</em></h2>
+            <h2 className="font-display text-5xl leading-none md:text-6xl">Life <em className="text-clay">together</em></h2>
             <p className="max-w-sm text-muted-foreground">Ministries for every season of life — find the people you'll grow with.</p>
           </Reveal>
           <div className="mt-20 grid auto-rows-[220px] grid-cols-2 gap-4 md:grid-cols-4 md:auto-rows-[240px]">
@@ -199,7 +199,7 @@ function Home() {
         </Parallax>
         <div className="relative flex h-full flex-col items-center justify-center px-6 text-center">
           <Reveal>
-            <p className="max-w-5xl font-display text-4xl italic leading-tight md:text-7xl">
+            <p className="max-w-5xl font-display text-4xl italic leading-tight md:text-5xl">
               “Come to me, all you who are weary and burdened, and I will give you rest.”
             </p>
             <p className="eyebrow mt-10 text-gold-soft">Matthew 11:28</p>
@@ -212,7 +212,7 @@ function Home() {
         <div className="grid gap-16 md:grid-cols-12">
           <div className="md:col-span-4">
             <Reveal><p className="eyebrow text-clay">What's ahead</p></Reveal>
-            <h2 className="mt-6 font-display text-6xl leading-none md:text-7xl">
+            <h2 className="mt-6 font-display text-5xl leading-none md:text-5xl">
               <Reveal variant="line">Gather</Reveal>
               <Reveal variant="line" delay={120}><em>with us</em></Reveal>
             </h2>

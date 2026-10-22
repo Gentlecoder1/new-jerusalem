@@ -43,7 +43,7 @@ function About() {
 
       <section className="mx-auto max-w-[1400px] px-6 py-32 md:px-12">
         <Reveal>
-          <p className="max-w-5xl font-display text-4xl leading-snug md:text-6xl">
+          <p className="max-w-5xl font-display text-4xl leading-snug md:text-5xl">
             We began as twelve friends and a borrowed living room. Today we are a family of thousands — still <em className="text-clay">gathering around the same simple hope.</em>
           </p>
         </Reveal>
@@ -64,7 +64,7 @@ function About() {
             <p className="eyebrow text-gold-soft">The journey</p>
             {timeline.map(([y, t], n) => (
               <Reveal key={y} delay={n * 120} className="border-b border-cream/15 py-10">
-                <p className="font-display text-8xl italic text-gold-gradient">{y}</p>
+                <p className="font-display text-6xl italic text-gold-gradient">{y}</p>
                 <p className="mt-2 max-w-sm text-lg text-cream/70">{t}</p>
               </Reveal>
             ))}
@@ -87,7 +87,7 @@ function About() {
           </Reveal>
           <div className="md:col-span-6 md:col-start-7">
             <p className="eyebrow text-clay">Lead pastor</p>
-            <h2 className="mt-4 font-display text-6xl md:text-7xl">Daniel Okafor</h2>
+            <h2 className="mt-4 font-display text-5xl md:text-5xl">Daniel Okafor</h2>
             <Reveal delay={150}>
               <p className="mt-8 text-lg leading-relaxed text-muted-foreground">
                 Daniel has served Grace Haven for eighteen years. A teacher at heart, he loves long walks, slow coffee and helping people discover that the gospel is truly good news.

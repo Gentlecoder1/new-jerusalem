@@ -60,7 +60,7 @@ export function Nav() {
         }`}
       >
         {links.map((l) => (
-          <Link key={l.to} to={l.to} className="font-display text-6xl italic">
+          <Link key={l.to} to={l.to} className="font-display text-5xl italic">
             {l.label}
           </Link>
         ))}
@@ -73,8 +73,8 @@ export function Footer() {
   return (
     <footer className="grain relative overflow-hidden bg-ink pt-32 text-cream">
       <div className="mx-auto max-w-[1400px] px-6 md:px-12">
-        <p className="script text-5xl text-gold md:text-7xl">Come as you are</p>
-        <h2 className="mt-4 max-w-4xl font-display text-5xl leading-[0.95] md:text-8xl">
+        <p className="script text-5xl text-gold md:text-5xl">Come as you are</p>
+        <h2 className="mt-4 max-w-4xl font-display text-5xl leading-[0.95] md:text-6xl">
           There is a seat saved <em className="text-gold-gradient">for you</em> this Sunday.
         </h2>
         <div className="mt-20 grid gap-12 border-t border-cream/15 py-16 md:grid-cols-4">
@@ -115,8 +115,8 @@ export function PageHero({ image, eyebrow, title, script }: { image: string; eye
       <div className="veil absolute inset-0" />
       <div className="relative mx-auto w-full max-w-[1400px] px-6 pb-[12vw] md:px-12">
         <p className="eyebrow rise text-gold-soft">{eyebrow}</p>
-        <p className="script rise mt-4 text-5xl text-gold md:text-7xl" style={{ animationDelay: "150ms" }}>{script}</p>
-        <h1 className="rise max-w-5xl font-display text-6xl leading-[0.9] md:text-[9rem]" style={{ animationDelay: "300ms" }}>
+        <p className="script rise mt-4 text-5xl text-gold md:text-5xl" style={{ animationDelay: "150ms" }}>{script}</p>
+        <h1 className="rise max-w-5xl font-display text-5xl leading-[0.9] md:text-7xl" style={{ animationDelay: "300ms" }}>
           {title}
         </h1>
       </div>
@@ -128,7 +128,7 @@ export function Marquee({ words }: { words: string[] }) {
   const row = [...words, ...words, ...words, ...words];
   return (
     <div className="overflow-hidden border-y border-border py-8">
-      <div className="marquee flex w-max gap-12 whitespace-nowrap font-display text-5xl italic md:text-7xl">
+      <div className="marquee flex w-max gap-12 whitespace-nowrap font-display text-5xl italic md:text-5xl">
         {row.map((w, i) => (
           <span key={i} className={i % 2 ? "text-gold" : ""}>
             {w} <span className="mx-6 text-gold">—</span>

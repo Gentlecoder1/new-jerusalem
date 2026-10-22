@@ -40,7 +40,7 @@ function Events() {
           </Reveal>
           <Reveal delay={300} className="relative z-10 -mt-24 bg-ink p-10 text-cream shadow-lift md:col-span-5 md:col-start-8 md:mt-32 md:-ml-24 md:self-end md:p-14">
             <p className="eyebrow text-gold-soft">Featured · Dec 24</p>
-            <h2 className="mt-4 font-display text-5xl leading-none md:text-6xl">Carols by <em className="text-gold">Candlelight</em></h2>
+            <h2 className="mt-4 font-display text-5xl leading-none md:text-5xl">Carols by <em className="text-gold">Candlelight</em></h2>
             <p className="mt-6 text-cream/70">A thousand candles, a hundred voices and one ancient story. Bring a friend — doors open at 6:15 PM.</p>
             <button className="eyebrow mt-10 rounded-full bg-gold px-8 py-4 text-ink transition-transform hover:scale-105">Reserve seats</button>
           </Reveal>
@@ -51,7 +51,7 @@ function Events() {
 
       {/* Ticket-style cards */}
       <section className="mx-auto max-w-[1400px] px-6 pb-56 pt-32 md:px-12">
-        <h2 className="font-display text-6xl md:text-8xl">
+        <h2 className="font-display text-5xl md:text-6xl">
           <Reveal variant="line">Coming</Reveal>
           <Reveal variant="line" delay={120}><em className="text-clay">up next</em></Reveal>
         </h2>
@@ -60,7 +60,7 @@ function Events() {
             <Reveal key={e.t} delay={80}>
               <article className={`group grid overflow-hidden bg-card shadow-lift transition-transform duration-700 hover:-translate-y-2 md:grid-cols-[180px_1fr_340px] ${n % 2 ? "md:ml-24" : "md:mr-24"}`}>
                 <div className="flex flex-row items-baseline gap-3 border-b border-dashed border-border bg-ink p-8 text-cream md:flex-col md:items-start md:border-b-0 md:border-r-2">
-                  <span className="font-display text-8xl leading-none text-gold">{e.day}</span>
+                  <span className="font-display text-6xl leading-none text-gold">{e.day}</span>
                   <span className="eyebrow">{e.mon} 2026</span>
                 </div>
                 <div className="p-8 md:p-12">

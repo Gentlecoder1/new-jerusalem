@@ -47,7 +47,7 @@ export function BeliefsScroller({ items }: { items: Belief[] }) {
     <section ref={section} className="relative flex h-screen flex-col justify-center overflow-hidden bg-background">
       <div className="mx-auto mb-10 w-full max-w-[1400px] px-6 md:px-12">
         <p className="eyebrow text-clay">Our convictions</p>
-        <h2 className="mt-3 font-display text-5xl md:text-7xl">
+        <h2 className="mt-3 font-display text-5xl md:text-5xl">
           What we <em className="text-clay">believe</em>
         </h2>
       </div>
@@ -66,7 +66,7 @@ export function BeliefsScroller({ items }: { items: Belief[] }) {
             <div className="relative flex h-full flex-col justify-between p-8 md:p-10">
               <span className="font-display text-2xl italic text-gold-soft">0{n + 1}</span>
               <div>
-                <h3 className="font-display text-5xl md:text-6xl">{b.title}</h3>
+                <h3 className="font-display text-5xl md:text-5xl">{b.title}</h3>
                 <p className="mt-4 max-w-xs text-cream/80">{b.text}</p>
               </div>
             </div>
