@@ -1,12 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { sermons } from "@/content/sermons";
 import { useState } from "react";
 import hero1 from "@/assets/hero-1.jpg";
 import hero2 from "@/assets/hero-2.jpg";
 import hero3 from "@/assets/hero-3.jpg";
-import choir from "@/assets/choir.jpg";
-import candle from "@/assets/candle.jpg";
-import baptism from "@/assets/baptism.jpg";
-import youth from "@/assets/youth.jpg";
 import { Reveal } from "@/components/site/Reveal";
 import { PageHero } from "@/components/site/Chrome";
 
@@ -23,14 +20,7 @@ export const Route = createFileRoute("/sermons")({
 });
 
 const series = ["All", "Unseen", "Psalms", "Belong", "Advent"];
-const list = [
-  { t: "The Weight of Glory", s: "Unseen", sp: "Pastor Daniel Okafor", d: "Oct 18, 2026", len: "42 min", img: hero2, ratio: "aspect-[4/5]" },
-  { t: "Songs in the Night", s: "Psalms", sp: "Rev. Ada Nwosu", d: "Oct 11, 2026", len: "38 min", img: choir, ratio: "aspect-[3/4]" },
-  { t: "A Table for Everyone", s: "Belong", sp: "Pastor Daniel Okafor", d: "Oct 04, 2026", len: "45 min", img: hero3, ratio: "aspect-[16/10]" },
-  { t: "Light in Dark Places", s: "Advent", sp: "Samuel Ade", d: "Sep 27, 2026", len: "33 min", img: candle, ratio: "aspect-square" },
-  { t: "Deep Waters", s: "Unseen", sp: "Pastor Daniel Okafor", d: "Sep 20, 2026", len: "40 min", img: baptism, ratio: "aspect-[2/3]" },
-  { t: "Young & Unafraid", s: "Belong", sp: "Samuel Ade", d: "Sep 13, 2026", len: "29 min", img: youth, ratio: "aspect-[4/3]" },
-];
+const list = sermons;
 
 function Sermons() {
   const [f, setF] = useState("All");
@@ -45,9 +35,9 @@ function Sermons() {
           <Reveal variant="clip" className="relative aspect-video md:col-span-8">
             <img src={hero2} alt="" loading="lazy" className="h-full w-full object-cover" />
             <div className="absolute inset-0 flex items-center justify-center">
-              <button className="arch-full flex h-28 w-28 items-center justify-center bg-cream/90 font-display text-2xl italic text-ink backdrop-blur transition-transform duration-500 hover:scale-110">
+              <Link to="/sermons/$slug" params={{ slug: sermons[0].slug }} className="arch-full flex h-28 w-28 items-center justify-center bg-cream/90 font-display text-2xl italic text-ink backdrop-blur transition-transform duration-500 hover:scale-110">
                 Play
-              </button>
+              </Link>
             </div>
           </Reveal>
           <div className="md:col-span-4">
@@ -79,7 +69,7 @@ function Sermons() {
           <div className="mt-20 columns-1 gap-8 md:columns-2 lg:columns-3">
             {shown.map((x, n) => (
               <Reveal key={x.t} delay={(n % 3) * 120} className="mb-12 break-inside-avoid">
-                <article className="group cursor-pointer">
+                <Link to="/sermons/$slug" params={{ slug: x.slug }} className="group block">
                   <div className={`relative ${x.ratio} overflow-hidden`}>
                     <img src={x.img} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-[1.4s] group-hover:scale-110" />
                     <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-transparent opacity-0 transition-opacity duration-700 group-hover:opacity-100" />
@@ -91,7 +81,7 @@ function Sermons() {
                   <p className="eyebrow mt-6 text-gold-soft">{x.d}</p>
                   <h3 className="mt-2 font-display text-4xl leading-tight transition-colors group-hover:text-gold">{x.t}</h3>
                   <p className="mt-1 text-cream/55">{x.sp}</p>
-                </article>
+                </Link>
               </Reveal>
             ))}
           </div>
