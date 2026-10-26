@@ -93,7 +93,7 @@ const defaults = (): Data => Object.fromEntries(SECTIONS.map((s) => [s.id, struc
 
 function Dashboard() {
   const [data, setData] = useState<Data>(defaults);
-  const [active, setActive] = useState(SECTIONS[0].id);
+  const [active, setActive] = useState(SECTIONS[0]!.id);
   const [saved, setSaved] = useState<string | null>(null);
 
   useEffect(() => {
