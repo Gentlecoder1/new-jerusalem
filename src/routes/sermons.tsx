@@ -34,7 +34,7 @@ function Sermons() {
           <Reveal variant="clip" className="relative aspect-video md:col-span-8">
             <img src={hero2} alt="" loading="lazy" className="h-full w-full object-cover" />
             <div className="absolute inset-0 flex items-center justify-center">
-              <Link to="/sermons/$slug" params={{ slug: sermons[0].slug }} className="arch-full flex h-28 w-28 items-center justify-center bg-cream/90 font-display text-2xl italic text-ink backdrop-blur transition-transform duration-500 hover:scale-110">
+              <Link to="/sermons/$slug" params={{ slug: sermons[0]!.slug }} className="arch-full flex h-28 w-28 items-center justify-center bg-cream/90 font-display text-2xl italic text-ink backdrop-blur transition-transform duration-500 hover:scale-110">
                 Play
               </Link>
             </div>

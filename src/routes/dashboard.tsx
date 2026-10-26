@@ -59,7 +59,7 @@ const SECTIONS: Section[] = [
     fields: [{ key: "name", label: "Name" }, { key: "role", label: "Role" }, { key: "image", label: "Photo", type: "image" }],
     initial: [{ name: "Pastor Daniel Okafor", role: "Lead Pastor", image: "pastor.jpg" }, { name: "Rev. Ada Nwosu", role: "Associate Pastor", image: "" }] },
   { id: "sermons-featured", page: "Sermons page", title: "Featured sermon", hint: "The large latest message at the top.", kind: "single",
-    fields: [{ key: "slug", label: "Sermon (link name)" }], initial: { slug: sermons[0].slug } },
+    fields: [{ key: "slug", label: "Sermon (link name)" }], initial: { slug: sermons[0]!.slug } },
   { id: "sermons-list", page: "Sermons page", title: "Sermon archive & sermon pages", hint: "Each sermon opens its own page with video and social links.", kind: "list", itemLabel: "Sermon",
     fields: [{ key: "t", label: "Title" }, { key: "s", label: "Series" }, { key: "sp", label: "Speaker" }, { key: "d", label: "Date" }, { key: "len", label: "Length" }, { key: "desc", label: "Short description", type: "textarea" }, { key: "video", label: "YouTube video link", type: "url" }, { key: "img", label: "Cover image", type: "image" }, { key: "facebook", label: "Facebook post link", type: "url" }, { key: "instagram", label: "Instagram post link", type: "url" }, { key: "youtube", label: "YouTube post link", type: "url" }, { key: "x", label: "X post link", type: "url" }],
     initial: sermons.map((s) => ({ t: s.t, s: s.s, sp: s.sp, d: s.d, len: s.len, desc: s.desc, video: s.video, img: "", ...s.socials })) },
@@ -154,8 +154,8 @@ function Dashboard() {
                     <div className="mb-4 flex items-center justify-between">
                       <p className="font-display text-xl italic">{section.itemLabel} {i + 1}</p>
                       <div className="flex gap-3 text-sm text-muted-foreground">
-                        <button disabled={i === 0} onClick={() => { const a = [...arr]; [a[i - 1], a[i]] = [a[i], a[i - 1]]; update(a); }} className="hover:text-foreground disabled:opacity-30">Move up</button>
-                        <button disabled={i === arr.length - 1} onClick={() => { const a = [...arr]; [a[i + 1], a[i]] = [a[i], a[i + 1]]; update(a); }} className="hover:text-foreground disabled:opacity-30">Move down</button>
+                        <button disabled={i === 0} onClick={() => { const a = [...arr]; [a[i - 1], a[i]] = [a[i]!, a[i - 1]!]; update(a); }} className="hover:text-foreground disabled:opacity-30">Move up</button>
+                        <button disabled={i === arr.length - 1} onClick={() => { const a = [...arr]; [a[i + 1], a[i]] = [a[i]!, a[i + 1]!]; update(a); }} className="hover:text-foreground disabled:opacity-30">Move down</button>
                         <button onClick={() => update(arr.filter((_, j) => j !== i))} className="text-destructive">Remove</button>
                       </div>
                     </div>
