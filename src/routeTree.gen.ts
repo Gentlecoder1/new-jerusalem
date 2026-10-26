@@ -15,6 +15,7 @@ import { Route as EventsRouteImport } from './routes/events'
 import { Route as GivingRouteImport } from './routes/giving'
 import { Route as SermonsRouteImport } from './routes/sermons'
 import { Route as VisitRouteImport } from './routes/visit'
+import { Route as SermonsSlugRouteImport } from './routes/sermons_.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +47,11 @@ const VisitRoute = VisitRouteImport.update({
   path: '/visit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SermonsSlugRoute = SermonsSlugRouteImport.update({
+  id: '/sermons_/$slug',
+  path: '/sermons/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +60,7 @@ export interface FileRoutesByFullPath {
   '/giving': typeof GivingRoute
   '/sermons': typeof SermonsRoute
   '/visit': typeof VisitRoute
+  '/sermons/$slug': typeof SermonsSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,6 +69,7 @@ export interface FileRoutesByTo {
   '/giving': typeof GivingRoute
   '/sermons': typeof SermonsRoute
   '/visit': typeof VisitRoute
+  '/sermons/$slug': typeof SermonsSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,14 +79,36 @@ export interface FileRoutesById {
   '/giving': typeof GivingRoute
   '/sermons': typeof SermonsRoute
   '/visit': typeof VisitRoute
+  '/sermons_/$slug': typeof SermonsSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about' | '/events' | '/giving' | '/sermons' | '/visit'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/events'
+    | '/giving'
+    | '/sermons'
+    | '/visit'
+    | '/sermons/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/events' | '/giving' | '/sermons' | '/visit'
+  to:
+    | '/'
+    | '/about'
+    | '/events'
+    | '/giving'
+    | '/sermons'
+    | '/visit'
+    | '/sermons/$slug'
   id:
-    '__root__' | '/' | '/about' | '/events' | '/giving' | '/sermons' | '/visit'
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/events'
+    | '/giving'
+    | '/sermons'
+    | '/visit'
+    | '/sermons_/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -88,6 +118,7 @@ export interface RootRouteChildren {
   GivingRoute: typeof GivingRoute
   SermonsRoute: typeof SermonsRoute
   VisitRoute: typeof VisitRoute
+  SermonsSlugRoute: typeof SermonsSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -134,6 +165,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VisitRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sermons_/$slug': {
+      id: '/sermons_/$slug'
+      path: '/sermons/$slug'
+      fullPath: '/sermons/$slug'
+      preLoaderRoute: typeof SermonsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -144,6 +182,7 @@ const rootRouteChildren: RootRouteChildren = {
   GivingRoute: GivingRoute,
   SermonsRoute: SermonsRoute,
   VisitRoute: VisitRoute,
+  SermonsSlugRoute: SermonsSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
