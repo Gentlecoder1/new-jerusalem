@@ -1,0 +1,218 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { sermons } from "@/content/sermons";
+
+export const Route = createFileRoute("/dashboard")({
+  head: () => ({
+    meta: [
+      { title: "Content Dashboard — Grace Haven Church" },
+      { name: "description", content: "Manage the content of every page and section of the Grace Haven Church website." },
+      { property: "og:title", content: "Content Dashboard — Grace Haven Church" },
+      { property: "og:description", content: "Edit pages, sermons, events, giving and contact details." },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: Dashboard,
+});
+
+type Field = { key: string; label: string; type?: "text" | "textarea" | "image" | "url" };
+type Section = {
+  id: string;
+  page: string;
+  title: string;
+  hint: string;
+  kind: "single" | "list";
+  fields: Field[];
+  itemLabel?: string;
+  initial: Record<string, string> | Record<string, string>[];
+};
+
+const SECTIONS: Section[] = [
+  { id: "home-hero", page: "Home page", title: "Hero — background slideshow", hint: "Full-screen fading images/video at the top of the homepage.", kind: "list", itemLabel: "Slide",
+    fields: [{ key: "image", label: "Image or video URL", type: "image" }, { key: "caption", label: "Caption" }],
+    initial: [{ image: "hero-1.jpg", caption: "A home for every heart" }, { image: "hero-2.jpg", caption: "" }, { image: "hero-3.jpg", caption: "" }] },
+  { id: "home-hero-text", page: "Home page", title: "Hero — headline & buttons", hint: "The words and buttons over the slideshow.", kind: "single",
+    fields: [{ key: "eyebrow", label: "Small line above headline" }, { key: "headline", label: "Headline" }, { key: "sub", label: "Supporting text", type: "textarea" }, { key: "cta", label: "Button text" }],
+    initial: { eyebrow: "Welcome home", headline: "A home for every heart", sub: "Worship, word and community in Lagos.", cta: "Plan a visit" } },
+  { id: "home-gatherings", page: "Home page", title: "Weekly gatherings", hint: "The three rows: Sunday, Wednesday, Friday.", kind: "list", itemLabel: "Gathering",
+    fields: [{ key: "day", label: "Day" }, { key: "name", label: "Name" }, { key: "time", label: "Time" }, { key: "text", label: "Description", type: "textarea" }, { key: "image", label: "Image", type: "image" }],
+    initial: [
+      { day: "Sunday", name: "Worship & Teachings", time: "8:00 & 10:30 AM", text: "", image: "worship.jpg" },
+      { day: "Wednesday", name: "Bible Study & Prayers", time: "6:30 PM", text: "", image: "study.jpg" },
+      { day: "Friday", name: "Fellowship & Care", time: "6:00 PM", text: "", image: "fellowship.jpg" },
+    ] },
+  { id: "home-ministries", page: "Home page", title: "Ministries bento grid", hint: "Mixed-size image tiles.", kind: "list", itemLabel: "Ministry",
+    fields: [{ key: "name", label: "Name" }, { key: "text", label: "Short text" }, { key: "image", label: "Image", type: "image" }],
+    initial: [{ name: "Youth", text: "", image: "youth.jpg" }, { name: "Choir", text: "", image: "choir.jpg" }, { name: "Baptism", text: "", image: "baptism.jpg" }] },
+  { id: "home-testimonies", page: "Home page", title: "Testimonies", hint: "Stories from members.", kind: "list", itemLabel: "Testimony",
+    fields: [{ key: "name", label: "Name" }, { key: "quote", label: "Quote", type: "textarea" }],
+    initial: [{ name: "Tolu A.", quote: "I walked in a stranger and left with a family." }] },
+  { id: "home-marquee", page: "Home page", title: "Scrolling words strip", hint: "Words separated by commas.", kind: "single",
+    fields: [{ key: "words", label: "Words", type: "textarea" }], initial: { words: "Worship, Word, Prayer, Community" } },
+  { id: "about-story", page: "About page", title: "Our story", hint: "Intro and history.", kind: "single",
+    fields: [{ key: "heading", label: "Heading" }, { key: "body", label: "Story", type: "textarea" }, { key: "image", label: "Image", type: "image" }],
+    initial: { heading: "Our story", body: "", image: "pastor.jpg" } },
+  { id: "about-beliefs", page: "About page", title: "What we believe (pinned scroll cards)", hint: "Cards that slide sideways on scroll.", kind: "list", itemLabel: "Belief",
+    fields: [{ key: "title", label: "Title" }, { key: "text", label: "Text", type: "textarea" }, { key: "image", label: "Image", type: "image" }],
+    initial: [{ title: "God", text: "", image: "" }, { title: "Scripture", text: "", image: "" }, { title: "Grace", text: "", image: "" }, { title: "Church", text: "", image: "" }] },
+  { id: "about-team", page: "About page", title: "Leadership team", hint: "Pastors and staff.", kind: "list", itemLabel: "Leader",
+    fields: [{ key: "name", label: "Name" }, { key: "role", label: "Role" }, { key: "image", label: "Photo", type: "image" }],
+    initial: [{ name: "Pastor Daniel Okafor", role: "Lead Pastor", image: "pastor.jpg" }, { name: "Rev. Ada Nwosu", role: "Associate Pastor", image: "" }] },
+  { id: "sermons-featured", page: "Sermons page", title: "Featured sermon", hint: "The large latest message at the top.", kind: "single",
+    fields: [{ key: "slug", label: "Sermon (link name)" }], initial: { slug: sermons[0].slug } },
+  { id: "sermons-list", page: "Sermons page", title: "Sermon archive & sermon pages", hint: "Each sermon opens its own page with video and social links.", kind: "list", itemLabel: "Sermon",
+    fields: [{ key: "t", label: "Title" }, { key: "s", label: "Series" }, { key: "sp", label: "Speaker" }, { key: "d", label: "Date" }, { key: "len", label: "Length" }, { key: "desc", label: "Short description", type: "textarea" }, { key: "video", label: "YouTube video link", type: "url" }, { key: "img", label: "Cover image", type: "image" }, { key: "facebook", label: "Facebook post link", type: "url" }, { key: "instagram", label: "Instagram post link", type: "url" }, { key: "youtube", label: "YouTube post link", type: "url" }, { key: "x", label: "X post link", type: "url" }],
+    initial: sermons.map((s) => ({ t: s.t, s: s.s, sp: s.sp, d: s.d, len: s.len, desc: s.desc, video: s.video, img: "", ...s.socials })) },
+  { id: "events-list", page: "Events page", title: "Upcoming events", hint: "Event cards with date and registration.", kind: "list", itemLabel: "Event",
+    fields: [{ key: "title", label: "Title" }, { key: "date", label: "Date" }, { key: "time", label: "Time" }, { key: "place", label: "Location" }, { key: "text", label: "Description", type: "textarea" }, { key: "image", label: "Image", type: "image" }, { key: "link", label: "Registration link", type: "url" }],
+    initial: [{ title: "Harvest Thanksgiving", date: "Nov 15, 2026", time: "10:00 AM", place: "Main Sanctuary", text: "", image: "", link: "" }] },
+  { id: "giving-intro", page: "Giving page", title: "Giving introduction", hint: "Heading and message.", kind: "single",
+    fields: [{ key: "heading", label: "Heading" }, { key: "body", label: "Message", type: "textarea" }], initial: { heading: "Generosity", body: "" } },
+  { id: "giving-bank", page: "Giving page", title: "Bank transfer details", hint: "Shown for direct transfers.", kind: "single",
+    fields: [{ key: "bank", label: "Bank name" }, { key: "accountName", label: "Account name" }, { key: "accountNumber", label: "Account number" }],
+    initial: { bank: "", accountName: "Grace Haven Church", accountNumber: "" } },
+  { id: "giving-impact", page: "Giving page", title: "Impact numbers", hint: "Stats showing what giving achieves.", kind: "list", itemLabel: "Stat",
+    fields: [{ key: "value", label: "Number" }, { key: "label", label: "Label" }], initial: [{ value: "1,200", label: "Meals served" }] },
+  { id: "visit-expect", page: "Plan a visit page", title: "What to expect", hint: "Arrive, Worship, Kids.", kind: "list", itemLabel: "Step",
+    fields: [{ key: "title", label: "Title" }, { key: "text", label: "Text", type: "textarea" }, { key: "image", label: "Image", type: "image" }],
+    initial: [{ title: "Arrive", text: "", image: "worship.jpg" }, { title: "Worship", text: "", image: "fellowship.jpg" }, { title: "Kids", text: "", image: "youth.jpg" }] },
+  { id: "cta", page: "Every page", title: "“Come as you are” zoom banner", hint: "The expanding image banner above the footer.", kind: "single",
+    fields: [{ key: "heading", label: "Heading" }, { key: "text", label: "Text", type: "textarea" }, { key: "image", label: "Background image", type: "image" }, { key: "button", label: "Button text" }],
+    initial: { heading: "Come as you are", text: "", image: "", button: "Plan a visit" } },
+  { id: "footer-contact", page: "Footer", title: "Visit & contact details", hint: "Church name, address, email and phone.", kind: "single",
+    fields: [{ key: "name", label: "Church name" }, { key: "address", label: "Address", type: "textarea" }, { key: "email", label: "Email" }, { key: "phone", label: "Phone" }, { key: "verse", label: "Footer verse" }],
+    initial: { name: "Grace Haven Church", address: "24 Covenant Avenue, Ikoyi, Lagos", email: "hello@gracehaven.church", phone: "+234 800 000 0000", verse: "The Lord is my shepherd; I shall not want." } },
+  { id: "footer-socials", page: "Footer", title: "Social media links", hint: "Church pages linked in the footer.", kind: "single",
+    fields: [{ key: "facebook", label: "Facebook", type: "url" }, { key: "instagram", label: "Instagram", type: "url" }, { key: "youtube", label: "YouTube", type: "url" }, { key: "x", label: "X", type: "url" }],
+    initial: { facebook: "https://facebook.com", instagram: "https://instagram.com", youtube: "https://youtube.com", x: "https://x.com" } },
+];
+
+const KEY = "gh-dashboard-draft";
+type Data = Record<string, Section["initial"]>;
+const defaults = (): Data => Object.fromEntries(SECTIONS.map((s) => [s.id, structuredClone(s.initial)]));
+
+function Dashboard() {
+  const [data, setData] = useState<Data>(defaults);
+  const [active, setActive] = useState(SECTIONS[0].id);
+  const [saved, setSaved] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) setData({ ...defaults(), ...JSON.parse(raw) });
+    } catch {}
+  }, []);
+
+  const section = SECTIONS.find((s) => s.id === active)!;
+  const pages = [...new Set(SECTIONS.map((s) => s.page))];
+  const value = data[active];
+
+  const update = (v: Section["initial"]) => setData((d) => ({ ...d, [active]: v }));
+  const save = () => {
+    localStorage.setItem(KEY, JSON.stringify(data));
+    setSaved(new Date().toLocaleTimeString());
+  };
+  const reset = () => update(structuredClone(section.initial));
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-ink px-6 py-4 text-cream">
+        <div className="flex items-baseline gap-3">
+          <span className="font-display text-2xl italic">Grace Haven</span>
+          <span className="eyebrow text-gold-soft">Content dashboard</span>
+        </div>
+        <Link to="/" className="eyebrow link-draw pb-1 text-cream/80">View website →</Link>
+      </header>
+
+      <div className="grid md:grid-cols-[280px_1fr]">
+        <aside className="border-b border-border p-6 md:sticky md:top-[61px] md:h-[calc(100vh-61px)] md:overflow-y-auto md:border-b-0 md:border-r">
+          {pages.map((p) => (
+            <div key={p} className="mb-6">
+              <p className="eyebrow mb-2 text-clay">{p}</p>
+              {SECTIONS.filter((s) => s.page === p).map((s) => (
+                <button key={s.id} onClick={() => setActive(s.id)}
+                  className={`block w-full rounded-md px-3 py-2 text-left text-sm transition-colors ${active === s.id ? "bg-ink text-cream" : "hover:bg-muted"}`}>
+                  {s.title}
+                </button>
+              ))}
+            </div>
+          ))}
+        </aside>
+
+        <main className="p-6 md:p-12">
+          <p className="eyebrow text-clay">{section.page}</p>
+          <h1 className="mt-2 font-display text-4xl">{section.title}</h1>
+          <p className="mt-2 text-muted-foreground">{section.hint}</p>
+
+          <div className="mt-10 max-w-3xl space-y-6">
+            {section.kind === "single" ? (
+              <Fields fields={section.fields} value={value as Record<string, string>} onChange={update} />
+            ) : (
+              <>
+                {(value as Record<string, string>[]).map((item, i, arr) => (
+                  <div key={i} className="rounded-lg border border-border bg-card p-6">
+                    <div className="mb-4 flex items-center justify-between">
+                      <p className="font-display text-xl italic">{section.itemLabel} {i + 1}</p>
+                      <div className="flex gap-3 text-sm text-muted-foreground">
+                        <button disabled={i === 0} onClick={() => { const a = [...arr]; [a[i - 1], a[i]] = [a[i], a[i - 1]]; update(a); }} className="hover:text-foreground disabled:opacity-30">Move up</button>
+                        <button disabled={i === arr.length - 1} onClick={() => { const a = [...arr]; [a[i + 1], a[i]] = [a[i], a[i + 1]]; update(a); }} className="hover:text-foreground disabled:opacity-30">Move down</button>
+                        <button onClick={() => update(arr.filter((_, j) => j !== i))} className="text-destructive">Remove</button>
+                      </div>
+                    </div>
+                    <Fields fields={section.fields} value={item} onChange={(v) => update(arr.map((x, j) => (j === i ? v : x)))} />
+                  </div>
+                ))}
+                <button onClick={() => update([...(value as Record<string, string>[]), Object.fromEntries(section.fields.map((f) => [f.key, ""]))])}
+                  className="w-full rounded-lg border border-dashed border-border py-4 text-muted-foreground hover:border-clay hover:text-clay">
+                  + Add {section.itemLabel?.toLowerCase()}
+                </button>
+              </>
+            )}
+          </div>
+
+          <div className="sticky bottom-0 mt-10 flex max-w-3xl flex-wrap items-center gap-4 border-t border-border bg-background py-4">
+            <button onClick={save} className="eyebrow rounded-full bg-ink px-8 py-3 text-cream hover:bg-clay">Save changes</button>
+            <button onClick={reset} className="eyebrow text-muted-foreground hover:text-foreground">Reset section</button>
+            <span className="text-sm text-muted-foreground">{saved ? `Draft saved at ${saved} (preview only — not live yet)` : "Changes are a preview only and don't update the website yet."}</span>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+function Fields({ fields, value, onChange }: { fields: Field[]; value: Record<string, string>; onChange: (v: Record<string, string>) => void }) {
+  const cls = "mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:border-clay";
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {fields.map((f) => {
+        const v = value[f.key] ?? "";
+        const set = (x: string) => onChange({ ...value, [f.key]: x });
+        return (
+          <label key={f.key} className={`block ${f.type === "textarea" || f.type === "image" ? "sm:col-span-2" : ""}`}>
+            <span className="text-sm font-medium">{f.label}</span>
+            {f.type === "textarea" ? (
+              <textarea rows={3} value={v} onChange={(e) => set(e.target.value)} className={cls} />
+            ) : f.type === "image" ? (
+              <div className="mt-1 flex items-center gap-3">
+                <div className="h-14 w-20 shrink-0 overflow-hidden rounded bg-muted">
+                  {v.startsWith("http") || v.startsWith("data:") ? <img src={v} alt="" className="h-full w-full object-cover" /> : null}
+                </div>
+                <input value={v.startsWith("data:") ? "Uploaded image" : v} onChange={(e) => set(e.target.value)} placeholder="Paste image link" className={cls + " mt-0"} />
+                <label className="eyebrow shrink-0 cursor-pointer rounded-full border border-border px-4 py-2 hover:border-clay">
+                  Upload
+                  <input type="file" accept="image/*" className="hidden" onChange={(e) => {
+                    const file = e.target.files?.[0]; if (!file) return;
+                    const r = new FileReader(); r.onload = () => set(String(r.result)); r.readAsDataURL(file);
+                  }} />
+                </label>
+              </div>
+            ) : (
+              <input type={f.type === "url" ? "url" : "text"} value={v} onChange={(e) => set(e.target.value)} className={cls} />
+            )}
+          </label>
+        );
+      })}
+    </div>
+  );
+}

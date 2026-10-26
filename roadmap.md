@@ -4,4 +4,4 @@
 - [x] Replace arched image cards with bento grids (mixed aspect ratios)
 - [x] Footer without curved top
 - [x] Sermon detail pages with video, description, social links
-- [ ] Content dashboard (waiting on: who can edit before admin login)
+- [x] Content dashboard (look only; live saving later)

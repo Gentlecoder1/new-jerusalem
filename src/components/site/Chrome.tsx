@@ -89,7 +89,7 @@ export function Footer() {
           <div className="flex flex-col gap-2">
             <p className="eyebrow text-gold-soft">Explore</p>
             <div className="mt-2 flex flex-col gap-2">
-              {[...links, { to: "/visit", label: "Plan a visit" } as const].map((l) => (
+              {[...links, { to: "/visit", label: "Plan a visit" } as const, { to: "/dashboard", label: "Dashboard" } as const].map((l) => (
                 <Link key={l.to} to={l.to} className="link-draw w-fit text-cream/75 hover:text-cream">
                   {l.label}
                 </Link>
