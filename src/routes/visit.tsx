@@ -59,7 +59,16 @@ function Visit() {
             </div>
           </div>
           <form
-            onSubmit={(e) => { e.preventDefault(); setSent(true); }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = new FormData(e.currentTarget);
+              try {
+                const list = JSON.parse(localStorage.getItem("gh-visit-requests") || "[]");
+                list.unshift({ name: String(f.get("name") ?? ""), email: String(f.get("email") ?? ""), guests: String(f.get("guests") ?? ""), at: new Date().toISOString() });
+                localStorage.setItem("gh-visit-requests", JSON.stringify(list));
+              } catch {}
+              setSent(true);
+            }}
             className="space-y-6 border border-cream/15 p-8 md:p-12"
           >
             <p className="font-display text-3xl italic">Let us know you're coming</p>
@@ -67,10 +76,10 @@ function Visit() {
               <p className="text-gold-soft">Thank you — we can't wait to meet you this Sunday.</p>
             ) : (
               <>
-                {["Your name", "Email", "Number of guests"].map((l) => (
+                {([["Your name", "name", "text"], ["Email", "email", "email"], ["Number of guests", "guests", "number"]] as const).map(([l, n, t]) => (
                   <label key={l} className="block">
                     <span className="eyebrow text-cream/60">{l}</span>
-                    <input required className="mt-2 w-full border-b border-cream/30 bg-transparent py-2 outline-none focus:border-gold" />
+                    <input required name={n} type={t} min={t === "number" ? 1 : undefined} className="mt-2 w-full border-b border-cream/30 bg-transparent py-2 outline-none focus:border-gold" />
                   </label>
                 ))}
                 <button className="eyebrow rounded-full bg-gold px-8 py-4 text-ink transition-transform hover:scale-105">Save my seat</button>
