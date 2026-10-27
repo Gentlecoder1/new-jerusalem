@@ -124,6 +124,46 @@ const SECTIONS: Section[] = [
 ];
 
 const KEY = "gh-dashboard-draft";
+const VISITS = "__visits";
+type Visit = { name: string; email: string; guests: string; at: string };
+
+function VisitRequests() {
+  const [list, setList] = useState<Visit[]>([]);
+  const [q, setQ] = useState("");
+  useEffect(() => {
+    try { setList(JSON.parse(localStorage.getItem("gh-visit-requests") || "[]")); } catch {}
+  }, []);
+  const persist = (l: Visit[]) => { setList(l); localStorage.setItem("gh-visit-requests", JSON.stringify(l)); };
+  const shown = list.filter((v) => (v.name + v.email).toLowerCase().includes(q.toLowerCase()));
+  const guests = list.reduce((n, v) => n + (Number(v.guests) || 0), 0);
+  return (
+    <main className="p-6 md:p-12">
+      <p className="eyebrow text-clay">Responses</p>
+      <h1 className="mt-2 font-display text-4xl">Plan a visit sign-ups</h1>
+      <p className="mt-2 text-muted-foreground">People who filled the “Let us know you're coming” form on the Plan a visit page.</p>
+      <div className="mt-8 grid max-w-3xl grid-cols-2 gap-4">
+        <div className="rounded-lg border border-border bg-card p-5"><p className="eyebrow text-muted-foreground">Sign-ups</p><p className="mt-1 font-display text-3xl">{list.length}</p></div>
+        <div className="rounded-lg border border-border bg-card p-5"><p className="eyebrow text-muted-foreground">Total guests</p><p className="mt-1 font-display text-3xl">{guests}</p></div>
+      </div>
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or email" className="mt-8 w-full max-w-3xl rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:border-clay" />
+      <div className="mt-6 max-w-3xl space-y-3">
+        {shown.length === 0 && <p className="rounded-lg border border-dashed border-border p-8 text-center text-muted-foreground">No sign-ups yet. They'll appear here when someone fills the form.</p>}
+        {shown.map((v) => (
+          <div key={v.at} className="flex flex-wrap items-center gap-4 rounded-lg border border-border bg-card p-5">
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-xl">{v.name}</p>
+              <a href={`mailto:${v.email}`} className="text-sm text-clay break-all">{v.email}</a>
+            </div>
+            <p className="text-sm"><span className="text-muted-foreground">Guests:</span> {v.guests}</p>
+            <p className="text-sm text-muted-foreground">{new Date(v.at).toLocaleString()}</p>
+            <button onClick={() => persist(list.filter((x) => x.at !== v.at))} className="text-sm text-destructive">Remove</button>
+          </div>
+        ))}
+      </div>
+      <p className="mt-8 text-sm text-muted-foreground">Preview only — sign-ups are stored on this device until the live setup is connected.</p>
+    </main>
+  );
+}
 type Data = Record<string, Section["initial"]>;
 const defaults = (): Data => Object.fromEntries(SECTIONS.map((s) => [s.id, structuredClone(s.initial)]));
 
@@ -140,11 +180,12 @@ function Dashboard() {
     } catch {}
   }, []);
 
-  const section = SECTIONS.find((s) => s.id === active)!;
+  const section = SECTIONS.find((s) => s.id === active) ?? SECTIONS[0]!;
   const pages = [...new Set(SECTIONS.map((s) => s.page))];
-  const value = data[active];
+  const value = data[section.id];
+  const isVisits = active === VISITS;
 
-  const update = (v: Section["initial"]) => setData((d) => ({ ...d, [active]: v }));
+  const update = (v: Section["initial"]) => setData((d) => ({ ...d, [section.id]: v }));
   const save = () => {
     localStorage.setItem(KEY, JSON.stringify(data));
     setSaved(new Date().toLocaleTimeString());
@@ -163,6 +204,13 @@ function Dashboard() {
           <button onClick={() => setOpen(false)} className="eyebrow text-cream/70 lg:hidden">Close</button>
         </div>
         <nav className="flex-1 overflow-y-auto px-4 py-6">
+          <div className="mb-6">
+            <p className="eyebrow mb-2 px-3 text-gold-soft/80">Responses</p>
+            <button onClick={() => { setActive(VISITS); setOpen(false); }}
+              className={`block w-full rounded-md px-3 py-2 text-left text-sm transition-colors ${isVisits ? "bg-cream text-ink" : "text-cream/80 hover:bg-cream/10"}`}>
+              Plan a visit sign-ups
+            </button>
+          </div>
           {pages.map((p) => (
             <div key={p} className="mb-6">
               <p className="eyebrow mb-2 px-3 text-gold-soft/80">{p}</p>
@@ -181,9 +229,9 @@ function Dashboard() {
       <div className="min-w-0">
         <header className="sticky top-0 z-20 flex items-center gap-4 border-b border-border bg-background/90 px-6 py-4 backdrop-blur">
           <button onClick={() => setOpen(true)} className="eyebrow rounded-full border border-border px-4 py-2 lg:hidden">Menu</button>
-          <p className="truncate text-sm text-muted-foreground">{section.page} / <span className="text-foreground">{section.title}</span></p>
+          <p className="truncate text-sm text-muted-foreground">{isVisits ? "Responses" : section.page} / <span className="text-foreground">{isVisits ? "Plan a visit sign-ups" : section.title}</span></p>
         </header>
-        <main className="p-6 md:p-12">
+        {isVisits ? <VisitRequests /> : <main className="p-6 md:p-12">
           <p className="eyebrow text-clay">{section.page}</p>
           <h1 className="mt-2 font-display text-4xl">{section.title}</h1>
           <p className="mt-2 text-muted-foreground">{section.hint}</p>
@@ -219,7 +267,7 @@ function Dashboard() {
             <button onClick={reset} className="eyebrow text-muted-foreground hover:text-foreground">Reset section</button>
             <span className="text-sm text-muted-foreground">{saved ? `Draft saved at ${saved} (preview only — not live yet)` : "Changes are a preview only and don't update the website yet."}</span>
           </div>
-        </main>
+        </main>}
       </div>
     </div>
   );
