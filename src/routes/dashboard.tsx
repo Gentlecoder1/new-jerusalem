@@ -204,6 +204,13 @@ function Dashboard() {
           <button onClick={() => setOpen(false)} className="eyebrow text-cream/70 lg:hidden">Close</button>
         </div>
         <nav className="flex-1 overflow-y-auto px-4 py-6">
+          <div className="mb-6">
+            <p className="eyebrow mb-2 px-3 text-gold-soft/80">Responses</p>
+            <button onClick={() => { setActive(VISITS); setOpen(false); }}
+              className={`block w-full rounded-md px-3 py-2 text-left text-sm transition-colors ${isVisits ? "bg-cream text-ink" : "text-cream/80 hover:bg-cream/10"}`}>
+              Plan a visit sign-ups
+            </button>
+          </div>
           {pages.map((p) => (
             <div key={p} className="mb-6">
               <p className="eyebrow mb-2 px-3 text-gold-soft/80">{p}</p>
@@ -222,9 +229,9 @@ function Dashboard() {
       <div className="min-w-0">
         <header className="sticky top-0 z-20 flex items-center gap-4 border-b border-border bg-background/90 px-6 py-4 backdrop-blur">
           <button onClick={() => setOpen(true)} className="eyebrow rounded-full border border-border px-4 py-2 lg:hidden">Menu</button>
-          <p className="truncate text-sm text-muted-foreground">{section.page} / <span className="text-foreground">{section.title}</span></p>
+          <p className="truncate text-sm text-muted-foreground">{isVisits ? "Responses" : section.page} / <span className="text-foreground">{isVisits ? "Plan a visit sign-ups" : section.title}</span></p>
         </header>
-        <main className="p-6 md:p-12">
+        {isVisits ? <VisitRequests /> : <main className="p-6 md:p-12">
           <p className="eyebrow text-clay">{section.page}</p>
           <h1 className="mt-2 font-display text-4xl">{section.title}</h1>
           <p className="mt-2 text-muted-foreground">{section.hint}</p>
@@ -260,7 +267,7 @@ function Dashboard() {
             <button onClick={reset} className="eyebrow text-muted-foreground hover:text-foreground">Reset section</button>
             <span className="text-sm text-muted-foreground">{saved ? `Draft saved at ${saved} (preview only — not live yet)` : "Changes are a preview only and don't update the website yet."}</span>
           </div>
-        </main>
+        </main>}
       </div>
     </div>
   );
