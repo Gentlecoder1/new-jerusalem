@@ -185,7 +185,7 @@ function Dashboard() {
   const value = data[section.id];
   const isVisits = active === VISITS;
 
-  const update = (v: Section["initial"]) => setData((d) => ({ ...d, [active]: v }));
+  const update = (v: Section["initial"]) => setData((d) => ({ ...d, [section.id]: v }));
   const save = () => {
     localStorage.setItem(KEY, JSON.stringify(data));
     setSaved(new Date().toLocaleTimeString());
