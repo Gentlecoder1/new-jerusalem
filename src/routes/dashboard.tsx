@@ -15,7 +15,43 @@ export const Route = createFileRoute("/dashboard")({
   component: Dashboard,
 });
 
-type Field = { key: string; label: string; type?: "text" | "textarea" | "image" | "url" };
+type Field = { key: string; label: string; type?: "text" | "textarea" | "image" | "url" | "video" };
+
+function youtubeId(v: string) {
+  const m = v.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
+  if (m) return m[1];
+  return /^[\w-]{11}$/.test(v) ? v : null;
+}
+
+function VideoField({ v, set, poster, cls }: { v: string; set: (x: string) => void; poster?: string; cls: string }) {
+  const isFile = v.startsWith("blob:") || v.startsWith("data:video");
+  const yt = !isFile && v ? youtubeId(v) : null;
+  const posterSrc = poster && (poster.startsWith("http") || poster.startsWith("data:")) ? poster : undefined;
+  return (
+    <div className="mt-1 space-y-3">
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <input value={isFile ? "Uploaded video file" : v} onChange={(e) => set(e.target.value)} placeholder="Paste YouTube link, e.g. https://youtu.be/…" className={cls + " mt-0"} />
+        <label className="eyebrow shrink-0 cursor-pointer rounded-full border border-border px-4 py-2 text-center hover:border-clay">
+          Upload video
+          <input type="file" accept="video/*" className="hidden" onChange={(e) => {
+            const file = e.target.files?.[0]; if (file) set(URL.createObjectURL(file));
+          }} />
+        </label>
+      </div>
+      <div className="aspect-video overflow-hidden rounded-lg bg-ink">
+        {isFile ? (
+          <video src={v} poster={posterSrc} controls className="h-full w-full object-cover" />
+        ) : yt ? (
+          <iframe src={`https://www.youtube.com/embed/${yt}`} title="Sermon preview" allowFullScreen className="h-full w-full" />
+        ) : posterSrc ? (
+          <img src={posterSrc} alt="" className="h-full w-full object-cover opacity-70" />
+        ) : (
+          <div className="flex h-full items-center justify-center text-sm text-cream/60">Video preview appears here</div>
+        )}
+      </div>
+    </div>
+  );
+}
 type Section = {
   id: string;
   page: string;
@@ -61,7 +97,7 @@ const SECTIONS: Section[] = [
   { id: "sermons-featured", page: "Sermons page", title: "Featured sermon", hint: "The large latest message at the top.", kind: "single",
     fields: [{ key: "slug", label: "Sermon (link name)" }], initial: { slug: sermons[0]!.slug } },
   { id: "sermons-list", page: "Sermons page", title: "Sermon archive & sermon pages", hint: "Each sermon opens its own page with video and social links.", kind: "list", itemLabel: "Sermon",
-    fields: [{ key: "t", label: "Title" }, { key: "s", label: "Series" }, { key: "sp", label: "Speaker" }, { key: "d", label: "Date" }, { key: "len", label: "Length" }, { key: "desc", label: "Short description", type: "textarea" }, { key: "video", label: "YouTube video link", type: "url" }, { key: "img", label: "Cover image", type: "image" }, { key: "facebook", label: "Facebook post link", type: "url" }, { key: "instagram", label: "Instagram post link", type: "url" }, { key: "youtube", label: "YouTube post link", type: "url" }, { key: "x", label: "X post link", type: "url" }],
+    fields: [{ key: "t", label: "Title" }, { key: "s", label: "Series" }, { key: "sp", label: "Speaker" }, { key: "d", label: "Date" }, { key: "len", label: "Length" }, { key: "desc", label: "Short description", type: "textarea" }, { key: "img", label: "Video cover / preview image", type: "image" }, { key: "video", label: "Sermon video — upload a video file or paste a YouTube link", type: "video" }, { key: "facebook", label: "Facebook post link", type: "url" }, { key: "instagram", label: "Instagram post link", type: "url" }, { key: "youtube", label: "YouTube post link", type: "url" }, { key: "x", label: "X post link", type: "url" }],
     initial: sermons.map((s) => ({ t: s.t, s: s.s, sp: s.sp, d: s.d, len: s.len, desc: s.desc, video: s.video, img: "", ...s.socials })) },
   { id: "events-list", page: "Events page", title: "Upcoming events", hint: "Event cards with date and registration.", kind: "list", itemLabel: "Event",
     fields: [{ key: "title", label: "Title" }, { key: "date", label: "Date" }, { key: "time", label: "Time" }, { key: "place", label: "Location" }, { key: "text", label: "Description", type: "textarea" }, { key: "image", label: "Image", type: "image" }, { key: "link", label: "Registration link", type: "url" }],
@@ -95,6 +131,7 @@ function Dashboard() {
   const [data, setData] = useState<Data>(defaults);
   const [active, setActive] = useState(SECTIONS[0]!.id);
   const [saved, setSaved] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -115,30 +152,37 @@ function Dashboard() {
   const reset = () => update(structuredClone(section.initial));
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-ink px-6 py-4 text-cream">
-        <div className="flex items-baseline gap-3">
-          <span className="font-display text-2xl italic">Grace Haven</span>
-          <span className="eyebrow text-gold-soft">Content dashboard</span>
+    <div className="min-h-screen bg-background text-foreground lg:grid lg:grid-cols-[280px_1fr]">
+      {open && <div onClick={() => setOpen(false)} className="fixed inset-0 z-30 bg-ink/60 backdrop-blur-sm lg:hidden" />}
+      <aside className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col bg-ink text-cream transition-transform duration-300 ease-out lg:sticky lg:top-0 lg:h-screen lg:w-auto lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
+        <div className="flex items-center justify-between border-b border-cream/10 px-6 py-5">
+          <div>
+            <p className="font-display text-2xl italic">Grace Haven</p>
+            <p className="eyebrow text-gold-soft">Content dashboard</p>
+          </div>
+          <button onClick={() => setOpen(false)} className="eyebrow text-cream/70 lg:hidden">Close</button>
         </div>
-        <Link to="/" className="eyebrow link-draw pb-1 text-cream/80">View website →</Link>
-      </header>
-
-      <div className="grid md:grid-cols-[280px_1fr]">
-        <aside className="border-b border-border p-6 md:sticky md:top-[61px] md:h-[calc(100vh-61px)] md:overflow-y-auto md:border-b-0 md:border-r">
+        <nav className="flex-1 overflow-y-auto px-4 py-6">
           {pages.map((p) => (
             <div key={p} className="mb-6">
-              <p className="eyebrow mb-2 text-clay">{p}</p>
+              <p className="eyebrow mb-2 px-3 text-gold-soft/80">{p}</p>
               {SECTIONS.filter((s) => s.page === p).map((s) => (
-                <button key={s.id} onClick={() => setActive(s.id)}
-                  className={`block w-full rounded-md px-3 py-2 text-left text-sm transition-colors ${active === s.id ? "bg-ink text-cream" : "hover:bg-muted"}`}>
+                <button key={s.id} onClick={() => { setActive(s.id); setOpen(false); }}
+                  className={`block w-full rounded-md px-3 py-2 text-left text-sm transition-colors ${active === s.id ? "bg-cream text-ink" : "text-cream/80 hover:bg-cream/10"}`}>
                   {s.title}
                 </button>
               ))}
             </div>
           ))}
-        </aside>
+        </nav>
+        <Link to="/" className="eyebrow border-t border-cream/10 px-6 py-4 text-cream/70 hover:text-cream">View website →</Link>
+      </aside>
 
+      <div className="min-w-0">
+        <header className="sticky top-0 z-20 flex items-center gap-4 border-b border-border bg-background/90 px-6 py-4 backdrop-blur">
+          <button onClick={() => setOpen(true)} className="eyebrow rounded-full border border-border px-4 py-2 lg:hidden">Menu</button>
+          <p className="truncate text-sm text-muted-foreground">{section.page} / <span className="text-foreground">{section.title}</span></p>
+        </header>
         <main className="p-6 md:p-12">
           <p className="eyebrow text-clay">{section.page}</p>
           <h1 className="mt-2 font-display text-4xl">{section.title}</h1>
@@ -193,6 +237,8 @@ function Fields({ fields, value, onChange }: { fields: Field[]; value: Record<st
             <span className="text-sm font-medium">{f.label}</span>
             {f.type === "textarea" ? (
               <textarea rows={3} value={v} onChange={(e) => set(e.target.value)} className={cls} />
+            ) : f.type === "video" ? (
+              <VideoField v={v} set={set} poster={value.img} cls={cls} />
             ) : f.type === "image" ? (
               <div className="mt-1 flex items-center gap-3">
                 <div className="h-14 w-20 shrink-0 overflow-hidden rounded bg-muted">
