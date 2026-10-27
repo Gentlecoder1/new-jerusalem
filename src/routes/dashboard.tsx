@@ -238,7 +238,7 @@ function Fields({ fields, value, onChange }: { fields: Field[]; value: Record<st
             {f.type === "textarea" ? (
               <textarea rows={3} value={v} onChange={(e) => set(e.target.value)} className={cls} />
             ) : f.type === "video" ? (
-              <VideoField v={v} set={set} poster={value.img} cls={cls} />
+              <VideoField v={v} set={set} poster={value["img"] ?? ""} cls={cls} />
             ) : f.type === "image" ? (
               <div className="mt-1 flex items-center gap-3">
                 <div className="h-14 w-20 shrink-0 overflow-hidden rounded bg-muted">
