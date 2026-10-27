@@ -97,7 +97,7 @@ const SECTIONS: Section[] = [
   { id: "sermons-featured", page: "Sermons page", title: "Featured sermon", hint: "The large latest message at the top.", kind: "single",
     fields: [{ key: "slug", label: "Sermon (link name)" }], initial: { slug: sermons[0]!.slug } },
   { id: "sermons-list", page: "Sermons page", title: "Sermon archive & sermon pages", hint: "Each sermon opens its own page with video and social links.", kind: "list", itemLabel: "Sermon",
-    fields: [{ key: "t", label: "Title" }, { key: "s", label: "Series" }, { key: "sp", label: "Speaker" }, { key: "d", label: "Date" }, { key: "len", label: "Length" }, { key: "desc", label: "Short description", type: "textarea" }, { key: "img", label: "Video cover / preview image", type: "image" }, { key: "video", label: "Sermon video — upload a video file or paste a YouTube link", type: "video" }, { key: "facebook", label: "Facebook post link", type: "url" }, { key: "instagram", label: "Instagram post link", type: "url" }, { key: "youtube", label: "YouTube post link", type: "url" }, { key: "x", label: "X post link", type: "url" }],
+    fields: [{ key: "t", label: "Title" }, { key: "s", label: "Series" }, { key: "sp", label: "Speaker" }, { key: "d", label: "Date" }, { key: "len", label: "Length" }, { key: "desc", label: "Short description", type: "textarea" }, { key: "img", label: "Video cover / preview image (upload)", type: "image" }, { key: "video", label: "Sermon video — upload a video file or paste a YouTube link", type: "video" }, { key: "facebook", label: "Facebook post link", type: "url" }, { key: "instagram", label: "Instagram post link", type: "url" }, { key: "youtube", label: "YouTube post link", type: "url" }, { key: "x", label: "X post link", type: "url" }],
     initial: sermons.map((s) => ({ t: s.t, s: s.s, sp: s.sp, d: s.d, len: s.len, desc: s.desc, video: s.video, img: "", ...s.socials })) },
   { id: "events-list", page: "Events page", title: "Upcoming events", hint: "Event cards with date and registration.", kind: "list", itemLabel: "Event",
     fields: [{ key: "title", label: "Title" }, { key: "date", label: "Date" }, { key: "time", label: "Time" }, { key: "place", label: "Location" }, { key: "text", label: "Description", type: "textarea" }, { key: "image", label: "Image", type: "image" }, { key: "link", label: "Registration link", type: "url" }],
@@ -233,7 +233,7 @@ function Fields({ fields, value, onChange }: { fields: Field[]; value: Record<st
         const v = value[f.key] ?? "";
         const set = (x: string) => onChange({ ...value, [f.key]: x });
         return (
-          <label key={f.key} className={`block ${f.type === "textarea" || f.type === "image" ? "sm:col-span-2" : ""}`}>
+          <label key={f.key} className={`block ${f.type === "textarea" || f.type === "image" || f.type === "video" ? "sm:col-span-2" : ""}`}>
             <span className="text-sm font-medium">{f.label}</span>
             {f.type === "textarea" ? (
               <textarea rows={3} value={v} onChange={(e) => set(e.target.value)} className={cls} />
