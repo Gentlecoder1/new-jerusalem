@@ -84,7 +84,7 @@ export function Footer() {
           <div>
             <p className="eyebrow text-gold-soft">Visit</p>
             <p className="mt-4 font-display text-2xl italic">@ Grace Haven Church</p>
-            <p className="mt-2 text-cream/75">24 Covenant Avenue<br />Ikoyi, Lagos</p>
+            <p className="mt-2 text-cream/75">Checkpoint, Okene<br />Kogi State, Nigeria</p>
           </div>
           <div className="flex flex-col gap-2">
             <p className="eyebrow text-gold-soft">Explore</p>

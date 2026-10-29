@@ -6,6 +6,7 @@ import baptism from "@/assets/baptism.jpg";
 import youth from "@/assets/youth.jpg";
 import candle from "@/assets/candle.jpg";
 import hero3 from "@/assets/hero-3.jpg";
+import { LocationMap } from "@/components/site/LocationMap";
 import { Reveal, Parallax } from "@/components/site/Reveal";
 import { PageHero, Marquee } from "@/components/site/Chrome";
 import { BeliefsScroller } from "@/components/site/BeliefsScroller";
@@ -141,6 +142,7 @@ function About() {
           ))}
         </div>
       </section>
+      <LocationMap />
     </>
   );
 }

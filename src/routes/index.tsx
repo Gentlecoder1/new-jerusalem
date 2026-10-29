@@ -11,6 +11,7 @@ import baptism from "@/assets/baptism.jpg";
 import worship from "@/assets/worship.jpg";
 import study from "@/assets/study.jpg";
 import fellowship from "@/assets/fellowship.jpg";
+import { LocationMap } from "@/components/site/LocationMap";
 import { Reveal, Parallax } from "@/components/site/Reveal";
 import { Marquee } from "@/components/site/Chrome";
 
@@ -250,6 +251,7 @@ function Home() {
           </div>
         </div>
       </section>
+      <LocationMap />
     </>
   );
 }
