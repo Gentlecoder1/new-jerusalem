@@ -139,6 +139,11 @@
 .is-visible .reveal-line > span, .reveal-line.is-visible > span { transform: none; }
 
 /* ---------- Hero ---------- */
+.visit-zoom-stage { height: 220svh; }
+.visit-zoom-surface { clip-path: inset(20% 14% round 32px); will-change: clip-path; }
+@media (max-width: 767px) {
+  .visit-zoom-surface { clip-path: inset(12% 5% round 24px); }
+}
 .hero-slide { opacity: 0; transition: opacity 2.2s ease-in-out; }
 .hero-slide.active { opacity: 1; }
 .hero-slide.active img { animation: kenburns 9s ease-out forwards; }
@@ -160,6 +165,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .visit-zoom-stage { height: 100svh; }
+  .visit-zoom-surface img, .visit-zoom-surface > div { opacity: 1; }
   .reveal, .reveal-clip > *, .reveal-line > span { transition: none; opacity: 1; transform: none; clip-path: none; }
   .marquee, .hero-slide.active img { animation: none; }
 }

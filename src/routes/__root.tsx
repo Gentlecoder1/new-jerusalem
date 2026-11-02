@@ -82,7 +82,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Grace Haven Church" },
-      { name: "description", content: "A home for every heart — worship, word and community in Lagos." },
+      { name: "description", content: "A home for every heart — worship, word and community in Upogo, Okene, Kogi State." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -133,7 +133,7 @@ function RootComponent() {
       <Nav />
       <main>
         <Outlet />
-        <ComeAsYouAre />
+        <ComeAsYouAre key={path} />
       </main>
       <Footer />
     </QueryClientProvider>
