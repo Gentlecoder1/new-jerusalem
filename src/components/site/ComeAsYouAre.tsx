@@ -12,6 +12,8 @@ export function ComeAsYouAre() {
   useEffect(() => {
     let media: { revert: () => void } | undefined;
     let cancelled = false;
+    let observer: ResizeObserver | undefined;
+    let refreshFrame = 0;
     (async () => {
       const { gsap } = await import("gsap");
       const { ScrollTrigger } = await import("gsap/ScrollTrigger");
@@ -34,8 +36,15 @@ export function ComeAsYouAre() {
           .fromTo(veil.current, { opacity: 0 }, { opacity: 1, ease: "none", duration: 0.7 }, 0.1);
       });
       ScrollTrigger.refresh();
+      // Earlier pinned sections and late font loading can move this shared banner.
+      observer = new ResizeObserver(() => {
+        cancelAnimationFrame(refreshFrame);
+        refreshFrame = requestAnimationFrame(() => { if (!cancelled) ScrollTrigger.refresh(); });
+      });
+      if (wrap.current.parentElement) observer.observe(wrap.current.parentElement);
+      void document.fonts.ready.then(() => { if (!cancelled) ScrollTrigger.refresh(); });
     })();
-    return () => { cancelled = true; media?.revert(); };
+    return () => { cancelled = true; observer?.disconnect(); cancelAnimationFrame(refreshFrame); media?.revert(); };
   }, []);
 
   return (

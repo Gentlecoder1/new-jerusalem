@@ -271,7 +271,7 @@ function Dashboard() {
 
           {section.id === LOCATION_SECTION && <div className="mt-8 max-w-3xl">
             <p className="mb-3 text-sm text-muted-foreground">Map preview — save changes to update the website on this browser.</p>
-            <iframe title="Church location preview" src={mapLinks((value as Record<string, string>).address ?? DEFAULT_LOCATION).embed} className="aspect-video w-full rounded-lg border border-border" />
+            <iframe title="Church location preview" src={mapLinks((value as Record<string, string>)["address"] ?? DEFAULT_LOCATION).embed} className="aspect-video w-full rounded-lg border border-border" />
           </div>}
 
           <div className="sticky bottom-0 mt-10 flex max-w-3xl flex-wrap items-center gap-4 border-t border-border bg-background py-4">
