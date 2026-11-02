@@ -30,6 +30,7 @@ export function ComeAsYouAre() {
   }, []);
 
   return (
+    <div>
     <section ref={wrap} className="flex h-screen items-center justify-center overflow-hidden bg-background">
       <div ref={box} className="relative flex h-[60%] w-[72%] items-center justify-center overflow-hidden rounded-[32px] bg-ink text-cream">
         <img ref={img} src={hero1} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-0" />
@@ -47,5 +48,6 @@ export function ComeAsYouAre() {
         </div>
       </div>
     </section>
+    </div>
   );
 }
