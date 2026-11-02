@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Church maps and address displays use the shared location module; dashboard location settings read from the existing browser draft until live setup is requested, preventing divergent map destinations.
+- The shared visit banner uses a CSS-sticky scroll stage with GSAP animating clipping only, not DOM pinning or layout dimensions, to keep text stable and route changes safe.

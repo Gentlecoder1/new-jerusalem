@@ -1,5 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useChurchLocation } from "@/content/location";
 
 const links = [
   { to: "/", label: "Home" },
@@ -77,6 +78,7 @@ const socials = [
 ];
 
 export function Footer() {
+  const address = useChurchLocation();
   return (
     <footer className="grain relative overflow-hidden bg-ink pt-20 text-cream">
       <div className="mx-auto max-w-[1400px] px-6 md:px-12">
@@ -84,7 +86,7 @@ export function Footer() {
           <div>
             <p className="eyebrow text-gold-soft">Visit</p>
             <p className="mt-4 font-display text-2xl italic">@ Grace Haven Church</p>
-            <p className="mt-2 text-cream/75">Checkpoint, Okene<br />Kogi State, Nigeria</p>
+            <p className="mt-2 text-cream/75">{address}</p>
           </div>
           <div className="flex flex-col gap-2">
             <p className="eyebrow text-gold-soft">Explore</p>
