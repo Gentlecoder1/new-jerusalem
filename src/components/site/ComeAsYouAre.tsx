@@ -29,6 +29,7 @@ export function ComeAsYouAre() {
             end: "bottom bottom",
             scrub: 0.5,
             invalidateOnRefresh: true,
+            refreshPriority: -10,
           },
         })
           .to(box.current, { clipPath: "inset(0% 0% round 0px)", ease: "none", duration: 1 }, 0)
