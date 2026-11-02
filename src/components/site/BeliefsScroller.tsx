@@ -44,6 +44,7 @@ export function BeliefsScroller({ items }: { items: Belief[] }) {
   }, []);
 
   return (
+    <div>
     <section ref={section} className="relative flex h-screen flex-col justify-center overflow-hidden bg-background">
       <div className="mx-auto mb-10 w-full max-w-[1400px] px-6 md:px-12">
         <p className="eyebrow text-clay">Our convictions</p>
@@ -75,5 +76,6 @@ export function BeliefsScroller({ items }: { items: Belief[] }) {
         <div className="w-[10vw] shrink-0" />
       </div>
     </section>
+    </div>
   );
 }
