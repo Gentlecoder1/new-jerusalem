@@ -6,14 +6,17 @@ import fellowship from "@/assets/fellowship.jpg";
 import youth from "@/assets/youth.jpg";
 import { Reveal } from "@/components/site/Reveal";
 import { PageHero } from "@/components/site/Chrome";
+import { useChurchLocation } from "@/content/location";
 
 export const Route = createFileRoute("/visit")({
   head: () => ({
     meta: [
       { title: "Plan a Visit — Grace Haven Church" },
-      { name: "description", content: "What to expect on your first Sunday at Grace Haven Church in Ikoyi, Lagos." },
+      { name: "description", content: "What to expect on your first Sunday at Grace Haven Church in Upogo, Okene, Kogi State." },
       { property: "og:title", content: "Plan a Visit — Grace Haven Church" },
       { property: "og:description", content: "Service times, directions and what to expect on your first visit." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Visit,
@@ -27,6 +30,7 @@ const expect = [
 
 function Visit() {
   const [sent, setSent] = useState(false);
+  const address = useChurchLocation();
   return (
     <>
       <PageHero image={hero3} eyebrow="Plan a visit" script="we saved you a seat" title="Your first Sunday" />
@@ -51,7 +55,7 @@ function Visit() {
         <div className="mx-auto grid max-w-[1400px] gap-16 px-6 md:grid-cols-2 md:px-12">
           <div>
             <p className="eyebrow text-gold-soft">Find us</p>
-            <h2 className="mt-4 font-display text-4xl md:text-5xl">24 Covenant Avenue, Ikoyi</h2>
+            <h2 className="mt-4 font-display text-3xl md:text-4xl">{address}</h2>
             <div className="mt-10 space-y-6 text-cream/75">
               <p><span className="eyebrow block text-gold-soft">Sunday</span>Worship & Teachings · 8:00 & 10:30 AM</p>
               <p><span className="eyebrow block text-gold-soft">Wednesday</span>Bible Study & Prayers · 6:30 PM</p>

@@ -15,9 +15,11 @@ export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
       { title: "About — Grace Haven Church" },
-      { name: "description", content: "Our story, beliefs and the people who lead Grace Haven Church in Lagos." },
+      { name: "description", content: "Our story, beliefs and the people who lead Grace Haven Church in Upogo, Okene, Kogi State." },
       { property: "og:title", content: "About Grace Haven Church" },
-      { property: "og:description", content: "Three decades of faith, family and grace in the heart of Lagos." },
+      { property: "og:description", content: "Faith, family and grace in Upogo, Okene, Kogi State." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: About,

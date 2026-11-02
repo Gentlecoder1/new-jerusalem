@@ -14,6 +14,8 @@ export const Route = createFileRoute("/giving")({
       { name: "description", content: "Give generously to the mission of Grace Haven Church — tithes, offerings and outreach." },
       { property: "og:title", content: "Giving — Grace Haven Church" },
       { property: "og:description", content: "Your generosity fuels hope across our city." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Giving,

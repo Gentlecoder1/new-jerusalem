@@ -13,6 +13,8 @@ export const Route = createFileRoute("/sermons")({
       { name: "description", content: "Watch and listen to recent messages and sermon series from Grace Haven Church." },
       { property: "og:title", content: "Sermons — Grace Haven Church" },
       { property: "og:description", content: "Messages of hope, truth and grace — watch or listen anytime." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Sermons,

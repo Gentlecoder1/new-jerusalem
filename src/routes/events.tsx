@@ -15,6 +15,8 @@ export const Route = createFileRoute("/events")({
       { name: "description", content: "Upcoming gatherings, retreats, youth nights and celebrations at Grace Haven Church." },
       { property: "og:title", content: "Events — Grace Haven Church" },
       { property: "og:description", content: "There's always a reason to gather. See what's coming up." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Events,

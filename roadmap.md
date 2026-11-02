@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Correct the church location and connect preview dashboard map settings to Home and About
+- [x] Stabilize the “Come as you are” scroll expansion and verify navigation
 - [x] Moderate headings, weekly gatherings rows, Plan a visit page, testimonies, smaller marquee, zoom CTA, footer restructure
 - [x] Separate pages: Home, About, Sermons, Events, Giving
 - [x] Replace arched image cards with bento grids (mixed aspect ratios)

@@ -19,9 +19,11 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Grace Haven Church — A home for every heart" },
-      { name: "description", content: "Worship, word and community in Lagos. Join us Sundays at 8:00 & 10:30 AM." },
+      { name: "description", content: "Worship, word and community in Upogo, Okene, Kogi State. Join us Sundays at 8:00 & 10:30 AM." },
       { property: "og:title", content: "Grace Haven Church — A home for every heart" },
-      { property: "og:description", content: "Worship, word and community in Lagos. Join us this Sunday." },
+      { property: "og:description", content: "Worship, word and community in Upogo, Okene, Kogi State. Join us this Sunday." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Home,
@@ -54,7 +56,7 @@ function Hero() {
         </h1>
         <div className="rise mt-10 flex flex-col justify-between gap-8 md:flex-row md:items-end" style={{ animationDelay: "500ms" }}>
           <p className="max-w-md text-lg text-cream/80">
-            A church in the heart of Lagos where weary souls find rest, faith finds roots, and every story is welcome.
+            A church in Upogo, Okene, Kogi State where weary souls find rest, faith finds roots, and every story is welcome.
           </p>
           <div className="flex items-center gap-8">
             <Link to="/visit" className="eyebrow rounded-full bg-gold px-8 py-4 text-ink transition-transform hover:scale-105">

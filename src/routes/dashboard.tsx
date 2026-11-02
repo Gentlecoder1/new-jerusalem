@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { sermons } from "@/content/sermons";
+import { DASHBOARD_KEY, DEFAULT_LOCATION, LOCATION_CHANGED, LOCATION_SECTION, mapLinks } from "@/content/location";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -10,6 +11,8 @@ export const Route = createFileRoute("/dashboard")({
       { property: "og:title", content: "Content Dashboard — Grace Haven Church" },
       { property: "og:description", content: "Edit pages, sermons, events, giving and contact details." },
       { name: "robots", content: "noindex" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Dashboard,
@@ -64,12 +67,14 @@ type Section = {
 };
 
 const SECTIONS: Section[] = [
+  { id: LOCATION_SECTION, page: "Every page", title: "Church location — Home & About maps", hint: "Set the address used by both maps, directions, the footer and Plan a visit. Saving updates this browser’s preview only; live connections come later.", kind: "single",
+    fields: [{ key: "address", label: "Church address / Google Maps search location", type: "textarea" }], initial: { address: DEFAULT_LOCATION } },
   { id: "home-hero", page: "Home page", title: "Hero — background slideshow", hint: "Full-screen fading images/video at the top of the homepage.", kind: "list", itemLabel: "Slide",
     fields: [{ key: "image", label: "Image or video URL", type: "image" }, { key: "caption", label: "Caption" }],
     initial: [{ image: "hero-1.jpg", caption: "A home for every heart" }, { image: "hero-2.jpg", caption: "" }, { image: "hero-3.jpg", caption: "" }] },
   { id: "home-hero-text", page: "Home page", title: "Hero — headline & buttons", hint: "The words and buttons over the slideshow.", kind: "single",
     fields: [{ key: "eyebrow", label: "Small line above headline" }, { key: "headline", label: "Headline" }, { key: "sub", label: "Supporting text", type: "textarea" }, { key: "cta", label: "Button text" }],
-    initial: { eyebrow: "Welcome home", headline: "A home for every heart", sub: "Worship, word and community in Lagos.", cta: "Plan a visit" } },
+    initial: { eyebrow: "Welcome home", headline: "A home for every heart", sub: "Worship, word and community in Okene, Kogi State.", cta: "Plan a visit" } },
   { id: "home-gatherings", page: "Home page", title: "Weekly gatherings", hint: "The three rows: Sunday, Wednesday, Friday.", kind: "list", itemLabel: "Gathering",
     fields: [{ key: "day", label: "Day" }, { key: "name", label: "Name" }, { key: "time", label: "Time" }, { key: "text", label: "Description", type: "textarea" }, { key: "image", label: "Image", type: "image" }],
     initial: [
@@ -95,7 +100,7 @@ const SECTIONS: Section[] = [
     fields: [{ key: "name", label: "Name" }, { key: "role", label: "Role" }, { key: "image", label: "Photo", type: "image" }],
     initial: [{ name: "Pastor Daniel Okafor", role: "Lead Pastor", image: "pastor.jpg" }, { name: "Rev. Ada Nwosu", role: "Associate Pastor", image: "" }] },
   { id: "sermons-featured", page: "Sermons page", title: "Featured sermon", hint: "The large latest message at the top.", kind: "single",
-    fields: [{ key: "slug", label: "Sermon (link name)" }], initial: { slug: sermons[0]!.slug } },
+    fields: [{ key: "slug", label: "Sermon (link name)" }], initial: { slug: sermons[0]?.slug ?? "" } },
   { id: "sermons-list", page: "Sermons page", title: "Sermon archive & sermon pages", hint: "Each sermon opens its own page with video and social links.", kind: "list", itemLabel: "Sermon",
     fields: [{ key: "t", label: "Title" }, { key: "s", label: "Series" }, { key: "sp", label: "Speaker" }, { key: "d", label: "Date" }, { key: "len", label: "Length" }, { key: "desc", label: "Short description", type: "textarea" }, { key: "img", label: "Video cover / preview image (upload)", type: "image" }, { key: "video", label: "Sermon video — upload a video file or paste a YouTube link", type: "video" }, { key: "facebook", label: "Facebook post link", type: "url" }, { key: "instagram", label: "Instagram post link", type: "url" }, { key: "youtube", label: "YouTube post link", type: "url" }, { key: "x", label: "X post link", type: "url" }],
     initial: sermons.map((s) => ({ t: s.t, s: s.s, sp: s.sp, d: s.d, len: s.len, desc: s.desc, video: s.video, img: "", ...s.socials })) },
@@ -117,13 +122,13 @@ const SECTIONS: Section[] = [
     initial: { heading: "Come as you are", text: "", image: "", button: "Plan a visit" } },
   { id: "footer-contact", page: "Footer", title: "Visit & contact details", hint: "Church name, address, email and phone.", kind: "single",
     fields: [{ key: "name", label: "Church name" }, { key: "address", label: "Address", type: "textarea" }, { key: "email", label: "Email" }, { key: "phone", label: "Phone" }, { key: "verse", label: "Footer verse" }],
-    initial: { name: "Grace Haven Church", address: "24 Covenant Avenue, Ikoyi, Lagos", email: "hello@gracehaven.church", phone: "+234 800 000 0000", verse: "The Lord is my shepherd; I shall not want." } },
+    initial: { name: "Grace Haven Church", address: DEFAULT_LOCATION, email: "hello@gracehaven.church", phone: "+234 800 000 0000", verse: "The Lord is my shepherd; I shall not want." } },
   { id: "footer-socials", page: "Footer", title: "Social media links", hint: "Church pages linked in the footer.", kind: "single",
     fields: [{ key: "facebook", label: "Facebook", type: "url" }, { key: "instagram", label: "Instagram", type: "url" }, { key: "youtube", label: "YouTube", type: "url" }, { key: "x", label: "X", type: "url" }],
     initial: { facebook: "https://facebook.com", instagram: "https://instagram.com", youtube: "https://youtube.com", x: "https://x.com" } },
 ];
 
-const KEY = "gh-dashboard-draft";
+const KEY = DASHBOARD_KEY;
 const VISITS = "__visits";
 type Visit = { name: string; email: string; guests: string; at: string };
 
@@ -169,7 +174,7 @@ const defaults = (): Data => Object.fromEntries(SECTIONS.map((s) => [s.id, struc
 
 function Dashboard() {
   const [data, setData] = useState<Data>(defaults);
-  const [active, setActive] = useState(SECTIONS[0]!.id);
+  const [active, setActive] = useState(LOCATION_SECTION);
   const [saved, setSaved] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
 
@@ -180,7 +185,8 @@ function Dashboard() {
     } catch {}
   }, []);
 
-  const section = SECTIONS.find((s) => s.id === active) ?? SECTIONS[0]!;
+  const section = SECTIONS.find((s) => s.id === active) ?? SECTIONS[0];
+  if (!section) return null;
   const pages = [...new Set(SECTIONS.map((s) => s.page))];
   const value = data[section.id];
   const isVisits = active === VISITS;
@@ -188,6 +194,7 @@ function Dashboard() {
   const update = (v: Section["initial"]) => setData((d) => ({ ...d, [section.id]: v }));
   const save = () => {
     localStorage.setItem(KEY, JSON.stringify(data));
+    window.dispatchEvent(new Event(LOCATION_CHANGED));
     setSaved(new Date().toLocaleTimeString());
   };
   const reset = () => update(structuredClone(section.initial));
@@ -246,8 +253,8 @@ function Dashboard() {
                     <div className="mb-4 flex items-center justify-between">
                       <p className="font-display text-xl italic">{section.itemLabel} {i + 1}</p>
                       <div className="flex gap-3 text-sm text-muted-foreground">
-                        <button disabled={i === 0} onClick={() => { const a = [...arr]; [a[i - 1], a[i]] = [a[i]!, a[i - 1]!]; update(a); }} className="hover:text-foreground disabled:opacity-30">Move up</button>
-                        <button disabled={i === arr.length - 1} onClick={() => { const a = [...arr]; [a[i + 1], a[i]] = [a[i]!, a[i + 1]!]; update(a); }} className="hover:text-foreground disabled:opacity-30">Move down</button>
+                        <button disabled={i === 0} onClick={() => { const a = [...arr]; const current = a[i]; const previous = a[i - 1]; if (!current || !previous) return; a[i - 1] = current; a[i] = previous; update(a); }} className="hover:text-foreground disabled:opacity-30">Move up</button>
+                        <button disabled={i === arr.length - 1} onClick={() => { const a = [...arr]; const current = a[i]; const next = a[i + 1]; if (!current || !next) return; a[i + 1] = current; a[i] = next; update(a); }} className="hover:text-foreground disabled:opacity-30">Move down</button>
                         <button onClick={() => update(arr.filter((_, j) => j !== i))} className="text-destructive">Remove</button>
                       </div>
                     </div>
@@ -262,10 +269,15 @@ function Dashboard() {
             )}
           </div>
 
+          {section.id === LOCATION_SECTION && <div className="mt-8 max-w-3xl">
+            <p className="mb-3 text-sm text-muted-foreground">Map preview — save changes to update the website on this browser.</p>
+            <iframe title="Church location preview" src={mapLinks((value as Record<string, string>)["address"] ?? DEFAULT_LOCATION).embed} className="aspect-video w-full rounded-lg border border-border" />
+          </div>}
+
           <div className="sticky bottom-0 mt-10 flex max-w-3xl flex-wrap items-center gap-4 border-t border-border bg-background py-4">
             <button onClick={save} className="eyebrow rounded-full bg-ink px-8 py-3 text-cream hover:bg-clay">Save changes</button>
             <button onClick={reset} className="eyebrow text-muted-foreground hover:text-foreground">Reset section</button>
-            <span className="text-sm text-muted-foreground">{saved ? `Draft saved at ${saved} (preview only — not live yet)` : "Changes are a preview only and don't update the website yet."}</span>
+            <span className="text-sm text-muted-foreground">{saved ? `Saved at ${saved} — location maps update in this browser only; other content remains a draft.` : "Location settings update this browser’s website preview when saved. Other content stays a draft."}</span>
           </div>
         </main>}
       </div>
