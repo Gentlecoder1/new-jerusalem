@@ -17,8 +17,9 @@ export function ComeAsYouAre() {
       const { ScrollTrigger } = await import("gsap/ScrollTrigger");
       if (cancelled || !wrap.current) return;
       gsap.registerPlugin(ScrollTrigger);
-      media = gsap.matchMedia();
-      media.add("(prefers-reduced-motion: no-preference)", () => {
+      const matchMedia = gsap.matchMedia();
+      media = matchMedia;
+      matchMedia.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.timeline({
           scrollTrigger: {
             trigger: wrap.current,
