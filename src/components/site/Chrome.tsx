@@ -8,6 +8,8 @@ const links = [
   { to: "/sermons", label: "Sermons" },
   { to: "/events", label: "Events" },
   { to: "/giving", label: "Giving" },
+  { to: "/ministry", label: "Ministry" },
+  { to: "/connect", label: "Connect" },
 ] as const;
 
 export function Nav() {

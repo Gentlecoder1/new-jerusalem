@@ -1,3 +1,4 @@
+import { REASONS, REQUESTS_KEY } from "@/content/ministry";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { sermons } from "@/content/sermons";
@@ -130,6 +131,45 @@ const SECTIONS: Section[] = [
 
 const KEY = DASHBOARD_KEY;
 const VISITS = "__visits";
+const REQS = "__requests";
+type Req = { name: string; email: string; phone: string; reason: string; message: string; at: string };
+function Requests() {
+  const [list, setList] = useState<Req[]>([]);
+  const [f, setF] = useState("All");
+  useEffect(() => { try { setList(JSON.parse(localStorage.getItem(REQUESTS_KEY) || "[]")); } catch {} }, []);
+  const persist = (l: Req[]) => { setList(l); localStorage.setItem(REQUESTS_KEY, JSON.stringify(l)); };
+  const shown = list.filter((r) => f === "All" || r.reason === f);
+  return (
+    <main className="p-6 md:p-12">
+      <p className="eyebrow text-clay">Responses</p>
+      <h1 className="mt-2 font-display text-4xl">Requests & messages</h1>
+      <p className="mt-2 text-muted-foreground">Everything sent through the form on the Connect page — baptism, counselling, prayer, minister visits, appointments, pillars, work, emergencies and suggestions.</p>
+      <div className="mt-8 flex max-w-3xl flex-wrap gap-2">
+        {["All", ...REASONS].map((r) => (
+          <button key={r} onClick={() => setF(r)} className={`rounded-full border px-3 py-1 text-sm ${f === r ? "border-ink bg-ink text-cream" : "border-border"}`}>
+            {r} {r === "All" ? list.length : list.filter((x) => x.reason === r).length}
+          </button>
+        ))}
+      </div>
+      <div className="mt-6 max-w-3xl space-y-3">
+        {shown.length === 0 && <p className="rounded-lg border border-dashed border-border p-8 text-center text-muted-foreground">Nothing here yet.</p>}
+        {shown.map((r) => (
+          <div key={r.at} className="rounded-lg border border-border bg-card p-5">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className={`rounded-full px-3 py-1 text-xs ${r.reason.startsWith("Emergency") ? "bg-gold text-cream" : "bg-secondary"}`}>{r.reason}</span>
+              <p className="font-display text-xl">{r.name}</p>
+              <span className="ml-auto text-sm text-muted-foreground">{new Date(r.at).toLocaleString()}</span>
+            </div>
+            <p className="mt-2 text-sm"><a href={`mailto:${r.email}`} className="text-clay break-all">{r.email}</a>{r.phone && <> · <a href={`tel:${r.phone}`}>{r.phone}</a></>}</p>
+            {r.message && <p className="mt-3 whitespace-pre-wrap text-sm text-muted-foreground">{r.message}</p>}
+            <button onClick={() => persist(list.filter((x) => x.at !== r.at))} className="mt-3 text-sm text-destructive">Remove</button>
+          </div>
+        ))}
+      </div>
+      <p className="mt-8 text-sm text-muted-foreground">Preview only — stored on this device until the live setup is connected.</p>
+    </main>
+  );
+}
 type Visit = { name: string; email: string; guests: string; at: string };
 
 function VisitRequests() {
@@ -217,6 +257,10 @@ function Dashboard() {
               className={`block w-full rounded-md px-3 py-2 text-left text-sm transition-colors ${isVisits ? "bg-cream text-ink" : "text-cream/80 hover:bg-cream/10"}`}>
               Plan a visit sign-ups
             </button>
+            <button onClick={() => { setActive(REQS); setOpen(false); }}
+              className={`mt-1 block w-full rounded-md px-3 py-2 text-left text-sm transition-colors ${active === REQS ? "bg-cream text-ink" : "text-cream/80 hover:bg-cream/10"}`}>
+              Requests & messages
+            </button>
           </div>
           {pages.map((p) => (
             <div key={p} className="mb-6">
@@ -236,9 +280,9 @@ function Dashboard() {
       <div className="min-w-0">
         <header className="sticky top-0 z-20 flex items-center gap-4 border-b border-border bg-background/90 px-6 py-4 backdrop-blur">
           <button onClick={() => setOpen(true)} className="eyebrow rounded-full border border-border px-4 py-2 lg:hidden">Menu</button>
-          <p className="truncate text-sm text-muted-foreground">{isVisits ? "Responses" : section.page} / <span className="text-foreground">{isVisits ? "Plan a visit sign-ups" : section.title}</span></p>
+          <p className="truncate text-sm text-muted-foreground">{isVisits || active === REQS ? "Responses" : section.page} / <span className="text-foreground">{active === REQS ? "Requests & messages" : isVisits ? "Plan a visit sign-ups" : section.title}</span></p>
         </header>
-        {isVisits ? <VisitRequests /> : <main className="p-6 md:p-12">
+        {active === REQS ? <Requests /> : isVisits ? <VisitRequests /> : <main className="p-6 md:p-12">
           <p className="eyebrow text-clay">{section.page}</p>
           <h1 className="mt-2 font-display text-4xl">{section.title}</h1>
           <p className="mt-2 text-muted-foreground">{section.hint}</p>

@@ -98,7 +98,7 @@ function Home() {
             </h2>
             <Reveal delay={300}>
               <p className="mt-8 max-w-md text-lg leading-relaxed text-muted-foreground">
-                For over three decades New Jerusalem has gathered under one simple conviction — that the love of Christ changes everything. Whether you're searching, returning or rooted, there is room here.
+                Since November 3rd, 2016, the City of Truth has stood on one foundation — love. God Himself is our founder and overseer. Whether you're searching, returning or rooted, there is room here.
               </p>
               <Link to="/about" className="eyebrow link-draw mt-10 inline-block pb-1">Our story</Link>
             </Reveal>
@@ -111,7 +111,7 @@ function Home() {
               <img src={candle} alt="Candle held in worship" loading="lazy" className="h-full w-full object-cover" />
             </Reveal>
             <Parallax speed={0.2} className="absolute bottom-[18%] right-[4%]">
-              <p className="script text-5xl text-gold md:text-6xl">since 1991</p>
+              <p className="script text-5xl text-gold md:text-6xl">since 2016</p>
             </Parallax>
           </div>
         </div>
