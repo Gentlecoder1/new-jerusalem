@@ -8,6 +8,8 @@ const links = [
   { to: "/sermons", label: "Sermons" },
   { to: "/events", label: "Events" },
   { to: "/giving", label: "Giving" },
+  { to: "/ministry", label: "Ministry" },
+  { to: "/connect", label: "Connect" },
 ] as const;
 
 export function Nav() {
@@ -31,8 +33,8 @@ export function Nav() {
       >
         <div className="mx-auto flex max-w-[1400px] items-center justify-between px-6 md:px-12">
           <Link to="/" className="flex items-baseline gap-2">
-            <span className="font-display text-3xl italic">Grace Haven</span>
-            <span className="eyebrow hidden text-gold-soft sm:inline">Church</span>
+            <span className="font-display text-3xl italic">New Jerusalem</span>
+            <span className="eyebrow hidden text-gold-soft sm:inline">City of Truth</span>
           </Link>
           <nav className="hidden items-center gap-10 md:flex">
             {links.map((l) => (
@@ -85,7 +87,7 @@ export function Footer() {
         <div className="grid gap-12 py-12 md:grid-cols-3">
           <div>
             <p className="eyebrow text-gold-soft">Visit</p>
-            <p className="mt-4 font-display text-2xl italic">@ Grace Haven Church</p>
+            <p className="mt-4 font-display text-2xl italic">@ The New Jerusalem Deliverance Ministry</p>
             <p className="mt-2 text-cream/75">{address}</p>
           </div>
           <div className="flex flex-col gap-2">
@@ -100,7 +102,7 @@ export function Footer() {
           </div>
           <div>
             <p className="eyebrow text-gold-soft">Contact</p>
-            <p className="mt-4 text-cream/75">hello@gracehaven.church<br />+234 800 000 0000</p>
+            <p className="mt-4 text-cream/75">hello@newjerusalem.church<br />+234 800 000 0000</p>
             <p className="eyebrow mt-10 text-gold-soft">Socials</p>
             <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
               {socials.map((s) => (
@@ -112,7 +114,7 @@ export function Footer() {
           </div>
         </div>
         <div className="flex flex-col justify-between gap-2 border-t border-cream/15 py-8 text-xs text-cream/40 md:flex-row">
-          <span>© {new Date().getFullYear()} Grace Haven Church</span>
+          <span>© {new Date().getFullYear()} The New Jerusalem Deliverance Ministry</span>
           <span className="italic">“The Lord is my shepherd; I shall not want.”</span>
         </div>
       </div>

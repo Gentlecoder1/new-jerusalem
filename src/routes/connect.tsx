@@ -1,0 +1,83 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { z } from "zod";
+import candle from "@/assets/candle.jpg";
+import { PageHero } from "@/components/site/Chrome";
+import { Reveal } from "@/components/site/Reveal";
+import { REASONS, REQUESTS_KEY } from "@/content/ministry";
+
+export const Route = createFileRoute("/connect")({
+  validateSearch: (s: Record<string, unknown>): { reason?: string } => ({ reason: typeof s["reason"] === "string" ? s["reason"] : undefined }),
+  head: () => ({
+    meta: [
+      { title: "Connect — The New Jerusalem Deliverance Ministry" },
+      { name: "description", content: "Request baptism, counselling, prayer, a minister's visit or an appointment with The New Jerusalem Deliverance Ministry." },
+      { property: "og:title", content: "Connect with the City of Truth" },
+      { property: "og:description", content: "Baptism, counselling, prayer, visitation, appointments and emergency help — one form." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: Connect,
+});
+
+const schema = z.object({
+  name: z.string().trim().min(1, "Please enter your name").max(100),
+  email: z.string().trim().email("Please enter a valid email").max(255),
+  phone: z.string().trim().max(30),
+  reason: z.enum(REASONS),
+  message: z.string().trim().max(2000),
+});
+
+function Connect() {
+  const { reason } = Route.useSearch();
+  const [sent, setSent] = useState(false);
+  const [err, setErr] = useState("");
+  const initial = REASONS.find((r) => r === reason) ?? REASONS[0];
+  const field = "w-full border-b border-border bg-transparent py-3 outline-none focus:border-clay";
+  return (
+    <>
+      <PageHero image={candle} eyebrow="Connect" script="we are here for you" title="Speak with us now" />
+      <section className="mx-auto grid max-w-[1400px] gap-16 px-6 py-28 md:grid-cols-12 md:px-12">
+        <div className="md:col-span-5">
+          <Reveal><p className="eyebrow text-clay">One form, every need</p></Reveal>
+          <h2 className="mt-4 font-display text-4xl md:text-5xl">Tell us how we can <em className="text-clay">stand with you</em>.</h2>
+          <p className="mt-6 text-muted-foreground">Whether you want to be baptized, need counselling or prayer, want a minister to visit, or need help urgently — choose a reason and a minister will reach out.</p>
+          <p className="mt-8 font-display text-2xl italic text-gold">Let love flow.</p>
+        </div>
+        <form
+          className="space-y-6 md:col-span-7"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const r = schema.safeParse(Object.fromEntries(new FormData(e.currentTarget)));
+            if (!r.success) { setErr(r.error.issues[0]?.message ?? "Please check the form"); return; }
+            try {
+              const list = JSON.parse(localStorage.getItem(REQUESTS_KEY) || "[]");
+              list.unshift({ ...r.data, at: new Date().toISOString() });
+              localStorage.setItem(REQUESTS_KEY, JSON.stringify(list));
+            } catch { /* preview storage only */ }
+            setErr(""); setSent(true);
+          }}
+        >
+          {sent ? (
+            <p className="font-display text-3xl italic text-clay">Thank you. I love you… with the love of Christ. We'll be in touch soon.</p>
+          ) : (
+            <>
+              <label className="block"><span className="eyebrow text-muted-foreground">Reason</span>
+                <select name="reason" defaultValue={initial} className={field}>{REASONS.map((x) => <option key={x}>{x}</option>)}</select>
+              </label>
+              <label className="block"><span className="eyebrow text-muted-foreground">Full name</span><input name="name" maxLength={100} className={field} /></label>
+              <div className="grid gap-6 md:grid-cols-2">
+                <label className="block"><span className="eyebrow text-muted-foreground">Email</span><input name="email" type="email" maxLength={255} className={field} /></label>
+                <label className="block"><span className="eyebrow text-muted-foreground">Phone</span><input name="phone" maxLength={30} className={field} /></label>
+              </div>
+              <label className="block"><span className="eyebrow text-muted-foreground">Message</span><textarea name="message" rows={5} maxLength={2000} className={field} /></label>
+              {err && <p className="text-sm text-destructive">{err}</p>}
+              <button className="eyebrow rounded-full bg-ink px-8 py-4 text-cream transition-transform hover:scale-105">Send</button>
+            </>
+          )}
+        </form>
+      </section>
+    </>
+  );
+}

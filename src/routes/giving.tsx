@@ -10,9 +10,9 @@ import { PageHero } from "@/components/site/Chrome";
 export const Route = createFileRoute("/giving")({
   head: () => ({
     meta: [
-      { title: "Giving — Grace Haven Church" },
-      { name: "description", content: "Give generously to the mission of Grace Haven Church — tithes, offerings and outreach." },
-      { property: "og:title", content: "Giving — Grace Haven Church" },
+      { title: "Giving — The New Jerusalem Deliverance Ministry" },
+      { name: "description", content: "Give generously to the mission of The New Jerusalem Deliverance Ministry — tithes, offerings and outreach." },
+      { property: "og:title", content: "Giving — The New Jerusalem Deliverance Ministry" },
       { property: "og:description", content: "Your generosity fuels hope across our city." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -117,7 +117,7 @@ function Giving() {
           <Reveal className="mx-auto mt-32 max-w-3xl border-t border-border pt-12 text-center">
             <p className="eyebrow text-clay">Other ways to give</p>
             <p className="mt-6 font-display text-3xl leading-snug">
-              Bank transfer to <em>Grace Haven Church</em> · GTBank 0123456789 — or give in person any Sunday.
+              Bank transfer to <em>The New Jerusalem Deliverance Ministry</em> · GTBank 0123456789 — or give in person any Sunday.
             </p>
           </Reveal>
         </div>

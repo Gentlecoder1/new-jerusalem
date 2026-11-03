@@ -1,3 +1,4 @@
+import { REASONS, REQUESTS_KEY } from "@/content/ministry";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { sermons } from "@/content/sermons";
@@ -6,9 +7,9 @@ import { DASHBOARD_KEY, DEFAULT_LOCATION, LOCATION_CHANGED, LOCATION_SECTION, ma
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
     meta: [
-      { title: "Content Dashboard — Grace Haven Church" },
-      { name: "description", content: "Manage the content of every page and section of the Grace Haven Church website." },
-      { property: "og:title", content: "Content Dashboard — Grace Haven Church" },
+      { title: "Content Dashboard — The New Jerusalem Deliverance Ministry" },
+      { name: "description", content: "Manage the content of every page and section of the The New Jerusalem Deliverance Ministry website." },
+      { property: "og:title", content: "Content Dashboard — The New Jerusalem Deliverance Ministry" },
       { property: "og:description", content: "Edit pages, sermons, events, giving and contact details." },
       { name: "robots", content: "noindex" },
       { property: "og:type", content: "website" },
@@ -111,7 +112,7 @@ const SECTIONS: Section[] = [
     fields: [{ key: "heading", label: "Heading" }, { key: "body", label: "Message", type: "textarea" }], initial: { heading: "Generosity", body: "" } },
   { id: "giving-bank", page: "Giving page", title: "Bank transfer details", hint: "Shown for direct transfers.", kind: "single",
     fields: [{ key: "bank", label: "Bank name" }, { key: "accountName", label: "Account name" }, { key: "accountNumber", label: "Account number" }],
-    initial: { bank: "", accountName: "Grace Haven Church", accountNumber: "" } },
+    initial: { bank: "", accountName: "The New Jerusalem Deliverance Ministry", accountNumber: "" } },
   { id: "giving-impact", page: "Giving page", title: "Impact numbers", hint: "Stats showing what giving achieves.", kind: "list", itemLabel: "Stat",
     fields: [{ key: "value", label: "Number" }, { key: "label", label: "Label" }], initial: [{ value: "1,200", label: "Meals served" }] },
   { id: "visit-expect", page: "Plan a visit page", title: "What to expect", hint: "Arrive, Worship, Kids.", kind: "list", itemLabel: "Step",
@@ -122,7 +123,7 @@ const SECTIONS: Section[] = [
     initial: { heading: "Come as you are", text: "", image: "", button: "Plan a visit" } },
   { id: "footer-contact", page: "Footer", title: "Visit & contact details", hint: "Church name, address, email and phone.", kind: "single",
     fields: [{ key: "name", label: "Church name" }, { key: "address", label: "Address", type: "textarea" }, { key: "email", label: "Email" }, { key: "phone", label: "Phone" }, { key: "verse", label: "Footer verse" }],
-    initial: { name: "Grace Haven Church", address: DEFAULT_LOCATION, email: "hello@gracehaven.church", phone: "+234 800 000 0000", verse: "The Lord is my shepherd; I shall not want." } },
+    initial: { name: "The New Jerusalem Deliverance Ministry", address: DEFAULT_LOCATION, email: "hello@newjerusalem.church", phone: "+234 800 000 0000", verse: "The Lord is my shepherd; I shall not want." } },
   { id: "footer-socials", page: "Footer", title: "Social media links", hint: "Church pages linked in the footer.", kind: "single",
     fields: [{ key: "facebook", label: "Facebook", type: "url" }, { key: "instagram", label: "Instagram", type: "url" }, { key: "youtube", label: "YouTube", type: "url" }, { key: "x", label: "X", type: "url" }],
     initial: { facebook: "https://facebook.com", instagram: "https://instagram.com", youtube: "https://youtube.com", x: "https://x.com" } },
@@ -130,6 +131,45 @@ const SECTIONS: Section[] = [
 
 const KEY = DASHBOARD_KEY;
 const VISITS = "__visits";
+const REQS = "__requests";
+type Req = { name: string; email: string; phone: string; reason: string; message: string; at: string };
+function Requests() {
+  const [list, setList] = useState<Req[]>([]);
+  const [f, setF] = useState("All");
+  useEffect(() => { try { setList(JSON.parse(localStorage.getItem(REQUESTS_KEY) || "[]")); } catch {} }, []);
+  const persist = (l: Req[]) => { setList(l); localStorage.setItem(REQUESTS_KEY, JSON.stringify(l)); };
+  const shown = list.filter((r) => f === "All" || r.reason === f);
+  return (
+    <main className="p-6 md:p-12">
+      <p className="eyebrow text-clay">Responses</p>
+      <h1 className="mt-2 font-display text-4xl">Requests & messages</h1>
+      <p className="mt-2 text-muted-foreground">Everything sent through the form on the Connect page — baptism, counselling, prayer, minister visits, appointments, pillars, work, emergencies and suggestions.</p>
+      <div className="mt-8 flex max-w-3xl flex-wrap gap-2">
+        {["All", ...REASONS].map((r) => (
+          <button key={r} onClick={() => setF(r)} className={`rounded-full border px-3 py-1 text-sm ${f === r ? "border-ink bg-ink text-cream" : "border-border"}`}>
+            {r} {r === "All" ? list.length : list.filter((x) => x.reason === r).length}
+          </button>
+        ))}
+      </div>
+      <div className="mt-6 max-w-3xl space-y-3">
+        {shown.length === 0 && <p className="rounded-lg border border-dashed border-border p-8 text-center text-muted-foreground">Nothing here yet.</p>}
+        {shown.map((r) => (
+          <div key={r.at} className="rounded-lg border border-border bg-card p-5">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className={`rounded-full px-3 py-1 text-xs ${r.reason.startsWith("Emergency") ? "bg-gold text-cream" : "bg-secondary"}`}>{r.reason}</span>
+              <p className="font-display text-xl">{r.name}</p>
+              <span className="ml-auto text-sm text-muted-foreground">{new Date(r.at).toLocaleString()}</span>
+            </div>
+            <p className="mt-2 text-sm"><a href={`mailto:${r.email}`} className="text-clay break-all">{r.email}</a>{r.phone && <> · <a href={`tel:${r.phone}`}>{r.phone}</a></>}</p>
+            {r.message && <p className="mt-3 whitespace-pre-wrap text-sm text-muted-foreground">{r.message}</p>}
+            <button onClick={() => persist(list.filter((x) => x.at !== r.at))} className="mt-3 text-sm text-destructive">Remove</button>
+          </div>
+        ))}
+      </div>
+      <p className="mt-8 text-sm text-muted-foreground">Preview only — stored on this device until the live setup is connected.</p>
+    </main>
+  );
+}
 type Visit = { name: string; email: string; guests: string; at: string };
 
 function VisitRequests() {
@@ -205,7 +245,7 @@ function Dashboard() {
       <aside className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col bg-ink text-cream transition-transform duration-300 ease-out lg:sticky lg:top-0 lg:h-screen lg:w-auto lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
         <div className="flex items-center justify-between border-b border-cream/10 px-6 py-5">
           <div>
-            <p className="font-display text-2xl italic">Grace Haven</p>
+            <p className="font-display text-2xl italic">New Jerusalem</p>
             <p className="eyebrow text-gold-soft">Content dashboard</p>
           </div>
           <button onClick={() => setOpen(false)} className="eyebrow text-cream/70 lg:hidden">Close</button>
@@ -216,6 +256,10 @@ function Dashboard() {
             <button onClick={() => { setActive(VISITS); setOpen(false); }}
               className={`block w-full rounded-md px-3 py-2 text-left text-sm transition-colors ${isVisits ? "bg-cream text-ink" : "text-cream/80 hover:bg-cream/10"}`}>
               Plan a visit sign-ups
+            </button>
+            <button onClick={() => { setActive(REQS); setOpen(false); }}
+              className={`mt-1 block w-full rounded-md px-3 py-2 text-left text-sm transition-colors ${active === REQS ? "bg-cream text-ink" : "text-cream/80 hover:bg-cream/10"}`}>
+              Requests & messages
             </button>
           </div>
           {pages.map((p) => (
@@ -236,9 +280,9 @@ function Dashboard() {
       <div className="min-w-0">
         <header className="sticky top-0 z-20 flex items-center gap-4 border-b border-border bg-background/90 px-6 py-4 backdrop-blur">
           <button onClick={() => setOpen(true)} className="eyebrow rounded-full border border-border px-4 py-2 lg:hidden">Menu</button>
-          <p className="truncate text-sm text-muted-foreground">{isVisits ? "Responses" : section.page} / <span className="text-foreground">{isVisits ? "Plan a visit sign-ups" : section.title}</span></p>
+          <p className="truncate text-sm text-muted-foreground">{isVisits || active === REQS ? "Responses" : section.page} / <span className="text-foreground">{active === REQS ? "Requests & messages" : isVisits ? "Plan a visit sign-ups" : section.title}</span></p>
         </header>
-        {isVisits ? <VisitRequests /> : <main className="p-6 md:p-12">
+        {active === REQS ? <Requests /> : isVisits ? <VisitRequests /> : <main className="p-6 md:p-12">
           <p className="eyebrow text-clay">{section.page}</p>
           <h1 className="mt-2 font-display text-4xl">{section.title}</h1>
           <p className="mt-2 text-muted-foreground">{section.hint}</p>

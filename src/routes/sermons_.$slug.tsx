@@ -10,8 +10,8 @@ export const Route = createFileRoute("/sermons_/$slug")({
     return { sermon };
   },
   head: ({ loaderData }) => {
-    const t = loaderData ? `${loaderData.sermon.t} — Grace Haven Church` : "Sermon — Grace Haven Church";
-    const d = loaderData?.sermon.desc ?? "Watch a message from Grace Haven Church.";
+    const t = loaderData ? `${loaderData.sermon.t} — The New Jerusalem Deliverance Ministry` : "Sermon — The New Jerusalem Deliverance Ministry";
+    const d = loaderData?.sermon.desc ?? "Watch a message from The New Jerusalem Deliverance Ministry.";
     return {
       meta: [
         { title: t },

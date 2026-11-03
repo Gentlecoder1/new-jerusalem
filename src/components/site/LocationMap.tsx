@@ -15,7 +15,7 @@ export function LocationMap() {
           <Reveal><p className="eyebrow text-clay">Find us</p></Reveal>
           <h2 className="mt-4 font-display text-3xl leading-tight md:text-4xl">{address}</h2>
           <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">
-            Grace Haven Church
+            The New Jerusalem Deliverance Ministry
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Button asChild
@@ -37,7 +37,7 @@ export function LocationMap() {
           <div className="aspect-[4/3] overflow-hidden rounded-2xl shadow-lift md:aspect-[16/10]">
             <iframe
               key={`${address}-${mapKey}`}
-              title="Map to Grace Haven Church"
+              title="Map to The New Jerusalem Deliverance Ministry"
               src={embed}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
