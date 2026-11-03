@@ -14,9 +14,9 @@ import { BeliefsScroller } from "@/components/site/BeliefsScroller";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About — Grace Haven Church" },
-      { name: "description", content: "Our story, beliefs and the people who lead Grace Haven Church in Upogo, Okene, Kogi State." },
-      { property: "og:title", content: "About Grace Haven Church" },
+      { title: "About — The New Jerusalem Deliverance Ministry" },
+      { name: "description", content: "Our story, beliefs and the people who lead The New Jerusalem Deliverance Ministry in Upogo, Okene, Kogi State." },
+      { property: "og:title", content: "About The New Jerusalem Deliverance Ministry" },
       { property: "og:description", content: "Faith, family and grace in Upogo, Okene, Kogi State." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -35,8 +35,8 @@ const beliefs = [
 const timeline = [
   ["1991", "Twelve friends begin praying in a living room in Surulere."],
   ["2003", "Our first building opens its doors on Covenant Avenue."],
-  ["2014", "Grace Haven Youth and the city outreach programme launch."],
-  ["2026", "Over 3,000 people call Grace Haven home each week."],
+  ["2014", "New Jerusalem Youth and the city outreach programme launch."],
+  ["2026", "Over 3,000 people call New Jerusalem home each week."],
 ];
 
 function About() {
@@ -119,7 +119,7 @@ function About() {
             <h2 className="mt-4 font-display text-5xl md:text-5xl">Daniel Okafor</h2>
             <Reveal delay={150}>
               <p className="mt-8 text-lg leading-relaxed text-muted-foreground">
-                Daniel has served Grace Haven for eighteen years. A teacher at heart, he loves long walks, slow coffee and helping people discover that the gospel is truly good news.
+                Daniel has served New Jerusalem for eighteen years. A teacher at heart, he loves long walks, slow coffee and helping people discover that the gospel is truly good news.
               </p>
               <p className="script mt-10 text-5xl text-clay">Daniel</p>
             </Reveal>

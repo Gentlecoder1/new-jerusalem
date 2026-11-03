@@ -11,9 +11,9 @@ import { PageHero, Marquee } from "@/components/site/Chrome";
 export const Route = createFileRoute("/events")({
   head: () => ({
     meta: [
-      { title: "Events — Grace Haven Church" },
-      { name: "description", content: "Upcoming gatherings, retreats, youth nights and celebrations at Grace Haven Church." },
-      { property: "og:title", content: "Events — Grace Haven Church" },
+      { title: "Events — The New Jerusalem Deliverance Ministry" },
+      { name: "description", content: "Upcoming gatherings, retreats, youth nights and celebrations at The New Jerusalem Deliverance Ministry." },
+      { property: "og:title", content: "Events — The New Jerusalem Deliverance Ministry" },
       { property: "og:description", content: "There's always a reason to gather. See what's coming up." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

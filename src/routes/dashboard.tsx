@@ -6,9 +6,9 @@ import { DASHBOARD_KEY, DEFAULT_LOCATION, LOCATION_CHANGED, LOCATION_SECTION, ma
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
     meta: [
-      { title: "Content Dashboard — Grace Haven Church" },
-      { name: "description", content: "Manage the content of every page and section of the Grace Haven Church website." },
-      { property: "og:title", content: "Content Dashboard — Grace Haven Church" },
+      { title: "Content Dashboard — The New Jerusalem Deliverance Ministry" },
+      { name: "description", content: "Manage the content of every page and section of the The New Jerusalem Deliverance Ministry website." },
+      { property: "og:title", content: "Content Dashboard — The New Jerusalem Deliverance Ministry" },
       { property: "og:description", content: "Edit pages, sermons, events, giving and contact details." },
       { name: "robots", content: "noindex" },
       { property: "og:type", content: "website" },
@@ -111,7 +111,7 @@ const SECTIONS: Section[] = [
     fields: [{ key: "heading", label: "Heading" }, { key: "body", label: "Message", type: "textarea" }], initial: { heading: "Generosity", body: "" } },
   { id: "giving-bank", page: "Giving page", title: "Bank transfer details", hint: "Shown for direct transfers.", kind: "single",
     fields: [{ key: "bank", label: "Bank name" }, { key: "accountName", label: "Account name" }, { key: "accountNumber", label: "Account number" }],
-    initial: { bank: "", accountName: "Grace Haven Church", accountNumber: "" } },
+    initial: { bank: "", accountName: "The New Jerusalem Deliverance Ministry", accountNumber: "" } },
   { id: "giving-impact", page: "Giving page", title: "Impact numbers", hint: "Stats showing what giving achieves.", kind: "list", itemLabel: "Stat",
     fields: [{ key: "value", label: "Number" }, { key: "label", label: "Label" }], initial: [{ value: "1,200", label: "Meals served" }] },
   { id: "visit-expect", page: "Plan a visit page", title: "What to expect", hint: "Arrive, Worship, Kids.", kind: "list", itemLabel: "Step",
@@ -122,7 +122,7 @@ const SECTIONS: Section[] = [
     initial: { heading: "Come as you are", text: "", image: "", button: "Plan a visit" } },
   { id: "footer-contact", page: "Footer", title: "Visit & contact details", hint: "Church name, address, email and phone.", kind: "single",
     fields: [{ key: "name", label: "Church name" }, { key: "address", label: "Address", type: "textarea" }, { key: "email", label: "Email" }, { key: "phone", label: "Phone" }, { key: "verse", label: "Footer verse" }],
-    initial: { name: "Grace Haven Church", address: DEFAULT_LOCATION, email: "hello@gracehaven.church", phone: "+234 800 000 0000", verse: "The Lord is my shepherd; I shall not want." } },
+    initial: { name: "The New Jerusalem Deliverance Ministry", address: DEFAULT_LOCATION, email: "hello@newjerusalem.church", phone: "+234 800 000 0000", verse: "The Lord is my shepherd; I shall not want." } },
   { id: "footer-socials", page: "Footer", title: "Social media links", hint: "Church pages linked in the footer.", kind: "single",
     fields: [{ key: "facebook", label: "Facebook", type: "url" }, { key: "instagram", label: "Instagram", type: "url" }, { key: "youtube", label: "YouTube", type: "url" }, { key: "x", label: "X", type: "url" }],
     initial: { facebook: "https://facebook.com", instagram: "https://instagram.com", youtube: "https://youtube.com", x: "https://x.com" } },
@@ -205,7 +205,7 @@ function Dashboard() {
       <aside className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col bg-ink text-cream transition-transform duration-300 ease-out lg:sticky lg:top-0 lg:h-screen lg:w-auto lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
         <div className="flex items-center justify-between border-b border-cream/10 px-6 py-5">
           <div>
-            <p className="font-display text-2xl italic">Grace Haven</p>
+            <p className="font-display text-2xl italic">New Jerusalem</p>
             <p className="eyebrow text-gold-soft">Content dashboard</p>
           </div>
           <button onClick={() => setOpen(false)} className="eyebrow text-cream/70 lg:hidden">Close</button>

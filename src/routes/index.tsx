@@ -18,9 +18,9 @@ import { Marquee } from "@/components/site/Chrome";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Grace Haven Church — A home for every heart" },
+      { title: "The New Jerusalem Deliverance Ministry — A home for every heart" },
       { name: "description", content: "Worship, word and community in Upogo, Okene, Kogi State. Join us Sundays at 8:00 & 10:30 AM." },
-      { property: "og:title", content: "Grace Haven Church — A home for every heart" },
+      { property: "og:title", content: "The New Jerusalem Deliverance Ministry — A home for every heart" },
       { property: "og:description", content: "Worship, word and community in Upogo, Okene, Kogi State. Join us this Sunday." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -52,7 +52,7 @@ function Hero() {
       <div className="relative mx-auto flex h-full max-w-[1400px] flex-col justify-end px-6 pb-24 md:px-12">
         <p key={i} className="script rise text-5xl text-gold md:text-5xl">{slides[i]?.line}</p>
         <h1 className="rise mt-2 font-display text-[12vw] leading-[0.82] md:text-[7vw]" style={{ animationDelay: "200ms" }}>
-          Grace <em className="font-light">Haven</em>
+          New <em className="font-light">Jerusalem</em>
         </h1>
         <div className="rise mt-10 flex flex-col justify-between gap-8 md:flex-row md:items-end" style={{ animationDelay: "500ms" }}>
           <p className="max-w-md text-lg text-cream/80">
@@ -98,7 +98,7 @@ function Home() {
             </h2>
             <Reveal delay={300}>
               <p className="mt-8 max-w-md text-lg leading-relaxed text-muted-foreground">
-                For over three decades Grace Haven has gathered under one simple conviction — that the love of Christ changes everything. Whether you're searching, returning or rooted, there is room here.
+                For over three decades New Jerusalem has gathered under one simple conviction — that the love of Christ changes everything. Whether you're searching, returning or rooted, there is room here.
               </p>
               <Link to="/about" className="eyebrow link-draw mt-10 inline-block pb-1">Our story</Link>
             </Reveal>
