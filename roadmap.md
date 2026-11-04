@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Header menu: three links with a hover dropdown for the rest
+- [ ] Live setup: dashboard saving with admin login, real sermon video links, real church details (waiting on the user's real content and connection)
 - [x] Correct the church location and connect preview dashboard map settings to Home and About
 - [x] Stabilize the “Come as you are” scroll expansion and verify navigation
 - [x] Moderate headings, weekly gatherings rows, Plan a visit page, testimonies, smaller marquee, zoom CTA, footer restructure
