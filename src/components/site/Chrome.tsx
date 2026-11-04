@@ -133,7 +133,7 @@ export function Nav() {
                           {i.label}
                         </span>
                       </span>
-                      <span className="mt-1 block pl-[46px] text-xs leading-relaxed text-cream/45">{i.desc}</span>
+                      <span className="mt-1 block pl-[46px] text-xs leading-relaxed text-cream/60">{i.desc}</span>
                     </Link>
                   ))}
                 </div>
@@ -154,7 +154,6 @@ export function Nav() {
             <Link
               to="/giving"
               className="eyebrow rounded-full border border-gold/60 px-5 py-2.5 text-gold-soft transition-colors hover:bg-gold hover:text-ink"
-              activeProps={{ className: "bg-gold text-ink" }}
             >
               Give
             </Link>
