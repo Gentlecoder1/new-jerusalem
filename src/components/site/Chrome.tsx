@@ -1,4 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useChurchLocation } from "@/content/location";
 
@@ -159,8 +160,13 @@ export function Nav() {
             </Link>
           </nav>
 
-          <button onClick={() => setMenu(!menu)} className="eyebrow md:hidden" aria-label="Menu">
-            {menu ? "Close" : "Menu"}
+          <button
+            onClick={() => setMenu(!menu)}
+            className="cursor-pointer p-1 md:hidden"
+            aria-label={menu ? "Close menu" : "Open menu"}
+            aria-expanded={menu}
+          >
+            {menu ? <X className="h-7 w-7" /> : <Menu className="h-7 w-7" />}
           </button>
         </div>
       </header>

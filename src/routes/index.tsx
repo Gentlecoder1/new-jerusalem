@@ -58,7 +58,7 @@ function Hero() {
           <p className="max-w-md text-lg text-cream/80">
             A church in Upogo, Okene, Kogi State where weary souls find rest, faith finds roots, and every story is welcome.
           </p>
-          <div className="flex items-center gap-8">
+          <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-8">
             <Link to="/visit" className="eyebrow rounded-full bg-gold px-8 py-4 text-ink transition-transform hover:scale-105">
               Plan your visit
             </Link>
