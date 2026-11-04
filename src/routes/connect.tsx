@@ -7,7 +7,7 @@ import { Reveal } from "@/components/site/Reveal";
 import { REASONS, REQUESTS_KEY } from "@/content/ministry";
 
 export const Route = createFileRoute("/connect")({
-  validateSearch: (s: Record<string, unknown>): { reason?: string } => ({ reason: typeof s["reason"] === "string" ? s["reason"] : undefined }),
+  validateSearch: (s: Record<string, unknown>): { reason?: string | undefined } => ({ reason: typeof s["reason"] === "string" ? s["reason"] : undefined }),
   head: () => ({
     meta: [
       { title: "Connect — The New Jerusalem Deliverance Ministry" },
