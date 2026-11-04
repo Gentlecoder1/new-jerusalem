@@ -77,6 +77,7 @@
 @layer base {
   * { border-color: var(--color-border); }
   html { scroll-behavior: smooth; }
+  html, body { overflow-x: clip; }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
@@ -130,6 +131,7 @@
 /* ---------- Reveal animations ---------- */
 .reveal { opacity: 0; transform: translateY(48px); transition: opacity 1.2s var(--ease-out), transform 1.2s var(--ease-out); }
 .reveal.is-visible { opacity: 1; transform: none; }
+.reveal-clip { overflow: hidden; }
 .reveal-clip > * { clip-path: inset(100% 0 0 0); transition: clip-path 1.6s var(--ease-out); }
 .reveal-clip.is-visible > * { clip-path: inset(0 0 0 0); }
 .reveal-clip img { transform: scale(1.25); transition: transform 2.2s var(--ease-out); }
