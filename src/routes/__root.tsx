@@ -117,12 +117,21 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+function ScrollToTop() {
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [path]);
+  return null;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const path = useRouterState({ select: (s) => s.location.pathname });
   if (path.startsWith("/dashboard")) {
     return (
       <QueryClientProvider client={queryClient}>
+        <ScrollToTop />
         <Outlet />
       </QueryClientProvider>
     );
@@ -130,6 +139,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <ScrollToTop />
       <Nav />
       <main>
         <Outlet />
