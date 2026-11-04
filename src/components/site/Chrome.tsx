@@ -1,72 +1,195 @@
-import { Link, useRouterState } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { useChurchLocation } from "@/content/location";
+const aboutItems = [
+  {
+    to: "/about",
+    label: "About us",
+    desc: "Our story, what we believe, and the people behind the vision.",
+  },
+  {
+    to: "/ministry",
+    label: "The ministry",
+    desc: "Doctrine, leadership, books, music and the work we do.",
+  },
+  {
+    to: "/connect",
+    label: "Connect",
+    desc: "Baptism, counselling, prayer, visits and appointments.",
+  },
+  {
+    to: "/visit",
+    label: "Plan a visit",
+    desc: "Service times, the address and how to reach us.",
+  },
+] as const;
 
-const links = [
-  { to: "/", label: "Home" },
-  { to: "/about", label: "About" },
+const mainLinks = [
   { to: "/sermons", label: "Sermons" },
   { to: "/events", label: "Events" },
-  { to: "/giving", label: "Giving" },
-  { to: "/ministry", label: "Ministry" },
-  { to: "/connect", label: "Connect" },
 ] as const;
+
+const aboutPaths = ["/about", "/ministry", "/connect", "/visit"];
+
+const footerLinks = [
+  ...aboutItems.map((i) => ({ to: i.to, label: i.label })),
+  ...mainLinks,
+  { to: "/giving", label: "Giving" },
+];
 
 export function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const timer = useRef(0);
   const path = useRouterState({ select: (s) => s.location.pathname });
+
+  const show = () => {
+    window.clearTimeout(timer.current);
+    setOpen(true);
+  };
+  const hide = () => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setOpen(false), 180);
+  };
+
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 40);
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, []);
-  useEffect(() => setOpen(false), [path]);
+
+  useEffect(() => {
+    setOpen(false);
+    setMenu(false);
+  }, [path]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        setMenu(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const aboutActive = aboutPaths.some((p) => path === p || path.startsWith(`${p}/`));
 
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-700 ${
-          scrolled ? "bg-ink/85 py-3 backdrop-blur-md" : "py-7"
-        } text-cream`}
+        className={`fixed inset-x-0 top-0 z-50 text-cream transition-all duration-700 ${
+          scrolled ? "py-3" : "py-7"
+        } ${scrolled || open ? "bg-ink/90 backdrop-blur-md" : ""}`}
       >
         <div className="mx-auto flex max-w-[1400px] items-center justify-between px-6 md:px-12">
           <Link to="/" className="flex items-baseline gap-2">
             <span className="font-display text-3xl italic">New Jerusalem</span>
             <span className="eyebrow hidden text-gold-soft sm:inline">City of Truth</span>
           </Link>
-          <nav className="hidden items-center gap-10 md:flex">
-            {links.map((l) => (
+
+          <nav className="hidden items-center gap-12 md:flex">
+            <div className="relative" onPointerEnter={show} onPointerLeave={hide} onFocus={show} onBlur={hide}>
+              <button
+                type="button"
+                aria-expanded={open}
+                aria-haspopup="true"
+                className={`link-draw eyebrow inline-flex items-center gap-2 pb-1 transition-colors ${
+                  aboutActive ? "text-gold-soft" : "text-cream/80 hover:text-cream"
+                }`}
+              >
+                About
+                <span
+                  className={`inline-block text-[13px] leading-none transition-transform duration-500 ${
+                    open ? "rotate-45 text-gold-soft" : ""
+                  }`}
+                  aria-hidden
+                >
+                  +
+                </span>
+              </button>
+
+              <div className="absolute left-1/2 top-full -translate-x-1/2 pt-6" onPointerEnter={show} onPointerLeave={hide}>
+                <div
+                  className={`w-[430px] origin-top border border-cream/12 bg-ink/95 shadow-[0_40px_90px_-40px_rgba(0,0,0,0.9)] backdrop-blur-xl transition-all duration-500 ${
+                    open ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-3 opacity-0"
+                  }`}
+                >
+                  {aboutItems.map((i, idx) => (
+                    <Link
+                      key={i.to}
+                      to={i.to}
+                      className="group block border-b border-cream/8 px-6 py-4 transition-colors last:border-0 hover:bg-cream/5"
+                    >
+                      <span className="flex items-baseline gap-4">
+                        <span className="eyebrow text-[10px] text-gold-soft/60">
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <span className="font-display text-2xl italic text-cream/85 transition-colors group-hover:text-gold-soft">
+                          {i.label}
+                        </span>
+                      </span>
+                      <span className="mt-1 block pl-[46px] text-xs leading-relaxed text-cream/45">{i.desc}</span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {mainLinks.map((l) => (
               <Link
                 key={l.to}
                 to={l.to}
                 className="link-draw eyebrow pb-1 text-cream/80 transition-colors hover:text-cream"
                 activeProps={{ className: "text-gold-soft" }}
-                activeOptions={{ exact: true }}
               >
                 {l.label}
               </Link>
             ))}
-            <Link to="/visit" className="eyebrow rounded-full border border-gold/60 px-5 py-2.5 text-gold-soft transition-colors hover:bg-gold hover:text-ink">
-              Plan a visit
+
+            <Link
+              to="/giving"
+              className="eyebrow rounded-full border border-gold/60 px-5 py-2.5 text-gold-soft transition-colors hover:bg-gold hover:text-ink"
+              activeProps={{ className: "bg-gold text-ink" }}
+            >
+              Give
             </Link>
           </nav>
-          <button onClick={() => setOpen(!open)} className="eyebrow md:hidden" aria-label="Menu">
-            {open ? "Close" : "Menu"}
+
+          <button onClick={() => setMenu(!menu)} className="eyebrow md:hidden" aria-label="Menu">
+            {menu ? "Close" : "Menu"}
           </button>
         </div>
       </header>
+
       <div
-        className={`fixed inset-0 z-40 flex flex-col justify-center gap-4 bg-ink px-8 text-cream transition-[clip-path] duration-1000 md:hidden ${
-          open ? "[clip-path:circle(150%_at_100%_0)]" : "[clip-path:circle(0%_at_100%_0)]"
+        className={`fixed inset-0 z-40 flex flex-col justify-center gap-10 bg-ink px-8 text-cream transition-[clip-path] duration-1000 md:hidden ${
+          menu ? "[clip-path:circle(150%_at_100%_0)]" : "[clip-path:circle(0%_at_100%_0)]"
         }`}
       >
-        {links.map((l) => (
-          <Link key={l.to} to={l.to} className="font-display text-5xl italic">
-            {l.label}
-          </Link>
-        ))}
+        <div>
+          <p className="eyebrow text-gold-soft">The church</p>
+          <div className="mt-5 flex flex-col gap-4">
+            {aboutItems.map((l) => (
+              <Link key={l.to} to={l.to} className="font-display text-4xl italic">
+                {l.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+        <div>
+          <p className="eyebrow text-gold-soft">More</p>
+          <div className="mt-5 flex flex-col gap-4">
+            {mainLinks.map((l) => (
+              <Link key={l.to} to={l.to} className="font-display text-4xl italic">
+                {l.label}
+              </Link>
+            ))}
+            <Link to="/giving" className="font-display text-4xl italic">
+              Giving
+            </Link>
+          </div>
+        </div>
       </div>
     </>
   );
