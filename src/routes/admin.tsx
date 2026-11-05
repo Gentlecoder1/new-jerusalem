@@ -1,14 +1,16 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
+import { Eye, EyeOff } from "lucide-react";
+import { signIn, signUp } from "@/lib/auth";
 import bg from "@/assets/worship.jpg";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
       { title: "Admin sign in — The New Jerusalem Deliverance Ministry" },
-      { name: "description", content: "Sign in to manage the New Jerusalem website, or request to become an admin." },
+      { name: "description", content: "Sign in to manage the New Jerusalem website, or sign up to request admin access." },
       { property: "og:title", content: "Admin sign in — The New Jerusalem Deliverance Ministry" },
-      { property: "og:description", content: "Sign in to manage the New Jerusalem website, or request to become an admin." },
+      { property: "og:description", content: "Sign in to manage the New Jerusalem website, or sign up to request admin access." },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -18,14 +20,37 @@ export const Route = createFileRoute("/admin")({
 const input = "mt-2 w-full rounded-md border border-cream/20 bg-cream/5 px-4 py-3 text-cream placeholder:text-cream/35 outline-none transition-colors focus:border-gold-soft";
 
 function AdminLogin() {
-  const [mode, setMode] = useState<"in" | "join">("in");
+  const [mode, setMode] = useState<"in" | "up">("in");
   const [sent, setSent] = useState(false);
+  const [showPw, setShowPw] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (mode === "in") navigate({ to: "/dashboard" });
-    else setSent(true);
+    setError(null);
+    const data = new FormData(e.currentTarget);
+    const email = String(data.get("email") ?? "");
+    const password = String(data.get("password") ?? "");
+
+    setBusy(true);
+    if (mode === "in") {
+      const res = await signIn(email, password);
+      setBusy(false);
+      if (!res.ok) return setError(res.error ?? "Sign in failed.");
+      navigate({ to: "/dashboard" });
+    } else {
+      const res = await signUp({
+        name: String(data.get("name") ?? ""),
+        email,
+        password,
+        reason: String(data.get("reason") ?? ""),
+      });
+      setBusy(false);
+      if (!res.ok) return setError(res.error ?? "Could not create your account.");
+      setSent(true);
+    }
   };
 
   return (
@@ -49,17 +74,17 @@ function AdminLogin() {
 
         <div className="p-8 md:p-10">
           <div className="flex rounded-full border border-cream/15 p-1">
-            {(["in", "join"] as const).map((m) => (
-              <button key={m} type="button" onClick={() => { setMode(m); setSent(false); }}
-                className={`eyebrow flex-1 rounded-full py-2.5 transition-colors ${mode === m ? "bg-cream text-ink" : "text-cream/70 hover:text-cream"}`}>
-                {m === "in" ? "Sign in" : "Become an admin"}
+            {(["in", "up"] as const).map((m) => (
+              <button key={m} type="button" onClick={() => { setMode(m); setSent(false); setError(null); }}
+                className={`eyebrow flex-1 cursor-pointer rounded-full py-2.5 transition-colors ${mode === m ? "bg-cream text-ink" : "text-cream/70 hover:text-cream"}`}>
+                {m === "in" ? "Sign in" : "Sign up"}
               </button>
             ))}
           </div>
 
-          <h1 className="mt-8 font-display text-4xl">{mode === "in" ? "Welcome back" : "Request access"}</h1>
+          <h1 className="mt-8 font-display text-4xl">{mode === "in" ? "Welcome back" : "Create account"}</h1>
           <p className="mt-2 text-sm text-cream/60">
-            {mode === "in" ? "Sign in to manage the website content." : "An existing admin will review your request."}
+            {mode === "in" ? "Sign in to manage the website content." : "Sign up to request admin access — an existing admin will review it."}
           </p>
 
           {sent ? (
@@ -69,20 +94,35 @@ function AdminLogin() {
             </div>
           ) : (
             <form onSubmit={submit} className="mt-8 space-y-5">
-              {mode === "join" && (
-                <label className="block text-sm text-cream/80">Full name<input required className={input} placeholder="Your name" /></label>
+              {mode === "up" && (
+                <label className="block text-sm text-cream/80">Full name<input required name="name" className={input} placeholder="Your name" /></label>
               )}
-              <label className="block text-sm text-cream/80">Email<input required type="email" className={input} placeholder="you@example.com" /></label>
-              <label className="block text-sm text-cream/80">Password<input required type="password" minLength={6} className={input} placeholder="••••••••" /></label>
-              {mode === "join" && (
-                <label className="block text-sm text-cream/80">Why do you need access?<textarea rows={3} className={input} placeholder="e.g. I lead the media team" /></label>
+              <label className="block text-sm text-cream/80">Email<input required name="email" type="email" className={input} placeholder="you@example.com" /></label>
+              <label className="block text-sm text-cream/80">
+                Password
+                <span className="relative mt-2 block">
+                  <input required name="password" type={showPw ? "text" : "password"} minLength={6} className={`${input} mt-0 pr-12`} placeholder="••••••••" />
+                  <button
+                    type="button"
+                    onClick={() => setShowPw((v) => !v)}
+                    aria-label={showPw ? "Hide password" : "Show password"}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-cream/50 transition-colors hover:text-cream"
+                  >
+                    {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </span>
+              </label>
+              {mode === "up" && (
+                <label className="block text-sm text-cream/80">Why do you need access?<textarea name="reason" rows={3} className={input} placeholder="e.g. I lead the media team" /></label>
               )}
-              <button type="submit" className="eyebrow w-full rounded-full bg-gold py-3.5 text-cream transition-colors hover:bg-clay">
-                {mode === "in" ? "Sign in" : "Send request"}
+
+              {error && <p className="rounded-md border border-gold-soft/40 bg-gold-soft/10 px-4 py-3 text-sm text-gold-soft">{error}</p>}
+
+              <button type="submit" disabled={busy} className="eyebrow w-full cursor-pointer rounded-full bg-gold py-3.5 text-cream transition-colors hover:bg-clay disabled:cursor-wait disabled:opacity-60">
+                {busy ? "One moment…" : mode === "in" ? "Sign in" : "Create account"}
               </button>
             </form>
           )}
-          <p className="mt-6 text-xs text-cream/40">Design preview — sign in isn't connected yet.</p>
         </div>
       </div>
     </div>
