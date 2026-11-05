@@ -90,6 +90,8 @@
   ::-webkit-scrollbar-track { background: var(--ink); }
   ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--gold-soft), var(--gold), var(--clay)); border-radius: 999px; border: 2px solid var(--ink); }
   ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+  button, [role="button"], select, label[for], input[type="file"] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
   ::selection { background: var(--gold); color: var(--ink); }
 }
 

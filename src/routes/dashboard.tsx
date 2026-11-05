@@ -1,6 +1,7 @@
 import { REASONS, REQUESTS_KEY } from "@/content/ministry";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { Menu, X } from "lucide-react";
 import { sermons } from "@/content/sermons";
 import { DASHBOARD_KEY, DEFAULT_LOCATION, LOCATION_CHANGED, LOCATION_SECTION, mapLinks } from "@/content/location";
 
@@ -212,11 +213,64 @@ function VisitRequests() {
 type Data = Record<string, Section["initial"]>;
 const defaults = (): Data => Object.fromEntries(SECTIONS.map((s) => [s.id, structuredClone(s.initial)]));
 
+const ADMINS = "__admins";
+const sampleAdmins = [
+  { id: 1, name: "Grace Adeyemi", email: "grace.adeyemi@example.com", note: "Choir coordinator — would like to update music and events.", at: "Nov 4, 2026" },
+  { id: 2, name: "Samuel Ohiare", email: "samuel.o@example.com", note: "Media team. I upload the Sunday sermons.", at: "Nov 3, 2026" },
+  { id: 3, name: "Ruth Ibrahim", email: "ruth.ibrahim@example.com", note: "Youth leader — events and testimonies.", at: "Nov 1, 2026" },
+];
+function AdminRequests() {
+  const [status, setStatus] = useState<Record<number, "accepted" | "declined">>({});
+  const pending = sampleAdmins.filter((a) => !status[a.id]).length;
+  return (
+    <main className="p-6 md:p-12">
+      <p className="eyebrow text-clay">Responses</p>
+      <h1 className="mt-2 font-display text-4xl">Admin requests</h1>
+      <p className="mt-2 text-muted-foreground">People who asked to become an admin. Accepting gives them access to edit this dashboard.</p>
+      <div className="mt-8 grid max-w-3xl gap-4 sm:grid-cols-2">
+        <div className="rounded-lg border border-border bg-card p-5"><p className="eyebrow text-muted-foreground">Waiting</p><p className="mt-1 font-display text-3xl">{pending}</p></div>
+        <div className="rounded-lg border border-border bg-card p-5"><p className="eyebrow text-muted-foreground">Accepted</p><p className="mt-1 font-display text-3xl">{Object.values(status).filter((s) => s === "accepted").length}</p></div>
+      </div>
+      <div className="mt-8 max-w-3xl space-y-4">
+        {sampleAdmins.map((a) => {
+          const s = status[a.id];
+          return (
+            <div key={a.id} className="flex flex-wrap items-start gap-4 rounded-lg border border-border bg-card p-5">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink font-display text-xl italic text-cream">{a.name[0]}</div>
+              <div className="min-w-0 flex-1">
+                <p className="font-display text-2xl">{a.name}</p>
+                <p className="text-sm text-muted-foreground">{a.email} · {a.at}</p>
+                <p className="mt-2 text-sm">{a.note}</p>
+              </div>
+              {s ? (
+                <div className="flex items-center gap-3">
+                  <span className={`rounded-full px-3 py-1 text-xs ${s === "accepted" ? "bg-ink text-cream" : "bg-secondary"}`}>{s === "accepted" ? "Accepted" : "Declined"}</span>
+                  <button onClick={() => setStatus(({ [a.id]: _, ...r }) => r)} className="text-sm text-muted-foreground hover:text-foreground">Undo</button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <button onClick={() => setStatus((r) => ({ ...r, [a.id]: "accepted" }))} className="eyebrow rounded-full bg-ink px-5 py-2 text-cream hover:bg-clay">Accept</button>
+                  <button onClick={() => setStatus((r) => ({ ...r, [a.id]: "declined" }))} className="eyebrow rounded-full border border-border px-5 py-2 hover:border-destructive hover:text-destructive">Decline</button>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <p className="mt-8 text-sm text-muted-foreground">Design preview — these are sample requests until the live setup is connected.</p>
+    </main>
+  );
+}
+
 function Dashboard() {
   const [data, setData] = useState<Data>(defaults);
   const [active, setActive] = useState(LOCATION_SECTION);
   const [saved, setSaved] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [open]);
 
   useEffect(() => {
     try {
@@ -248,7 +302,7 @@ function Dashboard() {
             <p className="font-display text-2xl italic">New Jerusalem</p>
             <p className="eyebrow text-gold-soft">Content dashboard</p>
           </div>
-          <button onClick={() => setOpen(false)} className="eyebrow text-cream/70 lg:hidden">Close</button>
+          <button onClick={() => setOpen(false)} aria-label="Close menu" className="rounded-full p-1.5 text-cream/70 hover:text-cream lg:hidden"><X className="h-6 w-6" /></button>
         </div>
         <nav className="flex-1 overflow-y-auto px-4 py-6">
           <div className="mb-6">
@@ -260,6 +314,10 @@ function Dashboard() {
             <button onClick={() => { setActive(REQS); setOpen(false); }}
               className={`mt-1 block w-full rounded-md px-3 py-2 text-left text-sm transition-colors ${active === REQS ? "bg-cream text-ink" : "text-cream/80 hover:bg-cream/10"}`}>
               Requests & messages
+            </button>
+            <button onClick={() => { setActive(ADMINS); setOpen(false); }}
+              className={`mt-1 block w-full rounded-md px-3 py-2 text-left text-sm transition-colors ${active === ADMINS ? "bg-cream text-ink" : "text-cream/80 hover:bg-cream/10"}`}>
+              Admin requests
             </button>
           </div>
           {pages.map((p) => (
@@ -278,11 +336,11 @@ function Dashboard() {
       </aside>
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-20 flex items-center gap-4 border-b border-border bg-background/90 px-6 py-4 backdrop-blur">
-          <button onClick={() => setOpen(true)} className="eyebrow rounded-full border border-border px-4 py-2 lg:hidden">Menu</button>
-          <p className="truncate text-sm text-muted-foreground">{isVisits || active === REQS ? "Responses" : section.page} / <span className="text-foreground">{active === REQS ? "Requests & messages" : isVisits ? "Plan a visit sign-ups" : section.title}</span></p>
+        <header className="sticky top-0 z-20 flex items-center gap-4 border-b border-cream/10 bg-ink px-6 py-4 text-cream">
+          <button onClick={() => setOpen(true)} aria-label="Open menu" className="rounded-full p-1.5 text-cream hover:text-gold-soft lg:hidden"><Menu className="h-6 w-6" /></button>
+          <p className="truncate text-sm text-cream/60">{isVisits || active === REQS || active === ADMINS ? "Responses" : section.page} / <span className="text-cream">{active === ADMINS ? "Admin requests" : active === REQS ? "Requests & messages" : isVisits ? "Plan a visit sign-ups" : section.title}</span></p>
         </header>
-        {active === REQS ? <Requests /> : isVisits ? <VisitRequests /> : <main className="p-6 md:p-12">
+        {active === ADMINS ? <AdminRequests /> : active === REQS ? <Requests /> : isVisits ? <VisitRequests /> : <main className="p-6 md:p-12">
           <p className="eyebrow text-clay">{section.page}</p>
           <h1 className="mt-2 font-display text-4xl">{section.title}</h1>
           <p className="mt-2 text-muted-foreground">{section.hint}</p>
@@ -319,8 +377,8 @@ function Dashboard() {
           </div>}
 
           <div className="sticky bottom-0 mt-10 flex max-w-3xl flex-wrap items-center gap-4 border-t border-border bg-background py-4">
-            <button onClick={save} className="eyebrow rounded-full bg-ink px-8 py-3 text-cream hover:bg-clay">Save changes</button>
-            <button onClick={reset} className="eyebrow text-muted-foreground hover:text-foreground">Reset section</button>
+            <button onClick={save} className="eyebrow rounded-full bg-ink px-8 py-3 text-cream hover:bg-clay">Save</button>
+            <button onClick={reset} className="eyebrow text-muted-foreground hover:text-foreground">Reset</button>
             <span className="text-sm text-muted-foreground">{saved ? `Saved at ${saved} — location maps update in this browser only; other content remains a draft.` : "Location settings update this browser’s website preview when saved. Other content stays a draft."}</span>
           </div>
         </main>}

@@ -128,7 +128,7 @@ function ScrollToTop() {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const path = useRouterState({ select: (s) => s.location.pathname });
-  if (path.startsWith("/dashboard")) {
+  if (path.startsWith("/dashboard") || path === "/admin") {
     return (
       <QueryClientProvider client={queryClient}>
         <ScrollToTop />
