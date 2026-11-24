@@ -8,4 +8,5 @@
 - [x] Replace arched image cards with bento grids (mixed aspect ratios)
 - [x] Footer without curved top
 - [x] Sermon detail pages with video, description, social links
+- [x] Mobile app preview at /app (separate folder, demo sign-in and profile, YouTube live)
 - [x] Content dashboard (look only; live saving later)
