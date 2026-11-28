@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Home, PlayCircle, Radio, HandHeart, User, Eye, EyeOff, ChevronLeft, Bell, LogOut, Copy, Check } from "lucide-react";
+import { Home, PlayCircle, BookOpen, Radio, HandHeart, User, Eye, EyeOff, ChevronLeft, Bell, LogOut, Copy, Check } from "lucide-react";
 import { sermons, type Sermon } from "@/content/sermons";
 import { REASONS, REQUESTS_KEY } from "@/content/ministry";
 import { useChurchLocation } from "@/content/location";
@@ -9,8 +9,9 @@ import hero1 from "@/assets/hero-1.jpg";
 import worship from "@/assets/worship.jpg";
 import study from "@/assets/study.jpg";
 import fellowship from "@/assets/fellowship.jpg";
+import { BibleReader } from "./BibleReader";
 
-type Tab = "home" | "sermons" | "live" | "give" | "profile";
+type Tab = "home" | "sermons" | "bible" | "live" | "give" | "profile";
 
 export function MobileApp() {
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -28,6 +29,7 @@ export function MobileApp() {
       <div className="flex-1 overflow-y-auto pb-28">
         {tab === "home" && <HomeScreen p={profile} go={setTab} openS={setOpen} />}
         {tab === "sermons" && <SermonsScreen openS={setOpen} />}
+        {tab === "bible" && <BibleReader />}
         {tab === "live" && <LiveScreen />}
         {tab === "give" && <GiveScreen />}
         {tab === "profile" && <ProfileScreen p={profile} update={(p) => { saveProfile(p); setProfile(p); }} out={() => { appSignOut(); setProfile(null); setTab("home"); }} />}
@@ -51,14 +53,14 @@ export function MobileApp() {
 }
 
 function TabBar({ tab, set }: { tab: Tab; set: (t: Tab) => void }) {
-  const items: [Tab, string, typeof Home][] = [["home", "Home", Home], ["sermons", "Sermons", PlayCircle], ["live", "Live", Radio], ["give", "Give", HandHeart], ["profile", "Me", User]];
+  const items: [Tab, string, typeof Home][] = [["home", "Home", Home], ["sermons", "Sermons", PlayCircle], ["bible", "Bible", BookOpen], ["live", "Live", Radio], ["give", "Give", HandHeart], ["profile", "Me", User]];
   return (
-    <nav className="absolute inset-x-3 bottom-3 flex justify-around rounded-full bg-ink/95 px-2 py-2 text-cream shadow-lift backdrop-blur">
+    <nav className="absolute inset-x-2 bottom-3 flex justify-around rounded-full bg-ink/95 px-1.5 py-2 text-cream shadow-lift backdrop-blur">
       {items.map(([k, label, Icon]) => {
         const on = tab === k;
         return (
-          <button key={k} onClick={() => set(k)} className={`flex flex-col items-center gap-0.5 rounded-full px-3 py-1.5 text-[10px] transition ${on ? "bg-gold text-cream" : "text-cream/60"}`}>
-            <Icon className="h-5 w-5" strokeWidth={1.6} />{label}
+          <button key={k} onClick={() => set(k)} className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-full px-0.5 py-1.5 text-[9px] transition ${on ? "bg-gold text-cream" : "text-cream/60"}`}>
+            <Icon className="h-5 w-5 shrink-0" strokeWidth={1.6} /><span className="whitespace-nowrap leading-none">{label}</span>
           </button>
         );
       })}

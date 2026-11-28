@@ -12,3 +12,4 @@
 - Church maps and address displays use the shared location module; dashboard location settings read from the existing browser draft until live setup is requested, preventing divergent map destinations.
 - The shared visit banner uses a CSS-sticky scroll stage with GSAP animating clipping only, not DOM pinning or layout dimensions, to keep text stable and route changes safe.
 - The mobile app preview lives only in src/mobile-app/ plus src/routes/app.tsx and reads src/content/*, so it can be removed cleanly and shares one content source with the website.
+- Keep Bible reader screens and data helpers inside src/mobile-app so the app remains removable as a separate unit.
