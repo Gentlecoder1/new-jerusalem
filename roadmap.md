@@ -10,3 +10,4 @@
 - [x] Sermon detail pages with video, description, social links
 - [x] Mobile app preview at /app (separate folder, demo sign-in and profile, YouTube live)
 - [x] Content dashboard (look only; live saving later)
+- [x] Mobile app Bible reader with 66 books, three translations, reference search and saved verses
