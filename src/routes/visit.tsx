@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import hero3 from "@/assets/hero-3.jpg";
-import worship from "@/assets/worship.jpg";
-import fellowship from "@/assets/fellowship.jpg";
-import youth from "@/assets/youth.jpg";
+import { hero3 as hero3 } from "@/content/photos";
+import { worship as worship } from "@/content/photos";
+import { fellowship as fellowship } from "@/content/photos";
+import { youth as youth } from "@/content/photos";
 import { Reveal } from "@/components/site/Reveal";
 import { PageHero } from "@/components/site/Chrome";
 import { useChurchLocation } from "@/content/location";

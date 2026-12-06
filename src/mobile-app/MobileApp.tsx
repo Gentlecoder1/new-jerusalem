@@ -5,10 +5,10 @@ import { REASONS, REQUESTS_KEY } from "@/content/ministry";
 import { useChurchLocation } from "@/content/location";
 import { appSignIn, appSignOut, appSignUp, loadProfile, saveProfile, type Profile } from "./auth";
 import { liveEmbed, nextService } from "./config";
-import hero1 from "@/assets/hero-1.jpg";
-import worship from "@/assets/worship.jpg";
-import study from "@/assets/study.jpg";
-import fellowship from "@/assets/fellowship.jpg";
+import { hero1 as hero1 } from "@/content/photos";
+import { worship as worship } from "@/content/photos";
+import { study as study } from "@/content/photos";
+import { fellowship as fellowship } from "@/content/photos";
 import { BibleReader } from "./BibleReader";
 
 type Tab = "home" | "sermons" | "bible" | "live" | "give" | "profile";

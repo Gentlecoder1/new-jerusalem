@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import hero3 from "@/assets/hero-3.jpg";
-import hero1 from "@/assets/hero-1.jpg";
-import candle from "@/assets/candle.jpg";
-import youth from "@/assets/youth.jpg";
-import choir from "@/assets/choir.jpg";
-import baptism from "@/assets/baptism.jpg";
+import { hero3 as hero3 } from "@/content/photos";
+import { hero1 as hero1 } from "@/content/photos";
+import { candle as candle } from "@/content/photos";
+import { youth as youth } from "@/content/photos";
+import { choir as choir } from "@/content/photos";
+import { baptism as baptism } from "@/content/photos";
 import { Reveal } from "@/components/site/Reveal";
 import { PageHero, Marquee } from "@/components/site/Chrome";
 

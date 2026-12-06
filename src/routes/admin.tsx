@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { signIn, signUp } from "@/lib/auth";
-import bg from "@/assets/worship.jpg";
+import { worship as bg } from "@/content/photos";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({

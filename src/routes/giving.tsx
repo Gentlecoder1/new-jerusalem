@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import candle from "@/assets/candle.jpg";
-import hero3 from "@/assets/hero-3.jpg";
-import youth from "@/assets/youth.jpg";
-import baptism from "@/assets/baptism.jpg";
+import { candle as candle } from "@/content/photos";
+import { hero3 as hero3 } from "@/content/photos";
+import { youth as youth } from "@/content/photos";
+import { baptism as baptism } from "@/content/photos";
 import { Reveal } from "@/components/site/Reveal";
 import { PageHero } from "@/components/site/Chrome";
 

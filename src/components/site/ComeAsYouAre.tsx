@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Link } from "@tanstack/react-router";
-import hero1 from "@/assets/hero-1.jpg";
+import { hero1 as hero1 } from "@/content/photos";
 import { Button } from "@/components/ui/button";
 
 export function ComeAsYouAre() {

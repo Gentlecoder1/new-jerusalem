@@ -1,9 +1,9 @@
-import hero2 from "@/assets/hero-2.jpg";
-import hero3 from "@/assets/hero-3.jpg";
-import choir from "@/assets/choir.jpg";
-import candle from "@/assets/candle.jpg";
-import baptism from "@/assets/baptism.jpg";
-import youth from "@/assets/youth.jpg";
+import { hero2 as hero2 } from "@/content/photos";
+import { hero3 as hero3 } from "@/content/photos";
+import { choir as choir } from "@/content/photos";
+import { candle as candle } from "@/content/photos";
+import { baptism as baptism } from "@/content/photos";
+import { youth as youth } from "@/content/photos";
 
 export type Sermon = {
   slug: string;

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
-import candle from "@/assets/candle.jpg";
+import { candle as candle } from "@/content/photos";
 import { PageHero } from "@/components/site/Chrome";
 import { Reveal } from "@/components/site/Reveal";
 import { REASONS, REQUESTS_KEY } from "@/content/ministry";
