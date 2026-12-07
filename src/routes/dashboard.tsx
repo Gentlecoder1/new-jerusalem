@@ -2,6 +2,7 @@ import { REASONS, REQUESTS_KEY } from "@/content/ministry";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
+import churchLogo from "@/assets/church-logo.png.asset.json";
 import { sermons } from "@/content/sermons";
 import { DASHBOARD_KEY, DEFAULT_LOCATION, LOCATION_CHANGED, LOCATION_SECTION, mapLinks } from "@/content/location";
 
@@ -262,11 +263,75 @@ function AdminRequests() {
   );
 }
 
+const OVERVIEW = "__overview";
+
+function readCount(key: string) {
+  try { const v = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(v) ? v.length : 0; } catch { return 0; }
+}
+
+function Overview({ go }: { go: (id: string) => void }) {
+  const [counts, setCounts] = useState({ visits: 0, reqs: 0 });
+  useEffect(() => { setCounts({ visits: readCount("gh-visit-requests"), reqs: readCount(REQUESTS_KEY) }); }, []);
+  const stats = [
+    { label: "Visit sign-ups", value: counts.visits, note: "People planning to come", id: VISITS, tone: "bg-clay text-cream" },
+    { label: "Requests & messages", value: counts.reqs, note: "Prayer, counselling, baptism…", id: REQS, tone: "bg-gold text-cream" },
+    { label: "Admin requests", value: sampleAdmins.length, note: "Waiting for your answer", id: ADMINS, tone: "bg-ink text-cream" },
+    { label: "Sermons", value: sermons.length, note: "In the sermon library", id: "sermons", tone: "bg-card text-foreground border border-border" },
+  ];
+  const pages = [...new Set(SECTIONS.map((s) => s.page))];
+  const hour = new Date().getHours();
+  return (
+    <main className="space-y-8 p-5 md:p-10">
+      <section className="grain relative overflow-hidden rounded-2xl bg-ink p-8 text-cream md:p-10">
+        <img src={churchLogo.url} alt="" className="pointer-events-none absolute -right-10 -top-10 h-64 w-64 opacity-15" />
+        <p className="eyebrow text-gold-soft">{hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"}</p>
+        <h1 className="mt-3 font-display text-4xl italic md:text-5xl">I love you, with the love of Christ.</h1>
+        <p className="mt-3 max-w-xl text-cream/70">Here is what is happening across the website today. Pick a card or a page below to start editing.</p>
+      </section>
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {stats.map((s) => (
+          <button key={s.label} onClick={() => go(s.id)} className={`group rounded-2xl p-6 text-left shadow-lift transition-transform hover:-translate-y-1 ${s.tone}`}>
+            <p className="eyebrow opacity-80">{s.label}</p>
+            <p className="mt-4 font-display text-6xl leading-none">{s.value}</p>
+            <p className="mt-3 text-sm opacity-75">{s.note}</p>
+            <p className="eyebrow mt-5 opacity-70 transition-opacity group-hover:opacity-100">Open →</p>
+          </button>
+        ))}
+      </section>
+      <section className="rounded-2xl border border-border bg-card p-6 md:p-8">
+        <p className="eyebrow text-clay">Website pages</p>
+        <h2 className="mt-1 font-display text-3xl">Edit by page</h2>
+        <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {pages.map((p) => {
+            const list = SECTIONS.filter((s) => s.page === p);
+            return (
+              <div key={p} className="rounded-xl border border-border bg-background p-5">
+                <div className="flex items-baseline justify-between gap-3">
+                  <p className="font-display text-xl italic">{p}</p>
+                  <span className="eyebrow text-[10px] text-muted-foreground">{list.length} sections</span>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {list.map((s) => (
+                    <button key={s.id} onClick={() => go(s.id)} className="rounded-full bg-muted px-3 py-1.5 text-xs text-foreground transition-colors hover:bg-clay hover:text-cream">
+                      {s.title.split(" — ")[0]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    </main>
+  );
+}
+
 function Dashboard() {
   const [data, setData] = useState<Data>(defaults);
-  const [active, setActive] = useState(LOCATION_SECTION);
+  const [active, setActive] = useState(OVERVIEW);
   const [saved, setSaved] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
@@ -284,6 +349,8 @@ function Dashboard() {
   const pages = [...new Set(SECTIONS.map((s) => s.page))];
   const value = data[section.id];
   const isVisits = active === VISITS;
+  const go = (id: string) => { setActive(id); setOpen(false); window.scrollTo({ top: 0 }); };
+  const match = (t: string) => t.toLowerCase().includes(q.toLowerCase());
 
   const update = (v: Section["initial"]) => setData((d) => ({ ...d, [section.id]: v }));
   const save = () => {
@@ -293,57 +360,77 @@ function Dashboard() {
   };
   const reset = () => update(structuredClone(section.initial));
 
+  const navBtn = (id: string, label: string, sub?: string) => (
+    <button key={id} onClick={() => go(id)}
+      className={`group relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-all ${active === id ? "bg-cream/10 text-cream" : "text-cream/65 hover:bg-cream/5 hover:text-cream"}`}>
+      <span className={`h-5 w-1 shrink-0 rounded-full transition-colors ${active === id ? "bg-gold" : "bg-transparent group-hover:bg-cream/20"}`} />
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+      {sub && <span className="shrink-0 rounded-full bg-gold/90 px-2 py-0.5 text-[10px] text-cream">{sub}</span>}
+    </button>
+  );
+  const crumb = active === OVERVIEW ? "Overview" : active === ADMINS ? "Admin requests" : active === REQS ? "Requests & messages" : isVisits ? "Plan a visit sign-ups" : section.title;
+  const group = active === OVERVIEW ? "Dashboard" : isVisits || active === REQS || active === ADMINS ? "Responses" : section.page;
+
   return (
-    <div className="min-h-screen bg-background text-foreground lg:grid lg:grid-cols-[280px_1fr]">
+    <div className="min-h-screen bg-muted/60 text-foreground lg:grid lg:grid-cols-[290px_1fr]">
       {open && <div onClick={() => setOpen(false)} className="fixed inset-0 z-30 bg-ink/60 backdrop-blur-sm lg:hidden" />}
-      <aside className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col bg-ink text-cream transition-transform duration-300 ease-out lg:sticky lg:top-0 lg:h-screen lg:w-auto lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
-        <div className="flex items-center justify-between border-b border-cream/10 px-6 py-5">
-          <div>
-            <p className="font-display text-2xl italic">New Jerusalem</p>
-            <p className="eyebrow text-gold-soft">Content dashboard</p>
+      <aside className={`fixed inset-y-0 left-0 z-40 flex w-[290px] flex-col bg-ink text-cream transition-transform duration-300 ease-out lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
+        <div className="flex items-center gap-3 px-5 py-5">
+          <img src={churchLogo.url} alt="" className="h-11 w-11 shrink-0 rounded-xl bg-cream p-1 object-contain" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-display text-xl italic">New Jerusalem</p>
+            <p className="eyebrow text-[9px] text-gold-soft">Admin dashboard</p>
           </div>
           <button onClick={() => setOpen(false)} aria-label="Close menu" className="rounded-full p-1.5 text-cream/70 hover:text-cream lg:hidden"><X className="h-6 w-6" /></button>
         </div>
-        <nav className="flex-1 overflow-y-auto px-4 py-6">
-          <div className="mb-6">
-            <p className="eyebrow mb-2 px-3 text-gold-soft/80">Responses</p>
-            <button onClick={() => { setActive(VISITS); setOpen(false); }}
-              className={`block w-full rounded-md px-3 py-2 text-left text-sm transition-colors ${isVisits ? "bg-cream text-ink" : "text-cream/80 hover:bg-cream/10"}`}>
-              Plan a visit sign-ups
-            </button>
-            <button onClick={() => { setActive(REQS); setOpen(false); }}
-              className={`mt-1 block w-full rounded-md px-3 py-2 text-left text-sm transition-colors ${active === REQS ? "bg-cream text-ink" : "text-cream/80 hover:bg-cream/10"}`}>
-              Requests & messages
-            </button>
-            <button onClick={() => { setActive(ADMINS); setOpen(false); }}
-              className={`mt-1 block w-full rounded-md px-3 py-2 text-left text-sm transition-colors ${active === ADMINS ? "bg-cream text-ink" : "text-cream/80 hover:bg-cream/10"}`}>
-              Admin requests
-            </button>
+        <div className="px-4 pb-3">
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a section…" aria-label="Find a section"
+            className="w-full rounded-lg border border-cream/10 bg-cream/5 px-3 py-2 text-sm text-cream outline-hidden placeholder:text-cream/40 focus:border-gold/60" />
+        </div>
+        <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-3">
+          <div className="space-y-1">
+            {navBtn(OVERVIEW, "Overview")}
           </div>
-          {pages.map((p) => (
-            <div key={p} className="mb-6">
-              <p className="eyebrow mb-2 px-3 text-gold-soft/80">{p}</p>
-              {SECTIONS.filter((s) => s.page === p).map((s) => (
-                <button key={s.id} onClick={() => { setActive(s.id); setOpen(false); }}
-                  className={`block w-full rounded-md px-3 py-2 text-left text-sm transition-colors ${active === s.id ? "bg-cream text-ink" : "text-cream/80 hover:bg-cream/10"}`}>
-                  {s.title}
-                </button>
-              ))}
-            </div>
-          ))}
+          <div className="space-y-1">
+            <p className="eyebrow mb-2 px-3 text-[10px] text-cream/40">Responses</p>
+            {navBtn(VISITS, "Plan a visit sign-ups")}
+            {navBtn(REQS, "Requests & messages")}
+            {navBtn(ADMINS, "Admin requests", String(sampleAdmins.length))}
+          </div>
+          {pages.map((p) => {
+            const list = SECTIONS.filter((s) => s.page === p && (!q || match(s.title) || match(p)));
+            if (!list.length) return null;
+            return (
+              <div key={p} className="space-y-1">
+                <p className="eyebrow mb-2 px-3 text-[10px] text-cream/40">{p}</p>
+                {list.map((s) => navBtn(s.id, s.title))}
+              </div>
+            );
+          })}
         </nav>
-        <Link to="/" className="eyebrow border-t border-cream/10 px-6 py-4 text-cream/70 hover:text-cream">View website →</Link>
+        <div className="m-3 rounded-xl bg-cream/5 p-4">
+          <p className="text-sm text-cream/80">Changes are drafts in this browser until live saving is set up.</p>
+          <Link to="/" className="eyebrow mt-3 inline-block text-gold-soft hover:text-cream">View website →</Link>
+        </div>
       </aside>
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-20 flex items-center gap-4 border-b border-cream/10 bg-ink px-6 py-4 text-cream">
+        <header className="sticky top-0 z-20 flex items-center gap-4 bg-ink px-5 py-4 text-cream md:px-10">
           <button onClick={() => setOpen(true)} aria-label="Open menu" className="rounded-full p-1.5 text-cream hover:text-gold-soft lg:hidden"><Menu className="h-6 w-6" /></button>
-          <p className="truncate text-sm text-cream/60">{isVisits || active === REQS || active === ADMINS ? "Responses" : section.page} / <span className="text-cream">{active === ADMINS ? "Admin requests" : active === REQS ? "Requests & messages" : isVisits ? "Plan a visit sign-ups" : section.title}</span></p>
+          <div className="min-w-0 flex-1">
+            <p className="eyebrow truncate text-[10px] text-cream/50">{group}</p>
+            <p className="truncate font-display text-xl italic">{crumb}</p>
+          </div>
+          <div className="flex shrink-0 items-center gap-3">
+            <span className="hidden text-right text-xs leading-tight text-cream/60 sm:block">Signed in as<br /><span className="text-cream">Church admin</span></span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gold font-display text-lg italic text-cream">A</span>
+          </div>
         </header>
-        {active === ADMINS ? <AdminRequests /> : active === REQS ? <Requests /> : isVisits ? <VisitRequests /> : <main className="p-6 md:p-12">
+        {active === OVERVIEW ? <Overview go={go} /> : active === ADMINS ? <AdminRequests /> : active === REQS ? <Requests /> : isVisits ? <VisitRequests /> : <main className="p-5 md:p-10">
+          <div className="rounded-2xl border border-border bg-card p-6 shadow-lift md:p-10">
           <p className="eyebrow text-clay">{section.page}</p>
           <h1 className="mt-2 font-display text-4xl">{section.title}</h1>
-          <p className="mt-2 text-muted-foreground">{section.hint}</p>
+          <p className="mt-2 max-w-2xl text-muted-foreground">{section.hint}</p>
 
           <div className="mt-10 max-w-3xl space-y-6">
             {section.kind === "single" ? (
@@ -351,9 +438,9 @@ function Dashboard() {
             ) : (
               <>
                 {(value as Record<string, string>[]).map((item, i, arr) => (
-                  <div key={i} className="rounded-lg border border-border bg-card p-6">
-                    <div className="mb-4 flex items-center justify-between">
-                      <p className="font-display text-xl italic">{section.itemLabel} {i + 1}</p>
+                  <div key={i} className="rounded-xl border border-border bg-background p-6">
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                      <p className="font-display text-xl italic"><span className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-clay text-sm not-italic text-cream">{i + 1}</span>{section.itemLabel}</p>
                       <div className="flex gap-3 text-sm text-muted-foreground">
                         <button disabled={i === 0} onClick={() => { const a = [...arr]; const current = a[i]; const previous = a[i - 1]; if (!current || !previous) return; a[i - 1] = current; a[i] = previous; update(a); }} className="hover:text-foreground disabled:opacity-30">Move up</button>
                         <button disabled={i === arr.length - 1} onClick={() => { const a = [...arr]; const current = a[i]; const next = a[i + 1]; if (!current || !next) return; a[i + 1] = current; a[i] = next; update(a); }} className="hover:text-foreground disabled:opacity-30">Move down</button>
@@ -364,7 +451,7 @@ function Dashboard() {
                   </div>
                 ))}
                 <button onClick={() => update([...(value as Record<string, string>[]), Object.fromEntries(section.fields.map((f) => [f.key, ""]))])}
-                  className="w-full rounded-lg border border-dashed border-border py-4 text-muted-foreground hover:border-clay hover:text-clay">
+                  className="w-full rounded-xl border border-dashed border-border py-4 text-muted-foreground hover:border-clay hover:text-clay">
                   + Add {section.itemLabel?.toLowerCase()}
                 </button>
               </>
@@ -373,13 +460,14 @@ function Dashboard() {
 
           {section.id === LOCATION_SECTION && <div className="mt-8 max-w-3xl">
             <p className="mb-3 text-sm text-muted-foreground">Map preview — save changes to update the website on this browser.</p>
-            <iframe title="Church location preview" src={mapLinks((value as Record<string, string>)["address"] ?? DEFAULT_LOCATION).embed} className="aspect-video w-full rounded-lg border border-border" />
+            <iframe title="Church location preview" src={mapLinks((value as Record<string, string>)["address"] ?? DEFAULT_LOCATION).embed} className="aspect-video w-full rounded-xl border border-border" />
           </div>}
+          </div>
 
-          <div className="sticky bottom-0 mt-10 flex max-w-3xl flex-wrap items-center gap-4 border-t border-border bg-background py-4">
-            <button onClick={save} className="eyebrow rounded-full bg-ink px-8 py-3 text-cream hover:bg-clay">Save</button>
-            <button onClick={reset} className="eyebrow text-muted-foreground hover:text-foreground">Reset</button>
-            <span className="text-sm text-muted-foreground">{saved ? `Saved at ${saved} — location maps update in this browser only; other content remains a draft.` : "Location settings update this browser’s website preview when saved. Other content stays a draft."}</span>
+          <div className="sticky bottom-4 mt-6 flex flex-wrap items-center gap-4 rounded-2xl bg-ink px-5 py-4 text-cream shadow-lift">
+            <button onClick={save} className="eyebrow rounded-full bg-gold px-8 py-3 text-cream hover:bg-gold-soft hover:text-ink">Save</button>
+            <button onClick={reset} className="eyebrow text-cream/70 hover:text-cream">Reset</button>
+            <span className="text-sm text-cream/60">{saved ? `Saved at ${saved} — location maps update in this browser only; other content remains a draft.` : "Location settings update this browser’s website preview when saved. Other content stays a draft."}</span>
           </div>
         </main>}
       </div>
@@ -388,7 +476,7 @@ function Dashboard() {
 }
 
 function Fields({ fields, value, onChange }: { fields: Field[]; value: Record<string, string>; onChange: (v: Record<string, string>) => void }) {
-  const cls = "mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:border-clay";
+  const cls = "mt-1 w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm outline-hidden transition-colors focus:border-clay focus:ring-3 focus:ring-clay/15";
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       {fields.map((f) => {
