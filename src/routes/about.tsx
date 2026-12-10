@@ -7,7 +7,7 @@ import { youth as youth } from "@/content/photos";
 import { candle as candle } from "@/content/photos";
 import { hero3 as hero3 } from "@/content/photos";
 import { LocationMap } from "@/components/site/LocationMap";
-import { Reveal, Parallax } from "@/components/site/Reveal";
+import { Reveal } from "@/components/site/Reveal";
 import { PageHero, Marquee } from "@/components/site/Chrome";
 import { BeliefsScroller } from "@/components/site/BeliefsScroller";
 
@@ -124,24 +124,6 @@ function About() {
               <p className="script mt-10 text-5xl text-clay">Daniel</p>
             </Reveal>
           </div>
-        </div>
-        <div className="mt-32 grid grid-cols-2 gap-6 md:grid-cols-4">
-          {([
-            [candle, "Rev. Ada Nwosu", "Associate Pastor", "aspect-square"],
-            [baptism, "Tunde Bakare", "Worship Director", "aspect-[3/4] md:mt-16"],
-            [hero3, "Grace Eze", "Community Life", "aspect-[4/5]"],
-            [youth, "Samuel Ade", "Youth Pastor", "aspect-[2/3] md:mt-24"],
-          ] as string[][]).map(([img, name, role, cls = ""], n) => (
-            <Reveal key={name} delay={n * 120} className={cls.includes("mt") ? cls.split(" ").slice(1).join(" ") : ""}>
-              <div className={`${cls.split(" ")[0]} overflow-hidden`}>
-                <Parallax speed={0.06}>
-                  <img src={img} alt={name} loading="lazy" className="h-full w-full scale-110 object-cover" />
-                </Parallax>
-              </div>
-              <p className="mt-4 font-display text-2xl">{name}</p>
-              <p className="eyebrow text-muted-foreground">{role}</p>
-            </Reveal>
-          ))}
         </div>
       </section>
       <LocationMap />
