@@ -1,7 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Eye, EyeOff } from "lucide-react";
-import { signIn, signUp } from "@/lib/auth";
+import { getCurrentAdmin, signIn, signOut, signUp } from "@/lib/auth";
+import { isSupabaseConfigured } from "@/lib/supabase";
 import { worship as bg } from "@/content/photos";
 
 export const Route = createFileRoute("/admin")({
@@ -25,7 +26,26 @@ function AdminLogin() {
   const [showPw, setShowPw] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    let cancelled = false;
+    void getCurrentAdmin().then((current) => {
+      if (cancelled) return;
+      if (current.isAdmin) {
+        navigate({ to: "/dashboard" });
+      } else if (current.userId) {
+        setNotice(
+          current.error ??
+            "You are signed in, but this account has not been approved as an admin yet.",
+        );
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [navigate]);
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -35,11 +55,23 @@ function AdminLogin() {
     const password = String(data.get("password") ?? "");
 
     setBusy(true);
+    setNotice(null);
     if (mode === "in") {
       const res = await signIn(email, password);
+      if (!res.ok) {
+        setBusy(false);
+        return setError(res.error ?? "Sign in failed.");
+      }
+      const current = await getCurrentAdmin();
       setBusy(false);
-      if (!res.ok) return setError(res.error ?? "Sign in failed.");
-      navigate({ to: "/dashboard" });
+      if (current.isAdmin) {
+        navigate({ to: "/dashboard" });
+      } else {
+        setError(
+          current.error ??
+            "You are signed in, but this account has not been approved as an admin yet.",
+        );
+      }
     } else {
       const res = await signUp({
         name: String(data.get("name") ?? ""),
@@ -90,7 +122,7 @@ function AdminLogin() {
           {sent ? (
             <div className="mt-8 rounded-lg border border-gold-soft/40 bg-cream/5 p-6">
               <p className="font-display text-2xl italic text-gold-soft">Request sent</p>
-              <p className="mt-2 text-sm text-cream/70">I love you… with the love of Christ. You'll hear back once an admin accepts your request.</p>
+              <p className="mt-2 text-sm text-cream/70">I love you… with the love of Christ. Confirm your email if Supabase asks you to, then wait for an existing admin to approve this account.</p>
             </div>
           ) : (
             <form onSubmit={submit} className="mt-8 space-y-5">
@@ -116,6 +148,23 @@ function AdminLogin() {
                 <label className="block text-sm text-cream/80">Why do you need access?<textarea name="reason" rows={3} className={input} placeholder="e.g. I lead the media team" /></label>
               )}
 
+              {!isSupabaseConfigured && (
+                <p className="rounded-md border border-gold-soft/40 bg-gold-soft/10 px-4 py-3 text-sm text-gold-soft">
+                  Supabase is not configured yet. Add the project URL and publishable key, then run the setup SQL.
+                </p>
+              )}
+              {notice && (
+                <div className="rounded-md border border-gold-soft/40 bg-gold-soft/10 px-4 py-3 text-sm text-gold-soft">
+                  <p>{notice}</p>
+                  <button
+                    type="button"
+                    onClick={() => void signOut().then(() => setNotice(null))}
+                    className="mt-2 underline underline-offset-4"
+                  >
+                    Sign out
+                  </button>
+                </div>
+              )}
               {error && <p className="rounded-md border border-gold-soft/40 bg-gold-soft/10 px-4 py-3 text-sm text-gold-soft">{error}</p>}
 
               <button type="submit" disabled={busy} className="eyebrow w-full cursor-pointer rounded-full bg-gold py-3.5 text-cream transition-colors hover:bg-clay disabled:cursor-wait disabled:opacity-60">

@@ -13,3 +13,4 @@
 - The shared visit banner uses a CSS-sticky scroll stage with GSAP animating clipping only, not DOM pinning or layout dimensions, to keep text stable and route changes safe.
 - The mobile app preview lives only in src/mobile-app/ plus src/routes/app.tsx and reads src/content/*, so it can be removed cleanly and shares one content source with the website.
 - Keep Bible reader screens and data helpers inside src/mobile-app so the app remains removable as a separate unit.
+- Public website images are Supabase Storage slots defined in `src/content/photos.ts` (`site-images/slots/<slot-key>`), uploaded from Dashboard → Website images. Do not reintroduce Lovable-hosted asset URLs or asset-manifest image imports; add a named slot instead. Admin access is Supabase Auth plus a row in `public.admin_users`, set up by `supabase/setup.sql`.

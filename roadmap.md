@@ -1,6 +1,7 @@
 # Roadmap
 - [x] Header menu: three links with a hover dropdown for the rest
-- [ ] Live setup: dashboard saving with admin login, real sermon video links, real church details (waiting on the user's real content and connection)
+- [ ] Live setup: run `supabase/setup.sql`, add the Supabase environment variables, upload the real website images, then connect dashboard content saving, prayer/visit forms, real sermon video links and real church details
+- [x] Supabase image storage code: named website image slots, admin upload/replace/remove, Supabase Auth admin gate and setup SQL (waiting on the user's Supabase project values)
 - [x] Correct the church location and connect preview dashboard map settings to Home and About
 - [x] Stabilize the “Come as you are” scroll expansion and verify navigation
 - [x] Moderate headings, weekly gatherings rows, Plan a visit page, testimonies, smaller marquee, zoom CTA, footer restructure
@@ -9,5 +10,5 @@
 - [x] Footer without curved top
 - [x] Sermon detail pages with video, description, social links
 - [x] Mobile app preview at /app (separate folder, demo sign-in and profile, YouTube live)
-- [x] Content dashboard (look only; live saving later)
+- [x] Content dashboard (website images save live to Supabase; other section content is still a browser draft)
 - [x] Mobile app Bible reader with 66 books, three translations, reference search and saved verses

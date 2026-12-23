@@ -28,3 +28,30 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Supabase images and admin login
+
+Website photos and the church logo no longer use Lovable asset URLs. They are
+named slots in the church's own Supabase Storage bucket (`site-images`), and an
+approved admin uploads or replaces them from **Dashboard → Website images**.
+
+To connect a Supabase project:
+
+1. In Supabase, create the first admin login under **Authentication → Users →
+   Add user** using `israeloloruntoba3@gmail.com`.
+2. Run the whole [`supabase/setup.sql`](supabase/setup.sql) file in **SQL
+   Editor**. It creates the public `site-images`
+   bucket, the image-slot/admin tables, and Row Level Security policies that
+   allow only approved admins to upload, replace or delete images.
+3. Copy `.env.example` to `.env.local` for local development (or add the same
+   variables in your host's environment settings):
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_PUBLISHABLE_KEY` (publishable or legacy anon key — never
+     the service-role key)
+4. Restart/redeploy the site, sign in at `/admin`, open **Dashboard → Website
+   images**, and upload the logo and photos. Until a slot is uploaded, the site
+   shows a local placeholder image.
+
+People who sign up at `/admin` are saved as admin requests. They cannot open
+the dashboard or upload until an existing admin accepts them in **Dashboard →
+Admin requests**.

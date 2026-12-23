@@ -1,10 +1,23 @@
 import { REASONS, REQUESTS_KEY } from "@/content/ministry";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useCallback, useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
-import churchLogo from "@/assets/church-logo.png.asset.json";
+import { churchLogo, SITE_IMAGE_SLOTS } from "@/content/photos";
 import { sermons } from "@/content/sermons";
 import { DASHBOARD_KEY, DEFAULT_LOCATION, LOCATION_CHANGED, LOCATION_SECTION, mapLinks } from "@/content/location";
+import { getCurrentAdmin, signOut } from "@/lib/auth";
+import {
+  IMAGE_PLACEHOLDER,
+  SITE_IMAGES_BUCKET,
+  getSupabaseClient,
+  isSupabaseConfigured,
+  removeImageFromStorage,
+  requireSupabaseClient,
+  safeUploadFilename,
+  siteImagePath,
+  siteImageUrl,
+  uploadImageToStorage,
+} from "@/lib/supabase";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -215,50 +228,358 @@ type Data = Record<string, Section["initial"]>;
 const defaults = (): Data => Object.fromEntries(SECTIONS.map((s) => [s.id, structuredClone(s.initial)]));
 
 const ADMINS = "__admins";
-const sampleAdmins = [
-  { id: 1, name: "Grace Adeyemi", email: "grace.adeyemi@example.com", note: "Choir coordinator — would like to update music and events.", at: "Nov 4, 2026" },
-  { id: 2, name: "Samuel Ohiare", email: "samuel.o@example.com", note: "Media team. I upload the Sunday sermons.", at: "Nov 3, 2026" },
-  { id: 3, name: "Ruth Ibrahim", email: "ruth.ibrahim@example.com", note: "Youth leader — events and testimonies.", at: "Nov 1, 2026" },
-];
+const IMAGES = "__images";
+
+type AdminRequest = {
+  user_id: string;
+  email: string;
+  full_name: string;
+  reason: string;
+  status: "pending" | "accepted" | "declined";
+  created_at: string;
+};
+
 function AdminRequests() {
-  const [status, setStatus] = useState<Record<number, "accepted" | "declined">>({});
-  const pending = sampleAdmins.filter((a) => !status[a.id]).length;
+  const [requests, setRequests] = useState<AdminRequest[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const supabase = await requireSupabaseClient();
+      const { data, error: queryError } = await supabase
+        .from("admin_requests")
+        .select("user_id,email,full_name,reason,status,created_at")
+        .order("created_at", { ascending: false });
+      if (queryError) throw new Error(queryError.message);
+      setRequests((data ?? []) as AdminRequest[]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load admin requests.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const decide = async (request: AdminRequest, status: AdminRequest["status"]) => {
+    setBusyId(request.user_id);
+    setError(null);
+    try {
+      const supabase = await requireSupabaseClient();
+      if (status === "accepted") {
+        const { error: insertError } = await supabase.from("admin_users").upsert(
+          { user_id: request.user_id, email: request.email },
+          { onConflict: "user_id" },
+        );
+        if (insertError) throw new Error(insertError.message);
+      }
+      const { error: updateError } = await supabase
+        .from("admin_requests")
+        .update({ status })
+        .eq("user_id", request.user_id);
+      if (updateError) throw new Error(updateError.message);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not update that request.");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const pending = requests.filter((request) => request.status === "pending").length;
+  const accepted = requests.filter((request) => request.status === "accepted").length;
+
   return (
     <main className="p-6 md:p-12">
       <p className="eyebrow text-clay">Responses</p>
       <h1 className="mt-2 font-display text-4xl">Admin requests</h1>
-      <p className="mt-2 text-muted-foreground">People who asked to become an admin. Accepting gives them access to edit this dashboard.</p>
+      <p className="mt-2 text-muted-foreground">
+        People who created an account and asked for admin access. Accepting adds them to the
+        Supabase admin list, which is what allows dashboard and image-upload access.
+      </p>
       <div className="mt-8 grid max-w-3xl gap-4 sm:grid-cols-2">
-        <div className="rounded-lg border border-border bg-card p-5"><p className="eyebrow text-muted-foreground">Waiting</p><p className="mt-1 font-display text-3xl">{pending}</p></div>
-        <div className="rounded-lg border border-border bg-card p-5"><p className="eyebrow text-muted-foreground">Accepted</p><p className="mt-1 font-display text-3xl">{Object.values(status).filter((s) => s === "accepted").length}</p></div>
+        <div className="rounded-lg border border-border bg-card p-5">
+          <p className="eyebrow text-muted-foreground">Waiting</p>
+          <p className="mt-1 font-display text-3xl">{pending}</p>
+        </div>
+        <div className="rounded-lg border border-border bg-card p-5">
+          <p className="eyebrow text-muted-foreground">Accepted</p>
+          <p className="mt-1 font-display text-3xl">{accepted}</p>
+        </div>
       </div>
+      {error && (
+        <p className="mt-6 max-w-3xl rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">
+          {error}
+        </p>
+      )}
       <div className="mt-8 max-w-3xl space-y-4">
-        {sampleAdmins.map((a) => {
-          const s = status[a.id];
-          return (
-            <div key={a.id} className="flex flex-wrap items-start gap-4 rounded-lg border border-border bg-card p-5">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink font-display text-xl italic text-cream">{a.name[0]}</div>
-              <div className="min-w-0 flex-1">
-                <p className="font-display text-2xl">{a.name}</p>
-                <p className="text-sm text-muted-foreground">{a.email} · {a.at}</p>
-                <p className="mt-2 text-sm">{a.note}</p>
-              </div>
-              {s ? (
-                <div className="flex items-center gap-3">
-                  <span className={`rounded-full px-3 py-1 text-xs ${s === "accepted" ? "bg-ink text-cream" : "bg-secondary"}`}>{s === "accepted" ? "Accepted" : "Declined"}</span>
-                  <button onClick={() => setStatus(({ [a.id]: _, ...r }) => r)} className="text-sm text-muted-foreground hover:text-foreground">Undo</button>
-                </div>
-              ) : (
-                <div className="flex gap-2">
-                  <button onClick={() => setStatus((r) => ({ ...r, [a.id]: "accepted" }))} className="eyebrow rounded-full bg-ink px-5 py-2 text-cream hover:bg-clay">Accept</button>
-                  <button onClick={() => setStatus((r) => ({ ...r, [a.id]: "declined" }))} className="eyebrow rounded-full border border-border px-5 py-2 hover:border-destructive hover:text-destructive">Decline</button>
-                </div>
-              )}
+        {loading && <p className="text-muted-foreground">Loading requests…</p>}
+        {!loading && requests.length === 0 && (
+          <p className="rounded-lg border border-dashed border-border p-8 text-center text-muted-foreground">
+            No admin requests yet.
+          </p>
+        )}
+        {requests.map((request) => (
+          <div
+            key={request.user_id}
+            className="flex flex-wrap items-start gap-4 rounded-lg border border-border bg-card p-5"
+          >
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink font-display text-xl italic text-cream">
+              {(request.full_name || request.email)[0]?.toUpperCase()}
             </div>
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-2xl">{request.full_name || "Unnamed admin"}</p>
+              <p className="text-sm text-muted-foreground">
+                {request.email} · {new Date(request.created_at).toLocaleDateString()}
+              </p>
+              {request.reason && <p className="mt-2 text-sm">{request.reason}</p>}
+            </div>
+            {request.status === "pending" ? (
+              <div className="flex gap-2">
+                <button
+                  disabled={busyId === request.user_id}
+                  onClick={() => void decide(request, "accepted")}
+                  className="eyebrow rounded-full bg-ink px-5 py-2 text-cream hover:bg-clay disabled:opacity-50"
+                >
+                  Accept
+                </button>
+                <button
+                  disabled={busyId === request.user_id}
+                  onClick={() => void decide(request, "declined")}
+                  className="eyebrow rounded-full border border-border px-5 py-2 hover:border-destructive hover:text-destructive disabled:opacity-50"
+                >
+                  Decline
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-3">
+                <span
+                  className={`rounded-full px-3 py-1 text-xs ${request.status === "accepted" ? "bg-ink text-cream" : "bg-secondary"}`}
+                >
+                  {request.status === "accepted" ? "Accepted" : "Declined"}
+                </span>
+                {request.status === "declined" && (
+                  <button
+                    disabled={busyId === request.user_id}
+                    onClick={() => void decide(request, "pending")}
+                    className="text-sm text-muted-foreground hover:text-foreground disabled:opacity-50"
+                  >
+                    Undo
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </main>
+  );
+}
+
+type SiteImageRow = {
+  slot_key: string;
+  storage_path: string;
+  alt_text: string;
+  updated_at: string | null;
+};
+
+function SiteImages() {
+  const [rows, setRows] = useState<Record<string, SiteImageRow>>({});
+  const [uploaded, setUploaded] = useState<Set<string>>(new Set());
+  const [versions, setVersions] = useState<Record<string, number>>({});
+  const [broken, setBroken] = useState<Set<string>>(new Set());
+  const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const supabase = await requireSupabaseClient();
+      const [{ data, error: rowsError }, { data: files, error: filesError }] =
+        await Promise.all([
+          supabase
+            .from("site_images")
+            .select("slot_key,storage_path,alt_text,updated_at"),
+          supabase.storage.from(SITE_IMAGES_BUCKET).list("slots", { limit: 100 }),
+        ]);
+      if (rowsError) throw new Error(rowsError.message);
+      if (filesError) throw new Error(filesError.message);
+      setRows(
+        Object.fromEntries(((data ?? []) as SiteImageRow[]).map((row) => [row.slot_key, row])),
+      );
+      setUploaded(new Set((files ?? []).map((file) => file.name)));
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Could not load website images from Supabase.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const upload = async (slot: (typeof SITE_IMAGE_SLOTS)[number], file: File) => {
+    setBusyKey(slot.key);
+    setError(null);
+    setSuccess(null);
+    try {
+      const supabase = await requireSupabaseClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      await uploadImageToStorage(siteImagePath(slot.key), file);
+      const { error: upsertError } = await supabase.from("site_images").upsert(
+        {
+          slot_key: slot.key,
+          storage_path: siteImagePath(slot.key),
+          alt_text: slot.alt,
+          updated_by: user?.id ?? null,
+        },
+        { onConflict: "slot_key" },
+      );
+      if (upsertError) throw new Error(upsertError.message);
+      setBroken((current) => {
+        const next = new Set(current);
+        next.delete(slot.key);
+        return next;
+      });
+      setVersions((current) => ({ ...current, [slot.key]: Date.now() }));
+      setSuccess(`${slot.label} uploaded. The website now fetches it from Supabase Storage.`);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : `Could not upload ${slot.label}.`);
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  const remove = async (slot: (typeof SITE_IMAGE_SLOTS)[number]) => {
+    if (!window.confirm(`Remove the current ${slot.label} image from the website?`)) return;
+    setBusyKey(slot.key);
+    setError(null);
+    setSuccess(null);
+    try {
+      await removeImageFromStorage(siteImagePath(slot.key));
+      setBroken((current) => new Set(current).add(slot.key));
+      setSuccess(`${slot.label} removed. A placeholder will show until you upload a replacement.`);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : `Could not remove ${slot.label}.`);
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  return (
+    <main className="p-5 md:p-10">
+      <p className="eyebrow text-clay">Website media</p>
+      <h1 className="mt-2 font-display text-4xl">Website images</h1>
+      <p className="mt-2 max-w-3xl text-muted-foreground">
+        Upload each image once here. It is stored in your own Supabase bucket
+        (<code>{SITE_IMAGES_BUCKET}</code>) and the public website fetches that same slot
+        wherever the image appears. JPG, PNG, WebP, AVIF or GIF, up to 10 MB.
+      </p>
+
+      {!isSupabaseConfigured && (
+        <p className="mt-6 rounded-lg border border-gold/50 bg-gold/10 p-4 text-sm">
+          Supabase environment variables are missing, so uploads cannot work yet.
+        </p>
+      )}
+      {error && (
+        <p className="mt-6 rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">
+          {error}
+        </p>
+      )}
+      {success && (
+        <p className="mt-6 rounded-lg border border-border bg-card p-4 text-sm">{success}</p>
+      )}
+      {loading && <p className="mt-8 text-muted-foreground">Checking Supabase Storage…</p>}
+
+      <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        {SITE_IMAGE_SLOTS.map((slot) => {
+          const hasImage = uploaded.has(slot.key) && !broken.has(slot.key);
+          const updatedAt = rows[slot.key]?.updated_at;
+          return (
+            <section
+              key={slot.key}
+              className="overflow-hidden rounded-2xl border border-border bg-card shadow-lift"
+            >
+              <div className="aspect-[4/3] bg-muted">
+                <img
+                  src={
+                    hasImage
+                      ? siteImageUrl(slot.key, versions[slot.key])
+                      : IMAGE_PLACEHOLDER
+                  }
+                  alt={slot.alt}
+                  className={`h-full w-full ${slot.key === "church-logo" ? "object-contain p-6" : "object-cover"}`}
+                  onError={() =>
+                    setBroken((current) => new Set(current).add(slot.key))
+                  }
+                />
+              </div>
+              <div className="space-y-3 p-5">
+                <div>
+                  <h2 className="font-display text-2xl">{slot.label}</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">{slot.usedFor}</p>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Slot: <code>slots/{slot.key}</code>
+                    {updatedAt
+                      ? ` · Updated ${new Date(updatedAt).toLocaleString()}`
+                      : " · Not uploaded yet"}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <label
+                    className={`eyebrow rounded-full bg-ink px-5 py-2.5 text-cream hover:bg-clay ${busyKey === slot.key ? "pointer-events-none opacity-50" : "cursor-pointer"}`}
+                  >
+                    {busyKey === slot.key
+                      ? "Working…"
+                      : hasImage
+                        ? "Replace image"
+                        : "Upload image"}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+                      className="hidden"
+                      disabled={busyKey === slot.key}
+                      onChange={(event) => {
+                        const file = event.target.files?.[0];
+                        event.target.value = "";
+                        if (file) void upload(slot, file);
+                      }}
+                    />
+                  </label>
+                  {hasImage && (
+                    <button
+                      type="button"
+                      disabled={busyKey === slot.key}
+                      onClick={() => void remove(slot)}
+                      className="eyebrow rounded-full border border-border px-5 py-2.5 hover:border-destructive hover:text-destructive disabled:opacity-50"
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+              </div>
+            </section>
           );
         })}
       </div>
-      <p className="mt-8 text-sm text-muted-foreground">Design preview — these are sample requests until the live setup is connected.</p>
     </main>
   );
 }
@@ -270,12 +591,27 @@ function readCount(key: string) {
 }
 
 function Overview({ go }: { go: (id: string) => void }) {
-  const [counts, setCounts] = useState({ visits: 0, reqs: 0 });
-  useEffect(() => { setCounts({ visits: readCount("gh-visit-requests"), reqs: readCount(REQUESTS_KEY) }); }, []);
+  const [counts, setCounts] = useState({ visits: 0, reqs: 0, admins: 0 });
+  useEffect(() => {
+    setCounts((current) => ({
+      ...current,
+      visits: readCount("gh-visit-requests"),
+      reqs: readCount(REQUESTS_KEY),
+    }));
+    void getSupabaseClient().then(async (supabase) => {
+      if (!supabase) return;
+      const { count } = await supabase
+        .from("admin_requests")
+        .select("user_id", { count: "exact", head: true })
+        .eq("status", "pending");
+      setCounts((current) => ({ ...current, admins: count ?? 0 }));
+    });
+  }, []);
   const stats = [
     { label: "Visit sign-ups", value: counts.visits, note: "People planning to come", id: VISITS, tone: "bg-clay text-cream" },
     { label: "Requests & messages", value: counts.reqs, note: "Prayer, counselling, baptism…", id: REQS, tone: "bg-gold text-cream" },
-    { label: "Admin requests", value: sampleAdmins.length, note: "Waiting for your answer", id: ADMINS, tone: "bg-ink text-cream" },
+    { label: "Admin requests", value: counts.admins, note: "Waiting for your answer", id: ADMINS, tone: "bg-ink text-cream" },
+    { label: "Website images", value: SITE_IMAGE_SLOTS.length, note: "Supabase image slots", id: IMAGES, tone: "bg-card text-foreground border border-border" },
     { label: "Sermons", value: sermons.length, note: "In the sermon library", id: "sermons", tone: "bg-card text-foreground border border-border" },
   ];
   const pages = [...new Set(SECTIONS.map((s) => s.page))];
@@ -283,12 +619,12 @@ function Overview({ go }: { go: (id: string) => void }) {
   return (
     <main className="space-y-8 p-5 md:p-10">
       <section className="grain relative overflow-hidden rounded-2xl bg-ink p-8 text-cream md:p-10">
-        <img src={churchLogo.url} alt="" className="pointer-events-none absolute -right-10 -top-10 h-64 w-64 opacity-15" />
+        <img src={churchLogo} alt="" className="pointer-events-none absolute -right-10 -top-10 h-64 w-64 opacity-15" />
         <p className="eyebrow text-gold-soft">{hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"}</p>
         <h1 className="mt-3 font-display text-4xl italic md:text-5xl">I love you, with the love of Christ.</h1>
         <p className="mt-3 max-w-xl text-cream/70">Here is what is happening across the website today. Pick a card or a page below to start editing.</p>
       </section>
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {stats.map((s) => (
           <button key={s.label} onClick={() => go(s.id)} className={`group rounded-2xl p-6 text-left shadow-lift transition-transform hover:-translate-y-1 ${s.tone}`}>
             <p className="eyebrow opacity-80">{s.label}</p>
@@ -327,6 +663,79 @@ function Overview({ go }: { go: (id: string) => void }) {
 }
 
 function Dashboard() {
+  const navigate = useNavigate();
+  const [state, setState] = useState<
+    | { status: "checking" }
+    | { status: "allowed"; email: string | null }
+    | { status: "denied"; email: string | null; error?: string }
+  >({ status: "checking" });
+
+  useEffect(() => {
+    let cancelled = false;
+    void getCurrentAdmin().then((current) => {
+      if (cancelled) return;
+      if (!current.userId) {
+        navigate({ to: "/admin", replace: true });
+      } else if (current.isAdmin) {
+        setState({ status: "allowed", email: current.email });
+      } else {
+        setState({
+          status: "denied",
+          email: current.email,
+          ...(current.error ? { error: current.error } : {}),
+        });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [navigate]);
+
+  if (state.status === "checking") {
+    return (
+      <main className="grid min-h-screen place-items-center bg-ink px-5 text-center text-cream">
+        <div>
+          <p className="font-display text-4xl italic">New Jerusalem</p>
+          <p className="mt-3 text-cream/65">Checking your admin access…</p>
+        </div>
+      </main>
+    );
+  }
+
+  if (state.status === "denied") {
+    return (
+      <main className="grid min-h-screen place-items-center bg-ink px-5 text-center text-cream">
+        <div className="max-w-lg rounded-2xl border border-cream/15 bg-cream/5 p-8">
+          <p className="eyebrow text-gold-soft">Admin access</p>
+          <h1 className="mt-3 font-display text-4xl italic">Approval needed</h1>
+          <p className="mt-4 text-cream/70">
+            {state.error ??
+              `${state.email ?? "This account"} is signed in, but it has not been approved as a website admin yet.`}
+          </p>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Link
+              to="/"
+              className="eyebrow rounded-full border border-cream/25 px-6 py-3 text-cream hover:border-gold"
+            >
+              Back to website
+            </Link>
+            <button
+              type="button"
+              onClick={() => void signOut().then(() => navigate({ to: "/admin" }))}
+              className="eyebrow rounded-full bg-gold px-6 py-3 text-ink hover:bg-gold-soft"
+            >
+              Sign out
+            </button>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  return <DashboardContent adminEmail={state.email} />;
+}
+
+function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
   const [data, setData] = useState<Data>(defaults);
   const [active, setActive] = useState(OVERVIEW);
   const [saved, setSaved] = useState<string | null>(null);
@@ -368,15 +777,15 @@ function Dashboard() {
       {sub && <span className="shrink-0 rounded-full bg-gold/90 px-2 py-0.5 text-[10px] text-cream">{sub}</span>}
     </button>
   );
-  const crumb = active === OVERVIEW ? "Overview" : active === ADMINS ? "Admin requests" : active === REQS ? "Requests & messages" : isVisits ? "Plan a visit sign-ups" : section.title;
-  const group = active === OVERVIEW ? "Dashboard" : isVisits || active === REQS || active === ADMINS ? "Responses" : section.page;
+  const crumb = active === OVERVIEW ? "Overview" : active === IMAGES ? "Website images" : active === ADMINS ? "Admin requests" : active === REQS ? "Requests & messages" : isVisits ? "Plan a visit sign-ups" : section.title;
+  const group = active === OVERVIEW ? "Dashboard" : active === IMAGES ? "Website media" : isVisits || active === REQS || active === ADMINS ? "Responses" : section.page;
 
   return (
     <div className="min-h-screen bg-muted/60 text-foreground lg:grid lg:grid-cols-[290px_1fr]">
       {open && <div onClick={() => setOpen(false)} className="fixed inset-0 z-30 bg-ink/60 backdrop-blur-sm lg:hidden" />}
       <aside className={`fixed inset-y-0 left-0 z-40 flex w-[290px] flex-col bg-ink text-cream transition-transform duration-300 ease-out lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
         <div className="flex items-center gap-3 px-5 py-5">
-          <img src={churchLogo.url} alt="" className="h-11 w-11 shrink-0 rounded-xl bg-cream p-1 object-contain" />
+          <img src={churchLogo} alt="" className="h-11 w-11 shrink-0 rounded-xl bg-cream p-1 object-contain" />
           <div className="min-w-0 flex-1">
             <p className="truncate font-display text-xl italic">New Jerusalem</p>
             <p className="eyebrow text-[9px] text-gold-soft">Admin dashboard</p>
@@ -390,12 +799,13 @@ function Dashboard() {
         <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-3">
           <div className="space-y-1">
             {navBtn(OVERVIEW, "Overview")}
+            {navBtn(IMAGES, "Website images")}
           </div>
           <div className="space-y-1">
             <p className="eyebrow mb-2 px-3 text-[10px] text-cream/40">Responses</p>
             {navBtn(VISITS, "Plan a visit sign-ups")}
             {navBtn(REQS, "Requests & messages")}
-            {navBtn(ADMINS, "Admin requests", String(sampleAdmins.length))}
+            {navBtn(ADMINS, "Admin requests")}
           </div>
           {pages.map((p) => {
             const list = SECTIONS.filter((s) => s.page === p && (!q || match(s.title) || match(p)));
@@ -409,7 +819,7 @@ function Dashboard() {
           })}
         </nav>
         <div className="m-3 rounded-xl bg-cream/5 p-4">
-          <p className="text-sm text-cream/80">Changes are drafts in this browser until live saving is set up.</p>
+          <p className="text-sm text-cream/80">Website images save live to Supabase Storage. Other section changes are still drafts in this browser.</p>
           <Link to="/" className="eyebrow mt-3 inline-block text-gold-soft hover:text-cream">View website →</Link>
         </div>
       </aside>
@@ -422,11 +832,18 @@ function Dashboard() {
             <p className="truncate font-display text-xl italic">{crumb}</p>
           </div>
           <div className="flex shrink-0 items-center gap-3">
-            <span className="hidden text-right text-xs leading-tight text-cream/60 sm:block">Signed in as<br /><span className="text-cream">Church admin</span></span>
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gold font-display text-lg italic text-cream">A</span>
+            <span className="hidden max-w-52 text-right text-xs leading-tight text-cream/60 sm:block">Signed in as<br /><span className="block truncate text-cream">{adminEmail ?? "Church admin"}</span></span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gold font-display text-lg italic text-cream">{(adminEmail ?? "A")[0]?.toUpperCase()}</span>
+            <button
+              type="button"
+              onClick={() => void signOut().then(() => { window.location.href = "/admin"; })}
+              className="eyebrow rounded-full border border-cream/20 px-4 py-2 text-cream/80 hover:border-gold hover:text-cream"
+            >
+              Sign out
+            </button>
           </div>
         </header>
-        {active === OVERVIEW ? <Overview go={go} /> : active === ADMINS ? <AdminRequests /> : active === REQS ? <Requests /> : isVisits ? <VisitRequests /> : <main className="p-5 md:p-10">
+        {active === OVERVIEW ? <Overview go={go} /> : active === IMAGES ? <SiteImages /> : active === ADMINS ? <AdminRequests /> : active === REQS ? <Requests /> : isVisits ? <VisitRequests /> : <main className="p-5 md:p-10">
           <div className="rounded-2xl border border-border bg-card p-6 shadow-lift md:p-10">
           <p className="eyebrow text-clay">{section.page}</p>
           <h1 className="mt-2 font-display text-4xl">{section.title}</h1>
@@ -434,7 +851,7 @@ function Dashboard() {
 
           <div className="mt-10 max-w-3xl space-y-6">
             {section.kind === "single" ? (
-              <Fields fields={section.fields} value={value as Record<string, string>} onChange={update} />
+              <Fields fields={section.fields} value={value as Record<string, string>} onChange={update} uploadFolder={section.id} />
             ) : (
               <>
                 {(value as Record<string, string>[]).map((item, i, arr) => (
@@ -447,7 +864,7 @@ function Dashboard() {
                         <button onClick={() => update(arr.filter((_, j) => j !== i))} className="text-destructive">Remove</button>
                       </div>
                     </div>
-                    <Fields fields={section.fields} value={item} onChange={(v) => update(arr.map((x, j) => (j === i ? v : x)))} />
+                    <Fields fields={section.fields} value={item} onChange={(v) => update(arr.map((x, j) => (j === i ? v : x)))} uploadFolder={section.id} />
                   </div>
                 ))}
                 <button onClick={() => update([...(value as Record<string, string>[]), Object.fromEntries(section.fields.map((f) => [f.key, ""]))])}
@@ -475,36 +892,129 @@ function Dashboard() {
   );
 }
 
-function Fields({ fields, value, onChange }: { fields: Field[]; value: Record<string, string>; onChange: (v: Record<string, string>) => void }) {
-  const cls = "mt-1 w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm outline-hidden transition-colors focus:border-clay focus:ring-3 focus:ring-clay/15";
+function ImageField({
+  value,
+  set,
+  cls,
+  uploadFolder,
+}: {
+  value: string;
+  set: (x: string) => void;
+  cls: string;
+  uploadFolder: string;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const preview =
+    value.startsWith("http") || value.startsWith("data:") || value.startsWith("/")
+      ? value
+      : "";
+
+  const upload = async (file: File) => {
+    setBusy(true);
+    setError(null);
+    try {
+      const path = `uploads/${uploadFolder}/${Date.now()}-${safeUploadFilename(file.name)}`;
+      const url = await uploadImageToStorage(path, file);
+      set(url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not upload that image.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="mt-1">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="h-14 w-20 shrink-0 overflow-hidden rounded bg-muted">
+          {preview ? (
+            <img src={preview} alt="" className="h-full w-full object-cover" />
+          ) : null}
+        </div>
+        <input
+          value={value.startsWith("data:") ? "Uploaded image" : value}
+          onChange={(event) => set(event.target.value)}
+          placeholder="Paste image link or upload to Supabase"
+          className={cls + " mt-0 min-w-52 flex-1"}
+        />
+        <label
+          className={`eyebrow shrink-0 rounded-full border border-border px-4 py-2 hover:border-clay ${busy ? "pointer-events-none opacity-50" : "cursor-pointer"}`}
+        >
+          {busy ? "Uploading…" : "Upload"}
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+            className="hidden"
+            disabled={busy}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (file) void upload(file);
+            }}
+          />
+        </label>
+        {value && (
+          <button
+            type="button"
+            onClick={() => set("")}
+            className="text-sm text-destructive"
+          >
+            Clear
+          </button>
+        )}
+      </div>
+      {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
+      <p className="mt-2 text-xs text-muted-foreground">
+        Uploads go to your Supabase <code>{SITE_IMAGES_BUCKET}</code> bucket. Save the
+        section afterwards to keep the image link in this dashboard draft.
+      </p>
+    </div>
+  );
+}
+
+function Fields({
+  fields,
+  value,
+  onChange,
+  uploadFolder,
+}: {
+  fields: Field[];
+  value: Record<string, string>;
+  onChange: (v: Record<string, string>) => void;
+  uploadFolder: string;
+}) {
+  const cls =
+    "mt-1 w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm outline-hidden transition-colors focus:border-clay focus:ring-3 focus:ring-clay/15";
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       {fields.map((f) => {
         const v = value[f.key] ?? "";
         const set = (x: string) => onChange({ ...value, [f.key]: x });
         return (
-          <label key={f.key} className={`block ${f.type === "textarea" || f.type === "image" || f.type === "video" ? "sm:col-span-2" : ""}`}>
+          <label
+            key={f.key}
+            className={`block ${f.type === "textarea" || f.type === "image" || f.type === "video" ? "sm:col-span-2" : ""}`}
+          >
             <span className="text-sm font-medium">{f.label}</span>
             {f.type === "textarea" ? (
-              <textarea rows={3} value={v} onChange={(e) => set(e.target.value)} className={cls} />
+              <textarea
+                rows={3}
+                value={v}
+                onChange={(e) => set(e.target.value)}
+                className={cls}
+              />
             ) : f.type === "video" ? (
               <VideoField v={v} set={set} poster={value["img"] ?? ""} cls={cls} />
             ) : f.type === "image" ? (
-              <div className="mt-1 flex items-center gap-3">
-                <div className="h-14 w-20 shrink-0 overflow-hidden rounded bg-muted">
-                  {v.startsWith("http") || v.startsWith("data:") ? <img src={v} alt="" className="h-full w-full object-cover" /> : null}
-                </div>
-                <input value={v.startsWith("data:") ? "Uploaded image" : v} onChange={(e) => set(e.target.value)} placeholder="Paste image link" className={cls + " mt-0"} />
-                <label className="eyebrow shrink-0 cursor-pointer rounded-full border border-border px-4 py-2 hover:border-clay">
-                  Upload
-                  <input type="file" accept="image/*" className="hidden" onChange={(e) => {
-                    const file = e.target.files?.[0]; if (!file) return;
-                    const r = new FileReader(); r.onload = () => set(String(r.result)); r.readAsDataURL(file);
-                  }} />
-                </label>
-              </div>
+              <ImageField value={v} set={set} cls={cls} uploadFolder={uploadFolder} />
             ) : (
-              <input type={f.type === "url" ? "url" : "text"} value={v} onChange={(e) => set(e.target.value)} className={cls} />
+              <input
+                type={f.type === "url" ? "url" : "text"}
+                value={v}
+                onChange={(e) => set(e.target.value)}
+                className={cls}
+              />
             )}
           </label>
         );
