@@ -276,8 +276,9 @@ on conflict (id) do update set
   file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
 
-alter table storage.objects enable row level security;
-
+-- Supabase already enables Row Level Security on storage.objects, and the
+-- table is owned by Supabase Storage, so do not ALTER it here. Creating the
+-- bucket-scoped policies below is the supported part.
 drop policy if exists "Anyone can view site images" on storage.objects;
 create policy "Anyone can view site images"
 on storage.objects
