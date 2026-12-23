@@ -3,6 +3,7 @@ import { Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useChurchLocation } from "@/content/location";
 import { churchLogo } from "@/content/photos";
+import { asRecord, useSiteContent } from "@/content/site-content";
 
 const aboutItems = [
   {
@@ -213,23 +214,25 @@ export function Nav() {
   );
 }
 
-const socials = [
-  { label: "Facebook", href: "https://facebook.com" },
-  { label: "Instagram", href: "https://instagram.com" },
-  { label: "YouTube", href: "https://youtube.com" },
-  { label: "X", href: "https://x.com" },
-];
-
 export function Footer() {
   const address = useChurchLocation();
+  const { content } = useSiteContent();
+  const contact = asRecord(content["footer-contact"]);
+  const socialContent = asRecord(content["footer-socials"]);
+  const socials = [
+    { label: "Facebook", href: socialContent["facebook"] },
+    { label: "Instagram", href: socialContent["instagram"] },
+    { label: "YouTube", href: socialContent["youtube"] },
+    { label: "X", href: socialContent["x"] },
+  ].filter((social) => social.href);
   return (
     <footer className="grain relative overflow-hidden bg-ink pt-20 text-cream">
       <div className="mx-auto max-w-[1400px] px-6 md:px-12">
         <div className="grid gap-12 py-12 md:grid-cols-3">
           <div>
             <p className="eyebrow text-gold-soft">Visit</p>
-            <p className="mt-4 font-display text-2xl italic">@ The New Jerusalem Deliverance Ministry</p>
-            <p className="mt-2 text-cream/75">{address}</p>
+            <p className="mt-4 font-display text-2xl italic">@ {contact["name"]}</p>
+            <p className="mt-2 text-cream/75">{contact["address"] || address}</p>
           </div>
           <div className="flex flex-col gap-2">
             <p className="eyebrow text-gold-soft">Explore</p>
@@ -243,7 +246,7 @@ export function Footer() {
           </div>
           <div>
             <p className="eyebrow text-gold-soft">Contact</p>
-            <p className="mt-4 text-cream/75">hello@newjerusalem.church<br />+234 800 000 0000</p>
+            <p className="mt-4 text-cream/75">{contact["email"]}<br />{contact["phone"]}</p>
             <p className="eyebrow mt-10 text-gold-soft">Socials</p>
             <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
               {socials.map((s) => (
@@ -255,8 +258,8 @@ export function Footer() {
           </div>
         </div>
         <div className="flex flex-col justify-between gap-2 border-t border-cream/15 py-8 text-xs text-cream/40 md:flex-row">
-          <span>© {new Date().getFullYear()} The New Jerusalem Deliverance Ministry</span>
-          <span className="italic">“The Lord is my shepherd; I shall not want.”</span>
+          <span>© {new Date().getFullYear()} {contact["name"]}</span>
+          <span className="italic">“{contact["verse"]}”</span>
         </div>
       </div>
     </footer>

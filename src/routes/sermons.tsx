@@ -1,10 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { sermons } from "@/content/sermons";
 import { useState } from "react";
-import { hero1 as hero1 } from "@/content/photos";
-import { hero2 as hero2 } from "@/content/photos";
 import { Reveal } from "@/components/site/Reveal";
 import { PageHero } from "@/components/site/Chrome";
+import { asRecord, sermonsFromContent, useSiteContent } from "@/content/site-content";
 
 export const Route = createFileRoute("/sermons")({
   head: () => ({
@@ -20,32 +18,35 @@ export const Route = createFileRoute("/sermons")({
   component: Sermons,
 });
 
-const series = ["All", "Unseen", "Psalms", "Belong", "Advent"];
-const list = sermons;
-
 function Sermons() {
+  const { content } = useSiteContent();
+  const hero = asRecord(content["sermons-hero"]);
+  const list = sermonsFromContent(content["sermons-list"]);
+  const featuredSlug = asRecord(content["sermons-featured"])["slug"];
+  const featured = list.find((x) => x.slug === featuredSlug) ?? list[0];
+  const series = ["All", ...new Set(list.map((x) => x.s).filter(Boolean))];
   const [f, setF] = useState("All");
   const shown = list.filter((x) => f === "All" || x.s === f);
   return (
     <>
-      <PageHero image={hero1} eyebrow="Sermons" script="hear the word" title="Messages of hope" />
+      <PageHero image={hero["image"] ?? ""} eyebrow={hero["eyebrow"] ?? ""} script={hero["script"] ?? ""} title={hero["title"] ?? ""} />
 
       {/* Featured */}
       <section className="mx-auto max-w-[1400px] px-6 py-32 md:px-12">
         <div className="grid items-center gap-12 md:grid-cols-12">
           <Reveal variant="clip" className="relative aspect-video md:col-span-8">
-            <img src={hero2} alt="" loading="lazy" className="h-full w-full object-cover" />
+            <img src={featured?.img} alt="" loading="lazy" className="h-full w-full object-cover" />
             <div className="absolute inset-0 flex items-center justify-center">
-              <Link to="/sermons/$slug" params={{ slug: sermons[0]!.slug }} className="arch-full flex h-28 w-28 items-center justify-center bg-cream/90 font-display text-2xl italic text-ink backdrop-blur transition-transform duration-500 hover:scale-110">
+              <Link to="/sermons/$slug" params={{ slug: featured?.slug ?? "" }} className="arch-full flex h-28 w-28 items-center justify-center bg-cream/90 font-display text-2xl italic text-ink backdrop-blur transition-transform duration-500 hover:scale-110">
                 Play
               </Link>
             </div>
           </Reveal>
           <div className="md:col-span-4">
-            <p className="eyebrow text-clay">Latest · Series “Unseen”</p>
-            <h2 className="mt-4 font-display text-5xl leading-none">The Weight of Glory</h2>
-            <p className="mt-6 text-muted-foreground">2 Corinthians 4:16–18. What if the things we cannot see are more real than the things we can?</p>
-            <p className="script mt-8 text-4xl text-clay">Pastor Daniel</p>
+            <p className="eyebrow text-clay">Latest · Series “{featured?.s}”</p>
+            <h2 className="mt-4 font-display text-5xl leading-none">{featured?.t}</h2>
+            <p className="mt-6 text-muted-foreground">{featured?.desc}</p>
+            <p className="script mt-8 text-4xl text-clay">{featured?.sp}</p>
           </div>
         </div>
       </section>

@@ -29,7 +29,7 @@ npm i
 npm run dev
 ```
 
-## Supabase images, admin login and form submissions
+## Supabase images, admin login, forms and dynamic content
 
 Website photos and the church logo no longer use Lovable asset URLs. They are
 named slots in the church's own Supabase Storage bucket (`site-images`), and an
@@ -41,8 +41,9 @@ To connect a Supabase project:
    Add user** using `israeloloruntoba3@gmail.com`.
 2. Run the whole [`supabase/setup.sql`](supabase/setup.sql) file in **SQL
    Editor**. It creates the public `site-images` bucket, the image-slot/admin
-   tables, ministry/visit request tables, and Row Level Security policies that
-   allow only approved admins to upload/change images or read form submissions.
+   tables, ministry/visit request tables, the `site_content` table, and Row
+   Level Security policies that allow only approved admins to upload/change
+   images, read form submissions or publish website content.
 3. Copy `.env.example` to `.env.local` for local development (or add the same
    variables in your host's environment settings):
    - `VITE_SUPABASE_URL`
@@ -60,3 +61,9 @@ Connect/prayer requests, mobile-app requests and Plan a visit sign-ups are
 saved to Supabase. Approved admins manage them in **Dashboard → Requests &
 messages** and **Dashboard → Plan a visit sign-ups**; visitors can submit but
 cannot read other people's submissions.
+
+Dashboard sections publish to `public.site_content`. Sample/fallback content
+is shown only until a section is published; publishing a list (sermons,
+events, testimonies, leaders, etc.) replaces the sample list completely
+rather than merging with it. Clearing a published section returns that section
+to its sample fallback.

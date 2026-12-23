@@ -1,9 +1,12 @@
-import { useEffect, useState } from "react";
+import {
+  DASHBOARD_KEY,
+  DEFAULT_LOCATION,
+  LOCATION_CHANGED,
+  LOCATION_SECTION,
+} from "@/content/location-constants";
+import { asRecord, useSiteContent } from "@/content/site-content";
 
-export const DASHBOARD_KEY = "gh-dashboard-draft";
-export const LOCATION_SECTION = "church-location";
-export const LOCATION_CHANGED = "gh-location-changed";
-export const DEFAULT_LOCATION = "Upogo, Checkpoint, Okene, Kogi State, Nigeria";
+export { DASHBOARD_KEY, DEFAULT_LOCATION, LOCATION_CHANGED, LOCATION_SECTION };
 
 export function locationFromDraft(raw: string | null): string {
   try {
@@ -27,19 +30,7 @@ export function mapLinks(address: string) {
 }
 
 export function useChurchLocation() {
-  const [address, setAddress] = useState(DEFAULT_LOCATION);
-  useEffect(() => {
-    const sync = () => {
-      try { setAddress(locationFromDraft(localStorage.getItem(DASHBOARD_KEY))); }
-      catch { setAddress(DEFAULT_LOCATION); }
-    };
-    sync();
-    window.addEventListener("storage", sync);
-    window.addEventListener(LOCATION_CHANGED, sync);
-    return () => {
-      window.removeEventListener("storage", sync);
-      window.removeEventListener(LOCATION_CHANGED, sync);
-    };
-  }, []);
-  return address;
+  const { content } = useSiteContent();
+  const address = asRecord(content[LOCATION_SECTION])["address"]?.trim();
+  return address || DEFAULT_LOCATION;
 }

@@ -3,8 +3,17 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { churchLogo, SITE_IMAGE_SLOTS } from "@/content/photos";
-import { sermons } from "@/content/sermons";
-import { DASHBOARD_KEY, DEFAULT_LOCATION, LOCATION_CHANGED, LOCATION_SECTION, mapLinks } from "@/content/location";
+import {
+  DEFAULT_SITE_CONTENT,
+  deleteSiteContentSection,
+  fetchPublishedSiteContent,
+  saveSiteContentSection,
+  sermonsFromContent,
+  useSiteContent,
+  type ContentRecord,
+  type ContentValue,
+} from "@/content/site-content";
+import { DEFAULT_LOCATION, LOCATION_SECTION, mapLinks } from "@/content/location";
 import { getCurrentAdmin, signOut } from "@/lib/auth";
 import {
   deleteMinistryRequest,
@@ -90,72 +99,233 @@ type Section = {
   kind: "single" | "list";
   fields: Field[];
   itemLabel?: string;
-  initial: Record<string, string> | Record<string, string>[];
+  initial: ContentValue;
 };
 
-const SECTIONS: Section[] = [
-  { id: LOCATION_SECTION, page: "Every page", title: "Church location — Home & About maps", hint: "Set the address used by both maps, directions, the footer and Plan a visit. Saving updates this browser’s preview only; live connections come later.", kind: "single",
-    fields: [{ key: "address", label: "Church address / Google Maps search location", type: "textarea" }], initial: { address: DEFAULT_LOCATION } },
-  { id: "home-hero", page: "Home page", title: "Hero — background slideshow", hint: "Full-screen fading images/video at the top of the homepage.", kind: "list", itemLabel: "Slide",
-    fields: [{ key: "image", label: "Image or video URL", type: "image" }, { key: "caption", label: "Caption" }],
-    initial: [{ image: "hero-1.jpg", caption: "A home for every heart" }, { image: "hero-2.jpg", caption: "" }, { image: "hero-3.jpg", caption: "" }] },
-  { id: "home-hero-text", page: "Home page", title: "Hero — headline & buttons", hint: "The words and buttons over the slideshow.", kind: "single",
-    fields: [{ key: "eyebrow", label: "Small line above headline" }, { key: "headline", label: "Headline" }, { key: "sub", label: "Supporting text", type: "textarea" }, { key: "cta", label: "Button text" }],
-    initial: { eyebrow: "Welcome home", headline: "A home for every heart", sub: "Worship, word and community in Okene, Kogi State.", cta: "Plan a visit" } },
-  { id: "home-gatherings", page: "Home page", title: "Weekly gatherings", hint: "The three rows: Sunday, Wednesday, Friday.", kind: "list", itemLabel: "Gathering",
-    fields: [{ key: "day", label: "Day" }, { key: "name", label: "Name" }, { key: "time", label: "Time" }, { key: "text", label: "Description", type: "textarea" }, { key: "image", label: "Image", type: "image" }],
-    initial: [
-      { day: "Sunday", name: "Worship & Teachings", time: "8:00 & 10:30 AM", text: "", image: "worship.jpg" },
-      { day: "Wednesday", name: "Bible Study & Prayers", time: "6:30 PM", text: "", image: "study.jpg" },
-      { day: "Friday", name: "Fellowship & Care", time: "6:00 PM", text: "", image: "fellowship.jpg" },
-    ] },
-  { id: "home-ministries", page: "Home page", title: "Ministries bento grid", hint: "Mixed-size image tiles.", kind: "list", itemLabel: "Ministry",
-    fields: [{ key: "name", label: "Name" }, { key: "text", label: "Short text" }, { key: "image", label: "Image", type: "image" }],
-    initial: [{ name: "Youth", text: "", image: "youth.jpg" }, { name: "Choir", text: "", image: "choir.jpg" }, { name: "Baptism", text: "", image: "baptism.jpg" }] },
-  { id: "home-testimonies", page: "Home page", title: "Testimonies", hint: "Stories from members.", kind: "list", itemLabel: "Testimony",
-    fields: [{ key: "name", label: "Name" }, { key: "quote", label: "Quote", type: "textarea" }],
-    initial: [{ name: "Tolu A.", quote: "I walked in a stranger and left with a family." }] },
-  { id: "home-marquee", page: "Home page", title: "Scrolling words strip", hint: "Words separated by commas.", kind: "single",
-    fields: [{ key: "words", label: "Words", type: "textarea" }], initial: { words: "Worship, Word, Prayer, Community" } },
-  { id: "about-story", page: "About page", title: "Our story", hint: "Intro and history.", kind: "single",
-    fields: [{ key: "heading", label: "Heading" }, { key: "body", label: "Story", type: "textarea" }, { key: "image", label: "Image", type: "image" }],
-    initial: { heading: "Our story", body: "", image: "pastor.jpg" } },
-  { id: "about-beliefs", page: "About page", title: "What we believe (pinned scroll cards)", hint: "Cards that slide sideways on scroll.", kind: "list", itemLabel: "Belief",
-    fields: [{ key: "title", label: "Title" }, { key: "text", label: "Text", type: "textarea" }, { key: "image", label: "Image", type: "image" }],
-    initial: [{ title: "God", text: "", image: "" }, { title: "Scripture", text: "", image: "" }, { title: "Grace", text: "", image: "" }, { title: "Church", text: "", image: "" }] },
-  { id: "about-team", page: "About page", title: "Leadership team", hint: "Pastors and staff.", kind: "list", itemLabel: "Leader",
-    fields: [{ key: "name", label: "Name" }, { key: "role", label: "Role" }, { key: "image", label: "Photo", type: "image" }],
-    initial: [{ name: "Pastor Daniel Okafor", role: "Lead Pastor", image: "pastor.jpg" }, { name: "Rev. Ada Nwosu", role: "Associate Pastor", image: "" }] },
-  { id: "sermons-featured", page: "Sermons page", title: "Featured sermon", hint: "The large latest message at the top.", kind: "single",
-    fields: [{ key: "slug", label: "Sermon (link name)" }], initial: { slug: sermons[0]?.slug ?? "" } },
-  { id: "sermons-list", page: "Sermons page", title: "Sermon archive & sermon pages", hint: "Each sermon opens its own page with video and social links.", kind: "list", itemLabel: "Sermon",
-    fields: [{ key: "t", label: "Title" }, { key: "s", label: "Series" }, { key: "sp", label: "Speaker" }, { key: "d", label: "Date" }, { key: "len", label: "Length" }, { key: "desc", label: "Short description", type: "textarea" }, { key: "img", label: "Video cover / preview image (upload)", type: "image" }, { key: "video", label: "Sermon video — upload a video file or paste a YouTube link", type: "video" }, { key: "facebook", label: "Facebook post link", type: "url" }, { key: "instagram", label: "Instagram post link", type: "url" }, { key: "youtube", label: "YouTube post link", type: "url" }, { key: "x", label: "X post link", type: "url" }],
-    initial: sermons.map((s) => ({ t: s.t, s: s.s, sp: s.sp, d: s.d, len: s.len, desc: s.desc, video: s.video, img: "", ...s.socials })) },
-  { id: "events-list", page: "Events page", title: "Upcoming events", hint: "Event cards with date and registration.", kind: "list", itemLabel: "Event",
-    fields: [{ key: "title", label: "Title" }, { key: "date", label: "Date" }, { key: "time", label: "Time" }, { key: "place", label: "Location" }, { key: "text", label: "Description", type: "textarea" }, { key: "image", label: "Image", type: "image" }, { key: "link", label: "Registration link", type: "url" }],
-    initial: [{ title: "Harvest Thanksgiving", date: "Nov 15, 2026", time: "10:00 AM", place: "Main Sanctuary", text: "", image: "", link: "" }] },
-  { id: "giving-intro", page: "Giving page", title: "Giving introduction", hint: "Heading and message.", kind: "single",
-    fields: [{ key: "heading", label: "Heading" }, { key: "body", label: "Message", type: "textarea" }], initial: { heading: "Generosity", body: "" } },
-  { id: "giving-bank", page: "Giving page", title: "Bank transfer details", hint: "Shown for direct transfers.", kind: "single",
-    fields: [{ key: "bank", label: "Bank name" }, { key: "accountName", label: "Account name" }, { key: "accountNumber", label: "Account number" }],
-    initial: { bank: "", accountName: "The New Jerusalem Deliverance Ministry", accountNumber: "" } },
-  { id: "giving-impact", page: "Giving page", title: "Impact numbers", hint: "Stats showing what giving achieves.", kind: "list", itemLabel: "Stat",
-    fields: [{ key: "value", label: "Number" }, { key: "label", label: "Label" }], initial: [{ value: "1,200", label: "Meals served" }] },
-  { id: "visit-expect", page: "Plan a visit page", title: "What to expect", hint: "Arrive, Worship, Kids.", kind: "list", itemLabel: "Step",
-    fields: [{ key: "title", label: "Title" }, { key: "text", label: "Text", type: "textarea" }, { key: "image", label: "Image", type: "image" }],
-    initial: [{ title: "Arrive", text: "", image: "worship.jpg" }, { title: "Worship", text: "", image: "fellowship.jpg" }, { title: "Kids", text: "", image: "youth.jpg" }] },
-  { id: "cta", page: "Every page", title: "“Come as you are” zoom banner", hint: "The expanding image banner above the footer.", kind: "single",
-    fields: [{ key: "heading", label: "Heading" }, { key: "text", label: "Text", type: "textarea" }, { key: "image", label: "Background image", type: "image" }, { key: "button", label: "Button text" }],
-    initial: { heading: "Come as you are", text: "", image: "", button: "Plan a visit" } },
-  { id: "footer-contact", page: "Footer", title: "Visit & contact details", hint: "Church name, address, email and phone.", kind: "single",
-    fields: [{ key: "name", label: "Church name" }, { key: "address", label: "Address", type: "textarea" }, { key: "email", label: "Email" }, { key: "phone", label: "Phone" }, { key: "verse", label: "Footer verse" }],
-    initial: { name: "The New Jerusalem Deliverance Ministry", address: DEFAULT_LOCATION, email: "hello@newjerusalem.church", phone: "+234 800 000 0000", verse: "The Lord is my shepherd; I shall not want." } },
-  { id: "footer-socials", page: "Footer", title: "Social media links", hint: "Church pages linked in the footer.", kind: "single",
-    fields: [{ key: "facebook", label: "Facebook", type: "url" }, { key: "instagram", label: "Instagram", type: "url" }, { key: "youtube", label: "YouTube", type: "url" }, { key: "x", label: "X", type: "url" }],
-    initial: { facebook: "https://facebook.com", instagram: "https://instagram.com", youtube: "https://youtube.com", x: "https://x.com" } },
+const section = (
+  id: string,
+  page: string,
+  title: string,
+  hint: string,
+  kind: Section["kind"],
+  fields: Field[],
+  itemLabel?: string,
+): Section => ({
+  id,
+  page,
+  title,
+  hint,
+  kind,
+  fields,
+  ...(itemLabel ? { itemLabel } : {}),
+  initial: structuredClone(DEFAULT_SITE_CONTENT[id] ?? (kind === "list" ? [] : {})),
+});
+
+const heroFields: Field[] = [
+  { key: "image", label: "Hero image", type: "image" },
+  { key: "eyebrow", label: "Small line" },
+  { key: "script", label: "Script line" },
+  { key: "title", label: "Title", type: "textarea" },
 ];
 
-const KEY = DASHBOARD_KEY;
+const SECTIONS: Section[] = [
+  section(LOCATION_SECTION, "Every page", "Church location — maps & footer", "Address used by maps, directions, footer and Plan a visit.", "single", [
+    { key: "address", label: "Church address / Google Maps search location", type: "textarea" },
+  ]),
+  section("home-hero", "Home page", "Hero — background slideshow", "Slides shown at the top of the homepage. Publishing replaces the sample slides completely.", "list", [
+    { key: "image", label: "Image", type: "image" },
+    { key: "caption", label: "Script caption" },
+  ], "Slide"),
+  section("home-hero-text", "Home page", "Hero — headline & buttons", "Words and buttons over the homepage slideshow.", "single", [
+    { key: "eyebrow", label: "Small line" },
+    { key: "headline", label: "Headline" },
+    { key: "sub", label: "Supporting text", type: "textarea" },
+    { key: "cta", label: "Main button text" },
+    { key: "secondaryCta", label: "Second button text" },
+  ]),
+  section("home-welcome", "Home page", "Welcome section", "Intro text and collage images below the hero.", "single", [
+    { key: "eyebrow", label: "Small line" },
+    { key: "heading", label: "Heading", type: "textarea" },
+    { key: "body", label: "Body", type: "textarea" },
+    { key: "linkText", label: "Link text" },
+    { key: "image", label: "Main image", type: "image" },
+    { key: "secondaryImage", label: "Second image", type: "image" },
+    { key: "script", label: "Script text" },
+  ]),
+  section("home-marquee", "Home page", "Scrolling words strip", "Words separated by commas.", "single", [
+    { key: "words", label: "Words", type: "textarea" },
+  ]),
+  section("home-gatherings", "Home page", "Weekly gatherings", "Gathering rows on Home, Plan a visit and the mobile app.", "list", [
+    { key: "day", label: "Day" },
+    { key: "name", label: "Name" },
+    { key: "time", label: "Time" },
+    { key: "text", label: "Description", type: "textarea" },
+    { key: "image", label: "Image", type: "image" },
+  ], "Gathering"),
+  section("home-ministries", "Home page", "Ministries bento grid", "Ministry tiles on the homepage. Publishing replaces the sample tiles completely.", "list", [
+    { key: "name", label: "Name" },
+    { key: "text", label: "Short text", type: "textarea" },
+    { key: "image", label: "Image", type: "image" },
+  ], "Ministry"),
+  section("home-scripture", "Home page", "Scripture interlude", "Large scripture section on the homepage.", "single", [
+    { key: "quote", label: "Quote", type: "textarea" },
+    { key: "reference", label: "Reference" },
+    { key: "image", label: "Background image", type: "image" },
+  ]),
+  section("about-hero", "About page", "Page hero", "Top banner on the About page.", "single", heroFields),
+  section("about-story", "About page", "Our story intro", "Opening story text on the About page.", "single", [
+    { key: "heading", label: "Heading / story", type: "textarea" },
+    { key: "body", label: "Extra body text", type: "textarea" },
+    { key: "image", label: "Image", type: "image" },
+  ]),
+  section("about-timeline", "About page", "Timeline", "Journey entries on the About page.", "list", [
+    { key: "year", label: "Year" },
+    { key: "text", label: "Text", type: "textarea" },
+    { key: "image", label: "Image", type: "image" },
+  ], "Timeline entry"),
+  section("about-beliefs", "About page", "What we believe", "Pinned belief cards on the About page.", "list", [
+    { key: "title", label: "Title" },
+    { key: "text", label: "Text", type: "textarea" },
+    { key: "image", label: "Image", type: "image" },
+  ], "Belief"),
+  section("home-testimonies", "About page", "Testimonies", "Testimony cards. Publishing replaces the sample stories completely.", "list", [
+    { key: "quote", label: "Quote", type: "textarea" },
+    { key: "name", label: "Name" },
+    { key: "since", label: "Member since / caption" },
+    { key: "image", label: "Photo", type: "image" },
+  ], "Testimony"),
+  section("about-team", "About page", "Leadership team", "First person is shown as the lead; add more leaders below.", "list", [
+    { key: "name", label: "Name" },
+    { key: "role", label: "Role" },
+    { key: "bio", label: "Bio", type: "textarea" },
+    { key: "image", label: "Photo", type: "image" },
+  ], "Leader"),
+  section("sermons-hero", "Sermons page", "Page hero", "Top banner on the Sermons page.", "single", heroFields),
+  section("sermons-featured", "Sermons page", "Featured sermon", "Slug of the sermon to feature. Leave blank to feature the first sermon.", "single", [
+    { key: "slug", label: "Sermon slug" },
+  ]),
+  section("sermons-list", "Sermons page", "Sermons", "Home shows the first three. Publishing replaces every sample sermon on Home, Sermons, sermon pages and the mobile app.", "list", [
+    { key: "t", label: "Title" },
+    { key: "slug", label: "Slug (optional — generated from title)" },
+    { key: "s", label: "Series" },
+    { key: "sp", label: "Speaker" },
+    { key: "d", label: "Date" },
+    { key: "len", label: "Length" },
+    { key: "desc", label: "Description", type: "textarea" },
+    { key: "img", label: "Cover image (upload)", type: "image" },
+    { key: "video", label: "YouTube link or video ID", type: "video" },
+    { key: "facebook", label: "Facebook post link", type: "url" },
+    { key: "instagram", label: "Instagram post link", type: "url" },
+    { key: "youtube", label: "YouTube post link", type: "url" },
+    { key: "x", label: "X post link", type: "url" },
+  ], "Sermon"),
+  section("events-hero", "Events page", "Page hero", "Top banner on the Events page.", "single", heroFields),
+  section("events-list", "Events page", "Upcoming events", "First event is featured; all events appear as cards and on Home. Publishing replaces sample events completely.", "list", [
+    { key: "title", label: "Title" },
+    { key: "date", label: "Date (e.g. Dec 24, 2026)" },
+    { key: "time", label: "Time" },
+    { key: "place", label: "Location" },
+    { key: "text", label: "Description", type: "textarea" },
+    { key: "image", label: "Image", type: "image" },
+    { key: "link", label: "Registration link", type: "url" },
+  ], "Event"),
+  section("giving-hero", "Giving page", "Page hero", "Top banner on the Giving page.", "single", heroFields),
+  section("giving-intro", "Giving page", "Giving introduction", "Heading, message and scripture on the Giving page.", "single", [
+    { key: "eyebrow", label: "Small line" },
+    { key: "heading", label: "Heading", type: "textarea" },
+    { key: "body", label: "Message", type: "textarea" },
+    { key: "quote", label: "Scripture quote", type: "textarea" },
+    { key: "reference", label: "Reference" },
+  ]),
+  section("giving-options", "Giving page", "Amounts & funds", "Comma-separated giving amounts and fund names.", "single", [
+    { key: "amounts", label: "Amounts", type: "textarea" },
+    { key: "funds", label: "Funds", type: "textarea" },
+  ]),
+  section("giving-bank", "Giving page", "Bank transfer details", "Shown on the Giving page and mobile app.", "single", [
+    { key: "bank", label: "Bank name" },
+    { key: "accountName", label: "Account name" },
+    { key: "accountNumber", label: "Account number" },
+  ]),
+  section("giving-impact", "Giving page", "Impact numbers", "Stats showing what giving achieves.", "list", [
+    { key: "value", label: "Number" },
+    { key: "label", label: "Label" },
+    { key: "image", label: "Image", type: "image" },
+  ], "Stat"),
+  section("visit-hero", "Plan a visit page", "Page hero", "Top banner on Plan a visit.", "single", heroFields),
+  section("visit-expect", "Plan a visit page", "What to expect", "Arrive, Worship, Kids and any other visit steps.", "list", [
+    { key: "title", label: "Title" },
+    { key: "text", label: "Text", type: "textarea" },
+    { key: "image", label: "Image", type: "image" },
+  ], "Step"),
+  section("ministry-hero", "Ministry page", "Page hero", "Top banner on the Ministry page.", "single", heroFields),
+  section("ministry-intro", "Ministry page", "Who we are", "Mission and doctrine intro.", "single", [
+    { key: "eyebrow", label: "Small line" },
+    { key: "heading", label: "Heading", type: "textarea" },
+    { key: "mission", label: "Mission", type: "textarea" },
+    { key: "doctrine", label: "Doctrine", type: "textarea" },
+  ]),
+  section("ministry-identity", "Ministry page", "Identity facts", "Fact grid on the Ministry page.", "list", [
+    { key: "label", label: "Label" },
+    { key: "value", label: "Value" },
+  ], "Fact"),
+  section("ministry-words", "Ministry page", "Daily words", "Scriptures rotated by day on the Ministry page.", "list", [
+    { key: "quote", label: "Quote", type: "textarea" },
+  ], "Word"),
+  section("ministry-activities", "Ministry page", "What we do", "Activity cards on the Ministry page.", "list", [
+    { key: "title", label: "Title" },
+    { key: "image", label: "Image", type: "image" },
+  ], "Activity"),
+  section("ministry-leaders", "Ministry page", "Trustees, leaders & ministers", "Leader cards on the Ministry page.", "list", [
+    { key: "role", label: "Role" },
+    { key: "name", label: "Name" },
+    { key: "image", label: "Photo", type: "image" },
+  ], "Leader"),
+  section("ministry-media", "Ministry page", "Media & resources", "Media cards on the Ministry page.", "list", [
+    { key: "title", label: "Title" },
+    { key: "text", label: "Description", type: "textarea" },
+    { key: "image", label: "Image", type: "image" },
+    { key: "link", label: "Link", type: "url" },
+  ], "Media card"),
+  section("ministry-actions", "Ministry page", "Get involved actions", "Links into the Connect form. Reason must match a Connect reason.", "list", [
+    { key: "label", label: "Label" },
+    { key: "reason", label: "Connect reason" },
+  ], "Action"),
+  section("connect-hero", "Connect page", "Page hero", "Top banner on Connect.", "single", heroFields),
+  section("connect-intro", "Connect page", "Connect introduction", "Text beside the Connect form.", "single", [
+    { key: "eyebrow", label: "Small line" },
+    { key: "heading", label: "Heading", type: "textarea" },
+    { key: "body", label: "Body", type: "textarea" },
+    { key: "script", label: "Script line" },
+  ]),
+  section("mobile-daily", "Mobile app", "Daily bread", "Daily scripture in the mobile app preview.", "single", [
+    { key: "quote", label: "Quote", type: "textarea" },
+    { key: "reference", label: "Reference" },
+  ]),
+  section("mobile-live", "Mobile app", "Live stream", "YouTube channel used for live services in the mobile app.", "single", [
+    { key: "youtubeChannelId", label: "YouTube channel ID" },
+  ]),
+  section("cta", "Every page", "“Come as you are” banner", "Zoom banner above the footer.", "single", [
+    { key: "script", label: "Script line" },
+    { key: "heading", label: "Heading", type: "textarea" },
+    { key: "text", label: "Extra text", type: "textarea" },
+    { key: "image", label: "Background image", type: "image" },
+    { key: "button", label: "Button text" },
+  ]),
+  section("footer-contact", "Footer", "Visit & contact details", "Church name, address, email, phone and verse in the footer.", "single", [
+    { key: "name", label: "Church name" },
+    { key: "address", label: "Address", type: "textarea" },
+    { key: "email", label: "Email" },
+    { key: "phone", label: "Phone" },
+    { key: "verse", label: "Footer verse", type: "textarea" },
+  ]),
+  section("footer-socials", "Footer", "Social media links", "Church pages linked in the footer.", "single", [
+    { key: "facebook", label: "Facebook", type: "url" },
+    { key: "instagram", label: "Instagram", type: "url" },
+    { key: "youtube", label: "YouTube", type: "url" },
+    { key: "x", label: "X", type: "url" },
+  ]),
+];
+
 const VISITS = "__visits";
 const REQS = "__requests";
 function statusLabel(status: RequestStatus) {
@@ -339,8 +509,16 @@ function VisitRequests() {
   );
 }
 
-type Data = Record<string, Section["initial"]>;
-const defaults = (): Data => Object.fromEntries(SECTIONS.map((s) => [s.id, structuredClone(s.initial)]));
+type Data = Record<string, ContentValue>;
+const blankItem = (section: Section): ContentRecord =>
+  Object.fromEntries(section.fields.map((f) => [f.key, ""]));
+const editorDefaults = (): Data =>
+  Object.fromEntries(
+    SECTIONS.map((s) => [
+      s.id,
+      s.kind === "list" ? [blankItem(s)] : structuredClone(s.initial),
+    ]),
+  );
 
 const ADMINS = "__admins";
 const IMAGES = "__images";
@@ -702,6 +880,7 @@ function SiteImages() {
 const OVERVIEW = "__overview";
 
 function Overview({ go }: { go: (id: string) => void }) {
+  const { content } = useSiteContent();
   const [counts, setCounts] = useState({ visits: 0, reqs: 0, admins: 0 });
   useEffect(() => {
     void getSupabaseClient().then(async (supabase) => {
@@ -726,7 +905,7 @@ function Overview({ go }: { go: (id: string) => void }) {
     { label: "Requests & messages", value: counts.reqs, note: "Prayer, counselling, baptism…", id: REQS, tone: "bg-gold text-cream" },
     { label: "Admin requests", value: counts.admins, note: "Waiting for your answer", id: ADMINS, tone: "bg-ink text-cream" },
     { label: "Website images", value: SITE_IMAGE_SLOTS.length, note: "Supabase image slots", id: IMAGES, tone: "bg-card text-foreground border border-border" },
-    { label: "Sermons", value: sermons.length, note: "In the sermon library", id: "sermons", tone: "bg-card text-foreground border border-border" },
+    { label: "Sermons", value: sermonsFromContent(content["sermons-list"]).length, note: "In the sermon library", id: "sermons-list", tone: "bg-card text-foreground border border-border" },
   ];
   const pages = [...new Set(SECTIONS.map((s) => s.page))];
   const hour = new Date().getHours();
@@ -850,7 +1029,11 @@ function Dashboard() {
 }
 
 function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
-  const [data, setData] = useState<Data>(defaults);
+  const [data, setData] = useState<Data>(editorDefaults);
+  const [publishedIds, setPublishedIds] = useState<Set<string>>(new Set());
+  const [loadingContent, setLoadingContent] = useState(true);
+  const [contentError, setContentError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const [active, setActive] = useState(OVERVIEW);
   const [saved, setSaved] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
@@ -861,27 +1044,91 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
   }, [open]);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) setData({ ...defaults(), ...JSON.parse(raw) });
-    } catch {}
+    let cancelled = false;
+    void fetchPublishedSiteContent(true)
+      .then((published) => {
+        if (cancelled) return;
+        setPublishedIds(published.publishedIds);
+        setData((current) => ({ ...current, ...published.content }));
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setContentError(
+            err instanceof Error
+              ? err.message
+              : "Could not load published website content. Make sure the latest supabase/setup.sql has been run.",
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingContent(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const section = SECTIONS.find((s) => s.id === active) ?? SECTIONS[0];
   if (!section) return null;
   const pages = [...new Set(SECTIONS.map((s) => s.page))];
-  const value = data[section.id];
+  const value = data[section.id] ?? section.initial;
   const isVisits = active === VISITS;
   const go = (id: string) => { setActive(id); setOpen(false); window.scrollTo({ top: 0 }); };
   const match = (t: string) => t.toLowerCase().includes(q.toLowerCase());
 
-  const update = (v: Section["initial"]) => setData((d) => ({ ...d, [section.id]: v }));
-  const save = () => {
-    localStorage.setItem(KEY, JSON.stringify(data));
-    window.dispatchEvent(new Event(LOCATION_CHANGED));
-    setSaved(new Date().toLocaleTimeString());
+  const update = (v: ContentValue) => {
+    setSaved(null);
+    setData((d) => ({ ...d, [section.id]: v }));
   };
-  const reset = () => update(structuredClone(section.initial));
+  const save = async () => {
+    setSaving(true);
+    setContentError(null);
+    try {
+      let content = value;
+      if (section.kind === "list") {
+        const items = (value as ContentRecord[]).filter((item) =>
+          Object.values(item).some((field) => field.trim()),
+        );
+        if (items.length === 0) {
+          throw new Error(
+            "Add at least one item before publishing, or use “Clear published content” to return to the sample content.",
+          );
+        }
+        content = items;
+        update(items);
+      }
+      await saveSiteContentSection(section.id, content);
+      setPublishedIds((current) => new Set(current).add(section.id));
+      setSaved(new Date().toLocaleTimeString());
+    } catch (err) {
+      setContentError(
+        err instanceof Error
+          ? err.message
+          : "Could not publish this section. Make sure the latest supabase/setup.sql has been run.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+  const loadSamples = () => update(structuredClone(section.initial));
+  const clearPublished = async () => {
+    setSaving(true);
+    setContentError(null);
+    try {
+      await deleteSiteContentSection(section.id);
+      setPublishedIds((current) => {
+        const next = new Set(current);
+        next.delete(section.id);
+        return next;
+      });
+      update(section.kind === "list" ? [blankItem(section)] : structuredClone(section.initial));
+      setSaved(null);
+    } catch (err) {
+      setContentError(err instanceof Error ? err.message : "Could not clear published content.");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const navBtn = (id: string, label: string, sub?: string) => (
     <button key={id} onClick={() => go(id)}
@@ -933,7 +1180,7 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
           })}
         </nav>
         <div className="m-3 rounded-xl bg-cream/5 p-4">
-          <p className="text-sm text-cream/80">Website images save live to Supabase Storage. Other section changes are still drafts in this browser.</p>
+          <p className="text-sm text-cream/80">Website images and published sections save live to Supabase. Sample content shows only until a section is published.</p>
           <Link to="/" className="eyebrow mt-3 inline-block text-gold-soft hover:text-cream">View website →</Link>
         </div>
       </aside>
@@ -962,6 +1209,16 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
           <p className="eyebrow text-clay">{section.page}</p>
           <h1 className="mt-2 font-display text-4xl">{section.title}</h1>
           <p className="mt-2 max-w-2xl text-muted-foreground">{section.hint}</p>
+          <p className="mt-4 inline-flex rounded-full border border-border px-3 py-1 text-xs">
+            {loadingContent
+              ? "Loading published content…"
+              : publishedIds.has(section.id)
+                ? "Published from Supabase — sample content is replaced"
+                : section.kind === "list"
+                  ? "Sample content is showing on the website — publish your items to replace it completely"
+                  : "Sample content is showing until you publish this section"}
+          </p>
+          {contentError && <p className="mt-4 max-w-3xl rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{contentError}</p>}
 
           <div className="mt-10 max-w-3xl space-y-6">
             {section.kind === "single" ? (
@@ -990,15 +1247,18 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
           </div>
 
           {section.id === LOCATION_SECTION && <div className="mt-8 max-w-3xl">
-            <p className="mb-3 text-sm text-muted-foreground">Map preview — save changes to update the website on this browser.</p>
+            <p className="mb-3 text-sm text-muted-foreground">Map preview — publish to update the website.</p>
             <iframe title="Church location preview" src={mapLinks((value as Record<string, string>)["address"] ?? DEFAULT_LOCATION).embed} className="aspect-video w-full rounded-xl border border-border" />
           </div>}
           </div>
 
           <div className="sticky bottom-4 mt-6 flex flex-wrap items-center gap-4 rounded-2xl bg-ink px-5 py-4 text-cream shadow-lift">
-            <button onClick={save} className="eyebrow rounded-full bg-gold px-8 py-3 text-cream hover:bg-gold-soft hover:text-ink">Save</button>
-            <button onClick={reset} className="eyebrow text-cream/70 hover:text-cream">Reset</button>
-            <span className="text-sm text-cream/60">{saved ? `Saved at ${saved} — location maps update in this browser only; other content remains a draft.` : "Location settings update this browser’s website preview when saved. Other content stays a draft."}</span>
+            <button disabled={saving || loadingContent} onClick={() => void save()} className="eyebrow rounded-full bg-gold px-8 py-3 text-cream hover:bg-gold-soft hover:text-ink disabled:opacity-60">{saving ? "Publishing…" : "Publish to website"}</button>
+            <button disabled={saving} onClick={loadSamples} className="eyebrow text-cream/70 hover:text-cream disabled:opacity-50">Load sample content</button>
+            {publishedIds.has(section.id) && (
+              <button disabled={saving} onClick={() => void clearPublished()} className="eyebrow text-cream/70 hover:text-cream disabled:opacity-50">Clear published content</button>
+            )}
+            <span className="text-sm text-cream/60">{saved ? `Published at ${saved} — refresh the website to see it live.` : "Publishing saves this section to Supabase and replaces its sample content."}</span>
           </div>
         </main>}
       </div>
@@ -1080,8 +1340,8 @@ function ImageField({
       </div>
       {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
       <p className="mt-2 text-xs text-muted-foreground">
-        Uploads go to your Supabase <code>{SITE_IMAGES_BUCKET}</code> bucket. Save the
-        section afterwards to keep the image link in this dashboard draft.
+        Uploads go to your Supabase <code>{SITE_IMAGES_BUCKET}</code> bucket. Publish the
+        section afterwards so the website uses this image.
       </p>
     </div>
   );

@@ -15,6 +15,7 @@
 --   * public.admin_requests    — sign-up requests waiting for approval
 --   * public.ministry_requests — Connect/prayer form submissions
 --   * public.visit_requests    — Plan a visit sign-ups
+--   * public.site_content      — dashboard-published website sections
 --   * Row Level Security so only approved admins can upload/change images
 --     or read/manage form submissions
 --
@@ -88,6 +89,14 @@ create index if not exists visit_requests_created_at_idx
 create index if not exists visit_requests_status_idx
   on public.visit_requests (status, created_at desc);
 
+create table if not exists public.site_content (
+  section_id text primary key check (char_length(section_id) between 1 and 100),
+  content jsonb not null,
+  updated_by uuid references auth.users (id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 create table if not exists public.site_images (
   slot_key text primary key,
   storage_path text not null unique,
@@ -137,6 +146,11 @@ for each row execute function public.set_updated_at();
 drop trigger if exists site_images_set_updated_at on public.site_images;
 create trigger site_images_set_updated_at
 before update on public.site_images
+for each row execute function public.set_updated_at();
+
+drop trigger if exists site_content_set_updated_at on public.site_content;
+create trigger site_content_set_updated_at
+before update on public.site_content
 for each row execute function public.set_updated_at();
 
 drop trigger if exists ministry_requests_set_updated_at on public.ministry_requests;
@@ -216,6 +230,7 @@ alter table public.admin_requests enable row level security;
 alter table public.site_images enable row level security;
 alter table public.ministry_requests enable row level security;
 alter table public.visit_requests enable row level security;
+alter table public.site_content enable row level security;
 
 grant select, insert, update, delete on public.admin_users to authenticated;
 grant select, insert, update, delete on public.admin_requests to authenticated;
@@ -225,6 +240,8 @@ grant insert on public.ministry_requests to anon, authenticated;
 grant select, update, delete on public.ministry_requests to authenticated;
 grant insert on public.visit_requests to anon, authenticated;
 grant select, update, delete on public.visit_requests to authenticated;
+grant select on public.site_content to anon, authenticated;
+grant insert, update, delete on public.site_content to authenticated;
 
 drop policy if exists "Admins can read admin users" on public.admin_users;
 create policy "Admins can read admin users"
@@ -376,6 +393,35 @@ for delete
 to authenticated
 using (public.is_admin());
 
+drop policy if exists "Anyone can read published site content" on public.site_content;
+create policy "Anyone can read published site content"
+on public.site_content
+for select
+to anon, authenticated
+using (true);
+
+drop policy if exists "Admins can publish site content" on public.site_content;
+create policy "Admins can publish site content"
+on public.site_content
+for insert
+to authenticated
+with check (public.is_admin());
+
+drop policy if exists "Admins can update site content" on public.site_content;
+create policy "Admins can update site content"
+on public.site_content
+for update
+to authenticated
+using (public.is_admin())
+with check (public.is_admin());
+
+drop policy if exists "Admins can delete site content" on public.site_content;
+create policy "Admins can delete site content"
+on public.site_content
+for delete
+to authenticated
+using (public.is_admin());
+
 -- ---------------------------------------------------------------------------
 -- Storage bucket + policies
 -- Public bucket = anyone can VIEW website images.
@@ -514,3 +560,4 @@ commit;
 -- select email, created_at from public.admin_users order by created_at;
 -- select count(*) as ministry_requests from public.ministry_requests;
 -- select count(*) as visit_requests from public.visit_requests;
+-- select section_id, updated_at from public.site_content order by section_id;
