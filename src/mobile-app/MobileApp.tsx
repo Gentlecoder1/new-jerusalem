@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Home, PlayCircle, BookOpen, Radio, HandHeart, User, Eye, EyeOff, ChevronLeft, Bell, LogOut, Copy, Check } from "lucide-react";
 import { sermons, type Sermon } from "@/content/sermons";
-import { REASONS, REQUESTS_KEY } from "@/content/ministry";
+import { REASONS } from "@/content/ministry";
+import { submitMinistryRequest } from "@/lib/requests";
 import { useChurchLocation } from "@/content/location";
 import { appSignIn, appSignOut, appSignUp, loadProfile, saveProfile, type Profile } from "./auth";
 import { liveEmbed, nextService } from "./config";
@@ -269,13 +270,19 @@ function GiveScreen() {
 /* ---------- Profile ---------- */
 function ProfileScreen({ p, update, out }: { p: Profile; update: (p: Profile) => void; out: () => void }) {
   const [edit, setEdit] = useState(false); const [draft, setDraft] = useState(p);
-  const [reason, setReason] = useState<string>(REASONS[2]); const [msg, setMsg] = useState(""); const [sent, setSent] = useState(false);
+  const [reason, setReason] = useState<string>(REASONS[2]); const [msg, setMsg] = useState(""); const [sent, setSent] = useState(false); const [sending, setSending] = useState(false); const [sendErr, setSendErr] = useState("");
   const address = useChurchLocation();
-  function send() {
-    if (!msg.trim()) return;
-    const prev = JSON.parse(localStorage.getItem(REQUESTS_KEY) ?? "[]");
-    localStorage.setItem(REQUESTS_KEY, JSON.stringify([{ reason, name: p.name, email: p.email, phone: p.phone, message: msg, at: new Date().toISOString(), from: "app" }, ...prev]));
-    setMsg(""); setSent(true); setTimeout(() => setSent(false), 2500);
+  async function send() {
+    if (!msg.trim() || sending) return;
+    setSending(true); setSendErr("");
+    try {
+      await submitMinistryRequest({ reason, name: p.name, email: p.email, phone: p.phone, message: msg, source: "app" });
+      setMsg(""); setSent(true); setTimeout(() => setSent(false), 2500);
+    } catch (error) {
+      setSendErr(error instanceof Error ? error.message : "We could not send your request. Please try again.");
+    } finally {
+      setSending(false);
+    }
   }
   const field = "w-full rounded-2xl border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold";
   return (
@@ -311,8 +318,9 @@ function ProfileScreen({ p, update, out }: { p: Profile; update: (p: Profile) =>
         <select value={reason} onChange={(e) => setReason(e.target.value)} className="mt-3 w-full rounded-xl bg-cream/10 px-3 py-3 text-sm outline-none">
           {REASONS.map((r) => <option key={r} className="text-ink">{r}</option>)}
         </select>
-        <textarea value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="How can we pray or help?" className="mt-3 h-24 w-full rounded-xl bg-cream/10 p-3 text-sm outline-none placeholder:text-cream/40" />
-        <button onClick={send} className="mt-3 w-full rounded-xl bg-gold py-3 text-sm">{sent ? "Sent — we love you with the love of Christ" : "Send"}</button>
+        <textarea value={msg} maxLength={2000} onChange={(e) => setMsg(e.target.value)} placeholder="How can we pray or help?" className="mt-3 h-24 w-full rounded-xl bg-cream/10 p-3 text-sm outline-none placeholder:text-cream/40" />
+        {sendErr && <p className="mt-2 text-xs text-red-300">{sendErr}</p>}
+        <button onClick={() => void send()} disabled={sending} className="mt-3 w-full rounded-xl bg-gold py-3 text-sm disabled:opacity-60">{sending ? "Sending…" : sent ? "Sent — we love you with the love of Christ" : "Send"}</button>
       </div>
       <p className="mx-6 mt-6 text-xs text-muted-foreground">Church: {address}</p>
       <button onClick={out} className="mx-6 mt-4 inline-flex items-center gap-2 text-sm text-gold"><LogOut className="h-4 w-4" />Sign out</button>

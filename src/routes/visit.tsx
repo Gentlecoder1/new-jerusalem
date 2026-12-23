@@ -7,6 +7,7 @@ import { youth as youth } from "@/content/photos";
 import { Reveal } from "@/components/site/Reveal";
 import { PageHero } from "@/components/site/Chrome";
 import { useChurchLocation } from "@/content/location";
+import { normalizeGuests, submitVisitRequest } from "@/lib/requests";
 
 export const Route = createFileRoute("/visit")({
   head: () => ({
@@ -30,6 +31,8 @@ const expect = [
 
 function Visit() {
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [err, setErr] = useState("");
   const address = useChurchLocation();
   return (
     <>
@@ -63,15 +66,23 @@ function Visit() {
             </div>
           </div>
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
+              setSending(true);
+              setErr("");
               try {
-                const list = JSON.parse(localStorage.getItem("gh-visit-requests") || "[]");
-                list.unshift({ name: String(f.get("name") ?? ""), email: String(f.get("email") ?? ""), guests: String(f.get("guests") ?? ""), at: new Date().toISOString() });
-                localStorage.setItem("gh-visit-requests", JSON.stringify(list));
-              } catch {}
-              setSent(true);
+                await submitVisitRequest({
+                  name: String(f.get("name") ?? ""),
+                  email: String(f.get("email") ?? ""),
+                  guests: normalizeGuests(f.get("guests")),
+                });
+                setSent(true);
+              } catch (error) {
+                setErr(error instanceof Error ? error.message : "We could not save your visit. Please try again.");
+              } finally {
+                setSending(false);
+              }
             }}
             className="space-y-6 border border-cream/15 p-8 md:p-12"
           >
@@ -83,10 +94,11 @@ function Visit() {
                 {([["Your name", "name", "text"], ["Email", "email", "email"], ["Number of guests", "guests", "number"]] as const).map(([l, n, t]) => (
                   <label key={l} className="block">
                     <span className="eyebrow text-cream/60">{l}</span>
-                    <input required name={n} type={t} min={t === "number" ? 1 : undefined} className="mt-2 w-full border-b border-cream/30 bg-transparent py-2 outline-none focus:border-gold" />
+                    <input required name={n} type={t} min={t === "number" ? 1 : undefined} max={t === "number" ? 100 : undefined} className="mt-2 w-full border-b border-cream/30 bg-transparent py-2 outline-none focus:border-gold" />
                   </label>
                 ))}
-                <button className="eyebrow rounded-full bg-gold px-8 py-4 text-ink transition-transform hover:scale-105">Save my seat</button>
+                {err && <p className="text-sm text-red-300">{err}</p>}
+                <button disabled={sending} className="eyebrow rounded-full bg-gold px-8 py-4 text-ink transition-transform hover:scale-105 disabled:opacity-60">{sending ? "Saving…" : "Save my seat"}</button>
               </>
             )}
           </form>

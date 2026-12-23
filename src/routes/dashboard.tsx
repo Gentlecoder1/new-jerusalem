@@ -1,4 +1,4 @@
-import { REASONS, REQUESTS_KEY } from "@/content/ministry";
+import { REASONS } from "@/content/ministry";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
@@ -6,6 +6,17 @@ import { churchLogo, SITE_IMAGE_SLOTS } from "@/content/photos";
 import { sermons } from "@/content/sermons";
 import { DASHBOARD_KEY, DEFAULT_LOCATION, LOCATION_CHANGED, LOCATION_SECTION, mapLinks } from "@/content/location";
 import { getCurrentAdmin, signOut } from "@/lib/auth";
+import {
+  deleteMinistryRequest,
+  deleteVisitRequest,
+  listMinistryRequests,
+  listVisitRequests,
+  updateMinistryRequestStatus,
+  updateVisitRequestStatus,
+  type MinistryRequest,
+  type RequestStatus,
+  type VisitRequest,
+} from "@/lib/requests";
 import {
   IMAGE_PLACEHOLDER,
   SITE_IMAGES_BUCKET,
@@ -147,18 +158,63 @@ const SECTIONS: Section[] = [
 const KEY = DASHBOARD_KEY;
 const VISITS = "__visits";
 const REQS = "__requests";
-type Req = { name: string; email: string; phone: string; reason: string; message: string; at: string };
+function statusLabel(status: RequestStatus) {
+  return status === "new" ? "New" : status === "read" ? "Read" : "Done";
+}
+
 function Requests() {
-  const [list, setList] = useState<Req[]>([]);
+  const [list, setList] = useState<MinistryRequest[]>([]);
   const [f, setF] = useState("All");
-  useEffect(() => { try { setList(JSON.parse(localStorage.getItem(REQUESTS_KEY) || "[]")); } catch {} }, []);
-  const persist = (l: Req[]) => { setList(l); localStorage.setItem(REQUESTS_KEY, JSON.stringify(l)); };
+  const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setList(await listMinistryRequests());
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load requests.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const changeStatus = async (request: MinistryRequest, status: RequestStatus) => {
+    setBusyId(request.id);
+    setError(null);
+    try {
+      await updateMinistryRequestStatus(request.id, status);
+      setList((current) => current.map((item) => item.id === request.id ? { ...item, status } : item));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not update this request.");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const remove = async (request: MinistryRequest) => {
+    setBusyId(request.id);
+    setError(null);
+    try {
+      await deleteMinistryRequest(request.id);
+      setList((current) => current.filter((item) => item.id !== request.id));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not remove this request.");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const shown = list.filter((r) => f === "All" || r.reason === f);
   return (
     <main className="p-6 md:p-12">
       <p className="eyebrow text-clay">Responses</p>
       <h1 className="mt-2 font-display text-4xl">Requests & messages</h1>
-      <p className="mt-2 text-muted-foreground">Everything sent through the form on the Connect page — baptism, counselling, prayer, minister visits, appointments, pillars, work, emergencies and suggestions.</p>
+      <p className="mt-2 text-muted-foreground">Everything sent through the Connect page and mobile app — baptism, counselling, prayer, minister visits, appointments, pillars, work, emergencies and suggestions.</p>
       <div className="mt-8 flex max-w-3xl flex-wrap gap-2">
         {["All", ...REASONS].map((r) => (
           <button key={r} onClick={() => setF(r)} className={`rounded-full border px-3 py-1 text-sm ${f === r ? "border-ink bg-ink text-cream" : "border-border"}`}>
@@ -166,36 +222,84 @@ function Requests() {
           </button>
         ))}
       </div>
+      {error && <div className="mt-6 max-w-3xl rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{error} <button onClick={() => void load()} className="underline">Try again</button></div>}
       <div className="mt-6 max-w-3xl space-y-3">
-        {shown.length === 0 && <p className="rounded-lg border border-dashed border-border p-8 text-center text-muted-foreground">Nothing here yet.</p>}
+        {loading && <p className="rounded-lg border border-dashed border-border p-8 text-center text-muted-foreground">Loading requests…</p>}
+        {!loading && shown.length === 0 && <p className="rounded-lg border border-dashed border-border p-8 text-center text-muted-foreground">Nothing here yet.</p>}
         {shown.map((r) => (
-          <div key={r.at} className="rounded-lg border border-border bg-card p-5">
+          <div key={r.id} className="rounded-lg border border-border bg-card p-5">
             <div className="flex flex-wrap items-center gap-3">
               <span className={`rounded-full px-3 py-1 text-xs ${r.reason.startsWith("Emergency") ? "bg-gold text-cream" : "bg-secondary"}`}>{r.reason}</span>
+              <span className="rounded-full border border-border px-2.5 py-1 text-xs">{statusLabel(r.status)}</span>
+              <span className="text-xs uppercase tracking-wide text-muted-foreground">{r.source}</span>
               <p className="font-display text-xl">{r.name}</p>
-              <span className="ml-auto text-sm text-muted-foreground">{new Date(r.at).toLocaleString()}</span>
+              <span className="ml-auto text-sm text-muted-foreground">{new Date(r.created_at).toLocaleString()}</span>
             </div>
             <p className="mt-2 text-sm"><a href={`mailto:${r.email}`} className="text-clay break-all">{r.email}</a>{r.phone && <> · <a href={`tel:${r.phone}`}>{r.phone}</a></>}</p>
             {r.message && <p className="mt-3 whitespace-pre-wrap text-sm text-muted-foreground">{r.message}</p>}
-            <button onClick={() => persist(list.filter((x) => x.at !== r.at))} className="mt-3 text-sm text-destructive">Remove</button>
+            <div className="mt-4 flex flex-wrap gap-3 text-sm">
+              {r.status === "new" && <button disabled={busyId === r.id} onClick={() => void changeStatus(r, "read")} className="text-clay disabled:opacity-50">Mark read</button>}
+              {r.status !== "done" && <button disabled={busyId === r.id} onClick={() => void changeStatus(r, "done")} className="text-clay disabled:opacity-50">Mark done</button>}
+              {r.status !== "new" && <button disabled={busyId === r.id} onClick={() => void changeStatus(r, "new")} className="text-clay disabled:opacity-50">Reopen</button>}
+              <button disabled={busyId === r.id} onClick={() => void remove(r)} className="text-destructive disabled:opacity-50">Remove</button>
+            </div>
           </div>
         ))}
       </div>
-      <p className="mt-8 text-sm text-muted-foreground">Preview only — stored on this device until the live setup is connected.</p>
+      <p className="mt-8 text-sm text-muted-foreground">Live from Supabase. Only approved admins can read these requests.</p>
     </main>
   );
 }
-type Visit = { name: string; email: string; guests: string; at: string };
 
 function VisitRequests() {
-  const [list, setList] = useState<Visit[]>([]);
+  const [list, setList] = useState<VisitRequest[]>([]);
   const [q, setQ] = useState("");
-  useEffect(() => {
-    try { setList(JSON.parse(localStorage.getItem("gh-visit-requests") || "[]")); } catch {}
+  const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setList(await listVisitRequests());
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load visit sign-ups.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
-  const persist = (l: Visit[]) => { setList(l); localStorage.setItem("gh-visit-requests", JSON.stringify(l)); };
+
+  useEffect(() => { void load(); }, [load]);
+
+  const changeStatus = async (visit: VisitRequest, status: RequestStatus) => {
+    setBusyId(visit.id);
+    setError(null);
+    try {
+      await updateVisitRequestStatus(visit.id, status);
+      setList((current) => current.map((item) => item.id === visit.id ? { ...item, status } : item));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not update this sign-up.");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const remove = async (visit: VisitRequest) => {
+    setBusyId(visit.id);
+    setError(null);
+    try {
+      await deleteVisitRequest(visit.id);
+      setList((current) => current.filter((item) => item.id !== visit.id));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not remove this sign-up.");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const shown = list.filter((v) => (v.name + v.email).toLowerCase().includes(q.toLowerCase()));
-  const guests = list.reduce((n, v) => n + (Number(v.guests) || 0), 0);
+  const guests = list.reduce((n, v) => n + v.guests, 0);
   return (
     <main className="p-6 md:p-12">
       <p className="eyebrow text-clay">Responses</p>
@@ -206,24 +310,35 @@ function VisitRequests() {
         <div className="rounded-lg border border-border bg-card p-5"><p className="eyebrow text-muted-foreground">Total guests</p><p className="mt-1 font-display text-3xl">{guests}</p></div>
       </div>
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or email" className="mt-8 w-full max-w-3xl rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:border-clay" />
+      {error && <div className="mt-6 max-w-3xl rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{error} <button onClick={() => void load()} className="underline">Try again</button></div>}
       <div className="mt-6 max-w-3xl space-y-3">
-        {shown.length === 0 && <p className="rounded-lg border border-dashed border-border p-8 text-center text-muted-foreground">No sign-ups yet. They'll appear here when someone fills the form.</p>}
+        {loading && <p className="rounded-lg border border-dashed border-border p-8 text-center text-muted-foreground">Loading sign-ups…</p>}
+        {!loading && shown.length === 0 && <p className="rounded-lg border border-dashed border-border p-8 text-center text-muted-foreground">No sign-ups yet. They'll appear here when someone fills the form.</p>}
         {shown.map((v) => (
-          <div key={v.at} className="flex flex-wrap items-center gap-4 rounded-lg border border-border bg-card p-5">
-            <div className="min-w-0 flex-1">
-              <p className="font-display text-xl">{v.name}</p>
-              <a href={`mailto:${v.email}`} className="text-sm text-clay break-all">{v.email}</a>
+          <div key={v.id} className="rounded-lg border border-border bg-card p-5">
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="min-w-0 flex-1">
+                <p className="font-display text-xl">{v.name}</p>
+                <a href={`mailto:${v.email}`} className="text-sm text-clay break-all">{v.email}</a>
+              </div>
+              <span className="rounded-full border border-border px-2.5 py-1 text-xs">{statusLabel(v.status)}</span>
+              <p className="text-sm"><span className="text-muted-foreground">Guests:</span> {v.guests}</p>
+              <p className="text-sm text-muted-foreground">{new Date(v.created_at).toLocaleString()}</p>
             </div>
-            <p className="text-sm"><span className="text-muted-foreground">Guests:</span> {v.guests}</p>
-            <p className="text-sm text-muted-foreground">{new Date(v.at).toLocaleString()}</p>
-            <button onClick={() => persist(list.filter((x) => x.at !== v.at))} className="text-sm text-destructive">Remove</button>
+            <div className="mt-4 flex flex-wrap gap-3 text-sm">
+              {v.status === "new" && <button disabled={busyId === v.id} onClick={() => void changeStatus(v, "read")} className="text-clay disabled:opacity-50">Mark read</button>}
+              {v.status !== "done" && <button disabled={busyId === v.id} onClick={() => void changeStatus(v, "done")} className="text-clay disabled:opacity-50">Mark done</button>}
+              {v.status !== "new" && <button disabled={busyId === v.id} onClick={() => void changeStatus(v, "new")} className="text-clay disabled:opacity-50">Reopen</button>}
+              <button disabled={busyId === v.id} onClick={() => void remove(v)} className="text-destructive disabled:opacity-50">Remove</button>
+            </div>
           </div>
         ))}
       </div>
-      <p className="mt-8 text-sm text-muted-foreground">Preview only — sign-ups are stored on this device until the live setup is connected.</p>
+      <p className="mt-8 text-sm text-muted-foreground">Live from Supabase. Only approved admins can read these sign-ups.</p>
     </main>
   );
 }
+
 type Data = Record<string, Section["initial"]>;
 const defaults = (): Data => Object.fromEntries(SECTIONS.map((s) => [s.id, structuredClone(s.initial)]));
 
@@ -586,25 +701,24 @@ function SiteImages() {
 
 const OVERVIEW = "__overview";
 
-function readCount(key: string) {
-  try { const v = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(v) ? v.length : 0; } catch { return 0; }
-}
-
 function Overview({ go }: { go: (id: string) => void }) {
   const [counts, setCounts] = useState({ visits: 0, reqs: 0, admins: 0 });
   useEffect(() => {
-    setCounts((current) => ({
-      ...current,
-      visits: readCount("gh-visit-requests"),
-      reqs: readCount(REQUESTS_KEY),
-    }));
     void getSupabaseClient().then(async (supabase) => {
       if (!supabase) return;
-      const { count } = await supabase
-        .from("admin_requests")
-        .select("user_id", { count: "exact", head: true })
-        .eq("status", "pending");
-      setCounts((current) => ({ ...current, admins: count ?? 0 }));
+      const [visits, reqs, admins] = await Promise.all([
+        supabase.from("visit_requests").select("id", { count: "exact", head: true }),
+        supabase.from("ministry_requests").select("id", { count: "exact", head: true }),
+        supabase
+          .from("admin_requests")
+          .select("user_id", { count: "exact", head: true })
+          .eq("status", "pending"),
+      ]);
+      setCounts({
+        visits: visits.count ?? 0,
+        reqs: reqs.count ?? 0,
+        admins: admins.count ?? 0,
+      });
     });
   }, []);
   const stats = [

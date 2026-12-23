@@ -13,7 +13,10 @@
 --   * public.site_images       — the named image slots used by the website
 --   * public.admin_users       — accounts allowed into /dashboard + uploads
 --   * public.admin_requests    — sign-up requests waiting for approval
+--   * public.ministry_requests — Connect/prayer form submissions
+--   * public.visit_requests    — Plan a visit sign-ups
 --   * Row Level Security so only approved admins can upload/change images
+--     or read/manage form submissions
 --
 -- Never put the service-role key in the website. The site only needs the
 -- project URL and publishable (or legacy anon) key from Project Settings → API.
@@ -41,6 +44,49 @@ create table if not exists public.admin_requests (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+create table if not exists public.ministry_requests (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(btrim(name)) between 1 and 100),
+  email text not null check (char_length(btrim(email)) between 3 and 255),
+  phone text not null default '' check (char_length(phone) <= 30),
+  reason text not null check (reason in (
+    'Baptism',
+    'Counselling',
+    'Personal prayer request',
+    'Request a minister''s visitation',
+    'Book an appointment',
+    'Become one of the pillars',
+    'Work with the ministry',
+    'Emergency — need help now',
+    'Suggestion',
+    'Receive the Mark of Life'
+  )),
+  message text not null default '' check (char_length(message) <= 2000),
+  source text not null default 'website' check (source in ('website', 'app')),
+  status text not null default 'new' check (status in ('new', 'read', 'done')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.visit_requests (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(btrim(name)) between 1 and 100),
+  email text not null check (char_length(btrim(email)) between 3 and 255),
+  guests integer not null default 1 check (guests between 1 and 100),
+  status text not null default 'new' check (status in ('new', 'read', 'done')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists ministry_requests_created_at_idx
+  on public.ministry_requests (created_at desc);
+create index if not exists ministry_requests_status_idx
+  on public.ministry_requests (status, created_at desc);
+create index if not exists visit_requests_created_at_idx
+  on public.visit_requests (created_at desc);
+create index if not exists visit_requests_status_idx
+  on public.visit_requests (status, created_at desc);
 
 create table if not exists public.site_images (
   slot_key text primary key,
@@ -91,6 +137,16 @@ for each row execute function public.set_updated_at();
 drop trigger if exists site_images_set_updated_at on public.site_images;
 create trigger site_images_set_updated_at
 before update on public.site_images
+for each row execute function public.set_updated_at();
+
+drop trigger if exists ministry_requests_set_updated_at on public.ministry_requests;
+create trigger ministry_requests_set_updated_at
+before update on public.ministry_requests
+for each row execute function public.set_updated_at();
+
+drop trigger if exists visit_requests_set_updated_at on public.visit_requests;
+create trigger visit_requests_set_updated_at
+before update on public.visit_requests
 for each row execute function public.set_updated_at();
 
 -- When somebody signs up through /admin, save their request automatically.
@@ -158,11 +214,17 @@ on conflict (user_id) do nothing;
 alter table public.admin_users enable row level security;
 alter table public.admin_requests enable row level security;
 alter table public.site_images enable row level security;
+alter table public.ministry_requests enable row level security;
+alter table public.visit_requests enable row level security;
 
 grant select, insert, update, delete on public.admin_users to authenticated;
 grant select, insert, update, delete on public.admin_requests to authenticated;
 grant select on public.site_images to anon, authenticated;
 grant insert, update, delete on public.site_images to authenticated;
+grant insert on public.ministry_requests to anon, authenticated;
+grant select, update, delete on public.ministry_requests to authenticated;
+grant insert on public.visit_requests to anon, authenticated;
+grant select, update, delete on public.visit_requests to authenticated;
 
 drop policy if exists "Admins can read admin users" on public.admin_users;
 create policy "Admins can read admin users"
@@ -240,6 +302,76 @@ with check (public.is_admin());
 drop policy if exists "Admins can delete site image slots" on public.site_images;
 create policy "Admins can delete site image slots"
 on public.site_images
+for delete
+to authenticated
+using (public.is_admin());
+
+drop policy if exists "Anyone can submit ministry requests" on public.ministry_requests;
+create policy "Anyone can submit ministry requests"
+on public.ministry_requests
+for insert
+to anon, authenticated
+with check (
+  status = 'new'
+  and char_length(btrim(name)) between 1 and 100
+  and char_length(btrim(email)) between 3 and 255
+  and char_length(phone) <= 30
+  and char_length(message) <= 2000
+  and source in ('website', 'app')
+);
+
+drop policy if exists "Admins can read ministry requests" on public.ministry_requests;
+create policy "Admins can read ministry requests"
+on public.ministry_requests
+for select
+to authenticated
+using (public.is_admin());
+
+drop policy if exists "Admins can update ministry requests" on public.ministry_requests;
+create policy "Admins can update ministry requests"
+on public.ministry_requests
+for update
+to authenticated
+using (public.is_admin())
+with check (public.is_admin());
+
+drop policy if exists "Admins can delete ministry requests" on public.ministry_requests;
+create policy "Admins can delete ministry requests"
+on public.ministry_requests
+for delete
+to authenticated
+using (public.is_admin());
+
+drop policy if exists "Anyone can submit visit requests" on public.visit_requests;
+create policy "Anyone can submit visit requests"
+on public.visit_requests
+for insert
+to anon, authenticated
+with check (
+  status = 'new'
+  and char_length(btrim(name)) between 1 and 100
+  and char_length(btrim(email)) between 3 and 255
+  and guests between 1 and 100
+);
+
+drop policy if exists "Admins can read visit requests" on public.visit_requests;
+create policy "Admins can read visit requests"
+on public.visit_requests
+for select
+to authenticated
+using (public.is_admin());
+
+drop policy if exists "Admins can update visit requests" on public.visit_requests;
+create policy "Admins can update visit requests"
+on public.visit_requests
+for update
+to authenticated
+using (public.is_admin())
+with check (public.is_admin());
+
+drop policy if exists "Admins can delete visit requests" on public.visit_requests;
+create policy "Admins can delete visit requests"
+on public.visit_requests
 for delete
 to authenticated
 using (public.is_admin());
@@ -380,3 +512,5 @@ commit;
 -- select id, name, public, file_size_limit from storage.buckets where id = 'site-images';
 -- select slot_key, storage_path from public.site_images order by slot_key;
 -- select email, created_at from public.admin_users order by created_at;
+-- select count(*) as ministry_requests from public.ministry_requests;
+-- select count(*) as visit_requests from public.visit_requests;
