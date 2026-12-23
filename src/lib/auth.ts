@@ -1,12 +1,4 @@
-// Authentication functions for the admin area.
-//
-// These are fully written and wired into the sign-in / sign-up forms,
-// but they are NOT connected to a backend yet — they validate input and
-// simulate a request so the whole flow can be designed and tested.
-//
-// When you're ready to go live, enable Lovable Cloud and replace each
-// marked TODO with the real call (e.g. supabase.auth.signInWithPassword).
-// Everything else — the forms, loading and error states — stays as is.
+import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
 
 export interface SignUpInput {
   name: string;
@@ -18,45 +10,88 @@ export interface SignUpInput {
 export interface AuthResult {
   ok: boolean;
   error?: string;
+  needsEmailConfirmation?: boolean;
 }
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+export interface CurrentAdmin {
+  userId: string | null;
+  email: string | null;
+  isAdmin: boolean;
+  error?: string;
+}
 
-const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+const setupError =
+  "Supabase is not configured yet. Add the project URL and publishable key, run supabase/setup.sql, then restart the site.";
 
 export async function signIn(email: string, password: string): Promise<AuthResult> {
-  if (!isEmail(email)) return { ok: false, error: "Enter a valid email address." };
-  if (!password) return { ok: false, error: "Enter your password." };
+  const supabase = await getSupabaseClient();
+  if (!supabase) return { ok: false, error: setupError };
 
-  // TODO(backend): replace this block with the real sign-in, e.g.
-  //   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  //   if (error) return { ok: false, error: error.message };
-  await wait(600);
-
-  return { ok: true };
+  const { error } = await supabase.auth.signInWithPassword({
+    email: email.trim(),
+    password,
+  });
+  return error ? { ok: false, error: error.message } : { ok: true };
 }
 
 export async function signUp(input: SignUpInput): Promise<AuthResult> {
-  if (!input.name.trim()) return { ok: false, error: "Enter your full name." };
-  if (!isEmail(input.email)) return { ok: false, error: "Enter a valid email address." };
-  if (input.password.length < 6) return { ok: false, error: "Password must be at least 6 characters." };
+  const supabase = await getSupabaseClient();
+  if (!supabase) return { ok: false, error: setupError };
 
-  // TODO(backend): replace this block with the real sign-up, e.g.
-  //   const { error } = await supabase.auth.signUp({
-  //     email: input.email,
-  //     password: input.password,
-  //     options: {
-  //       data: { name: input.name, reason: input.reason },
-  //       emailRedirectTo: window.location.origin,
-  //     },
-  //   });
-  //   if (error) return { ok: false, error: error.message };
-  await wait(600);
+  const { data, error } = await supabase.auth.signUp({
+    email: input.email.trim(),
+    password: input.password,
+    options: {
+      data: {
+        full_name: input.name.trim(),
+        admin_reason: input.reason?.trim() ?? "",
+      },
+      ...(typeof window !== "undefined"
+        ? { emailRedirectTo: `${window.location.origin}/admin` }
+        : {}),
+    },
+  });
+  if (error) return { ok: false, error: error.message };
 
-  return { ok: true };
+  return { ok: true, needsEmailConfirmation: !data.session };
 }
 
 export async function signOut(): Promise<void> {
-  // TODO(backend): await supabase.auth.signOut();
-  await wait(200);
+  const supabase = await getSupabaseClient();
+  if (supabase) await supabase.auth.signOut();
+}
+
+export async function getCurrentAdmin(): Promise<CurrentAdmin> {
+  if (!isSupabaseConfigured) {
+    return { userId: null, email: null, isAdmin: false, error: setupError };
+  }
+
+  const supabase = await getSupabaseClient();
+  if (!supabase) return { userId: null, email: null, isAdmin: false, error: setupError };
+
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+  if (userError || !user) {
+    return { userId: null, email: null, isAdmin: false };
+  }
+
+  const { data, error } = await supabase
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    return {
+      userId: user.id,
+      email: user.email ?? null,
+      isAdmin: false,
+      error:
+        "Could not check admin access. Make sure supabase/setup.sql has been run in this Supabase project.",
+    };
+  }
+
+  return { userId: user.id, email: user.email ?? null, isAdmin: Boolean(data) };
 }

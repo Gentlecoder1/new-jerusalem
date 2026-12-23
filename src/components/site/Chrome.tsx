@@ -2,7 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useChurchLocation } from "@/content/location";
-import churchLogo from "@/assets/church-logo.png.asset.json";
+import { churchLogo } from "@/content/photos";
 
 const aboutItems = [
   {
@@ -95,7 +95,7 @@ export function Nav() {
       >
         <div className="mx-auto flex max-w-[1400px] items-center justify-between px-6 md:px-12">
           <Link to="/" aria-label="New Jerusalem — home" className="flex min-w-0 items-center gap-3">
-            <img src={churchLogo.url} alt="The New Jerusalem Deliverance Ministry logo" width={593} height={564} className="h-12 w-12 shrink-0 object-contain md:h-14 md:w-14" />
+            <img src={churchLogo} alt="The New Jerusalem Deliverance Ministry logo" width={593} height={564} className="h-12 w-12 shrink-0 object-contain md:h-14 md:w-14" />
             <span className="flex min-w-0 flex-col">
               <span className="font-display text-2xl italic sm:text-3xl">New Jerusalem</span>
               <span className="eyebrow text-[9px] text-gold-soft sm:text-[10px]">City of Truth</span>

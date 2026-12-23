@@ -1,0 +1,388 @@
+-- The New Jerusalem Deliverance Ministry — Supabase setup
+-- ============================================================================
+-- Run this whole file in Supabase Dashboard → SQL Editor → New query.
+--
+-- BEFORE YOU RUN IT:
+--   1. Create your own login first in Authentication → Users → Add user
+--      (use the email and password you want for the website admin).
+--   2. Replace REPLACE-WITH-YOUR-ADMIN-EMAIL@example.com near the bottom of
+--      this file with that same email address.
+--   3. Run the file. It is safe to run again; it will not duplicate the
+--      bucket, image slots or admin row.
+--
+-- This creates:
+--   * a public Storage bucket named "site-images" (website photos/logo)
+--   * public.site_images       — the named image slots used by the website
+--   * public.admin_users       — accounts allowed into /dashboard + uploads
+--   * public.admin_requests    — sign-up requests waiting for approval
+--   * Row Level Security so only approved admins can upload/change images
+--
+-- Never put the service-role key in the website. The site only needs the
+-- project URL and publishable (or legacy anon) key from Project Settings → API.
+-- ============================================================================
+
+begin;
+
+-- ---------------------------------------------------------------------------
+-- Tables
+-- ---------------------------------------------------------------------------
+
+create table if not exists public.admin_users (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  email text not null unique,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.admin_requests (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  email text not null,
+  full_name text not null default '',
+  reason text not null default '',
+  status text not null default 'pending'
+    check (status in ('pending', 'accepted', 'declined')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.site_images (
+  slot_key text primary key,
+  storage_path text not null unique,
+  alt_text text not null default '',
+  updated_by uuid references auth.users (id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- ---------------------------------------------------------------------------
+-- Helper functions
+-- ---------------------------------------------------------------------------
+
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.admin_users
+    where user_id = (select auth.uid())
+  );
+$$;
+
+revoke all on function public.is_admin() from public;
+grant execute on function public.is_admin() to authenticated;
+
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+drop trigger if exists admin_requests_set_updated_at on public.admin_requests;
+create trigger admin_requests_set_updated_at
+before update on public.admin_requests
+for each row execute function public.set_updated_at();
+
+drop trigger if exists site_images_set_updated_at on public.site_images;
+create trigger site_images_set_updated_at
+before update on public.site_images
+for each row execute function public.set_updated_at();
+
+-- When somebody signs up through /admin, save their request automatically.
+-- Signing up does NOT make them an admin; an existing admin must accept them
+-- in Dashboard → Admin requests (or you add them to admin_users by SQL).
+create or replace function public.handle_new_admin_request()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.admin_requests (user_id, email, full_name, reason)
+  values (
+    new.id,
+    coalesce(new.email, ''),
+    coalesce(
+      nullif(new.raw_user_meta_data ->> 'full_name', ''),
+      nullif(new.raw_user_meta_data ->> 'name', ''),
+      ''
+    ),
+    coalesce(
+      nullif(new.raw_user_meta_data ->> 'admin_reason', ''),
+      nullif(new.raw_user_meta_data ->> 'reason', ''),
+      ''
+    )
+  )
+  on conflict (user_id) do nothing;
+  return new;
+end;
+$$;
+
+revoke all on function public.handle_new_admin_request() from public, anon, authenticated;
+
+drop trigger if exists nj_on_auth_user_created on auth.users;
+create trigger nj_on_auth_user_created
+after insert on auth.users
+for each row execute function public.handle_new_admin_request();
+
+-- Backfill requests for people who already signed up through the website
+-- before this SQL was run.
+insert into public.admin_requests (user_id, email, full_name, reason)
+select
+  id,
+  coalesce(email, ''),
+  coalesce(
+    nullif(raw_user_meta_data ->> 'full_name', ''),
+    nullif(raw_user_meta_data ->> 'name', ''),
+    ''
+  ),
+  coalesce(
+    nullif(raw_user_meta_data ->> 'admin_reason', ''),
+    nullif(raw_user_meta_data ->> 'reason', ''),
+    ''
+  )
+from auth.users
+where raw_user_meta_data ? 'admin_reason'
+   or raw_user_meta_data ? 'full_name'
+on conflict (user_id) do nothing;
+
+-- ---------------------------------------------------------------------------
+-- Row Level Security
+-- ---------------------------------------------------------------------------
+
+alter table public.admin_users enable row level security;
+alter table public.admin_requests enable row level security;
+alter table public.site_images enable row level security;
+
+grant select, insert, update, delete on public.admin_users to authenticated;
+grant select, insert, update, delete on public.admin_requests to authenticated;
+grant select on public.site_images to anon, authenticated;
+grant insert, update, delete on public.site_images to authenticated;
+
+drop policy if exists "Admins can read admin users" on public.admin_users;
+create policy "Admins can read admin users"
+on public.admin_users
+for select
+to authenticated
+using (user_id = (select auth.uid()) or public.is_admin());
+
+drop policy if exists "Admins can add admin users" on public.admin_users;
+create policy "Admins can add admin users"
+on public.admin_users
+for insert
+to authenticated
+with check (public.is_admin());
+
+drop policy if exists "Admins can update admin users" on public.admin_users;
+create policy "Admins can update admin users"
+on public.admin_users
+for update
+to authenticated
+using (public.is_admin())
+with check (public.is_admin());
+
+drop policy if exists "Admins can delete admin users" on public.admin_users;
+create policy "Admins can delete admin users"
+on public.admin_users
+for delete
+to authenticated
+using (public.is_admin());
+
+drop policy if exists "Users and admins can read admin requests" on public.admin_requests;
+create policy "Users and admins can read admin requests"
+on public.admin_requests
+for select
+to authenticated
+using (user_id = (select auth.uid()) or public.is_admin());
+
+drop policy if exists "Admins can update admin requests" on public.admin_requests;
+create policy "Admins can update admin requests"
+on public.admin_requests
+for update
+to authenticated
+using (public.is_admin())
+with check (public.is_admin());
+
+drop policy if exists "Admins can delete admin requests" on public.admin_requests;
+create policy "Admins can delete admin requests"
+on public.admin_requests
+for delete
+to authenticated
+using (public.is_admin());
+
+drop policy if exists "Anyone can read site image slots" on public.site_images;
+create policy "Anyone can read site image slots"
+on public.site_images
+for select
+to anon, authenticated
+using (true);
+
+drop policy if exists "Admins can add site image slots" on public.site_images;
+create policy "Admins can add site image slots"
+on public.site_images
+for insert
+to authenticated
+with check (public.is_admin());
+
+drop policy if exists "Admins can update site image slots" on public.site_images;
+create policy "Admins can update site image slots"
+on public.site_images
+for update
+to authenticated
+using (public.is_admin())
+with check (public.is_admin());
+
+drop policy if exists "Admins can delete site image slots" on public.site_images;
+create policy "Admins can delete site image slots"
+on public.site_images
+for delete
+to authenticated
+using (public.is_admin());
+
+-- ---------------------------------------------------------------------------
+-- Storage bucket + policies
+-- Public bucket = anyone can VIEW website images.
+-- Only approved admins can upload, replace or delete them.
+-- ---------------------------------------------------------------------------
+
+insert into storage.buckets (
+  id,
+  name,
+  public,
+  file_size_limit,
+  allowed_mime_types
+)
+values (
+  'site-images',
+  'site-images',
+  true,
+  10485760,
+  array[
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'image/avif',
+    'image/gif'
+  ]
+)
+on conflict (id) do update set
+  name = excluded.name,
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+alter table storage.objects enable row level security;
+
+drop policy if exists "Anyone can view site images" on storage.objects;
+create policy "Anyone can view site images"
+on storage.objects
+for select
+to anon, authenticated
+using (bucket_id = 'site-images');
+
+drop policy if exists "Admins can upload site images" on storage.objects;
+create policy "Admins can upload site images"
+on storage.objects
+for insert
+to authenticated
+with check (
+  bucket_id = 'site-images'
+  and public.is_admin()
+);
+
+drop policy if exists "Admins can replace site images" on storage.objects;
+create policy "Admins can replace site images"
+on storage.objects
+for update
+to authenticated
+using (
+  bucket_id = 'site-images'
+  and public.is_admin()
+)
+with check (
+  bucket_id = 'site-images'
+  and public.is_admin()
+);
+
+drop policy if exists "Admins can delete site images" on storage.objects;
+create policy "Admins can delete site images"
+on storage.objects
+for delete
+to authenticated
+using (
+  bucket_id = 'site-images'
+  and public.is_admin()
+);
+
+-- ---------------------------------------------------------------------------
+-- Named image slots used by the website code
+-- Files are uploaded to site-images/slots/<slot-key> from the dashboard.
+-- ---------------------------------------------------------------------------
+
+insert into public.site_images (slot_key, storage_path, alt_text)
+values
+  ('church-logo', 'slots/church-logo', 'The New Jerusalem Deliverance Ministry logo'),
+  ('hero-1', 'slots/hero-1', 'Communion service at The New Jerusalem Deliverance Ministry'),
+  ('hero-2', 'slots/hero-2', 'The church baptistry at night'),
+  ('hero-3', 'slots/hero-3', 'The sanctuary pavilion'),
+  ('pastor', 'slots/pastor', 'Pastor portrait'),
+  ('choir', 'slots/choir', 'Ministers in robes'),
+  ('candle', 'slots/candle', 'A child kneeling in prayer'),
+  ('youth', 'slots/youth', 'A child praising by the pool'),
+  ('baptism', 'slots/baptism', 'The church baptistry'),
+  ('worship', 'slots/worship', 'Pastor preaching'),
+  ('study', 'slots/study', 'A minister at the pulpit'),
+  ('fellowship', 'slots/fellowship', 'Church members in fellowship')
+on conflict (slot_key) do update set
+  storage_path = excluded.storage_path,
+  alt_text = excluded.alt_text;
+
+-- ---------------------------------------------------------------------------
+-- First admin
+-- Replace the email below with the login you created in Authentication → Users.
+-- ---------------------------------------------------------------------------
+
+do $$
+declare
+  first_admin_email text := 'REPLACE-WITH-YOUR-ADMIN-EMAIL@example.com';
+  first_admin_id uuid;
+begin
+  if first_admin_email = 'REPLACE-WITH-YOUR-ADMIN-EMAIL@example.com' then
+    raise notice 'First admin not added yet: replace REPLACE-WITH-YOUR-ADMIN-EMAIL@example.com in supabase/setup.sql, then run the file again.';
+    return;
+  end if;
+
+  select id
+  into first_admin_id
+  from auth.users
+  where lower(email) = lower(first_admin_email)
+  limit 1;
+
+  if first_admin_id is null then
+    raise notice 'Setup finished, but no Supabase Auth user exists for % yet. Create that user in Authentication → Users, then run this SQL again to make them the first admin.', first_admin_email;
+    return;
+  end if;
+
+  insert into public.admin_users (user_id, email)
+  values (first_admin_id, lower(first_admin_email))
+  on conflict (user_id) do update set email = excluded.email;
+
+  update public.admin_requests
+  set status = 'accepted'
+  where user_id = first_admin_id;
+end;
+$$;
+
+commit;
+
+-- Quick check (optional): these should show the bucket and 12 image slots.
+-- select id, name, public, file_size_limit from storage.buckets where id = 'site-images';
+-- select slot_key, storage_path from public.site_images order by slot_key;
+-- select email, created_at from public.admin_users order by created_at;

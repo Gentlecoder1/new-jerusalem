@@ -15,6 +15,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Nav, Footer } from "../components/site/Chrome";
 import { ComeAsYouAre } from "../components/site/ComeAsYouAre";
+import { IMAGE_PLACEHOLDER } from "../lib/supabase";
 
 function NotFoundComponent() {
   return (
@@ -127,6 +128,19 @@ function ScrollToTop() {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  useEffect(() => {
+    const onImageError = (event: Event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLImageElement)) return;
+      if (!target.src.includes("/storage/v1/object/public/site-images/")) return;
+      if (target.dataset["placeholderApplied"] === "true") return;
+      target.dataset["placeholderApplied"] = "true";
+      target.src = IMAGE_PLACEHOLDER;
+    };
+    document.addEventListener("error", onImageError, true);
+    return () => document.removeEventListener("error", onImageError, true);
+  }, []);
   const path = useRouterState({ select: (s) => s.location.pathname });
   if (path.startsWith("/dashboard") || path === "/admin" || path.startsWith("/app")) {
     return (

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+  <title id="title">New Jerusalem image placeholder</title>
+  <desc id="desc">Upload this image from the website admin dashboard.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101b33"/>
+      <stop offset="0.55" stop-color="#1d3a6e"/>
+      <stop offset="1" stop-color="#7f1d2d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.38" r="0.55">
+      <stop offset="0" stop-color="#f6d38a" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#f6d38a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+  <rect width="1600" height="1000" fill="url(#glow)"/>
+  <circle cx="800" cy="390" r="118" fill="none" stroke="#f6d38a" stroke-width="3" opacity="0.9"/>
+  <path d="M800 300v180M725 390h150" stroke="#fff7e6" stroke-width="18" stroke-linecap="round"/>
+  <text x="800" y="610" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="72" font-style="italic" fill="#fff7e6">New Jerusalem</text>
+  <text x="800" y="680" text-anchor="middle" font-family="Arial, sans-serif" font-size="30" letter-spacing="6" fill="#f6d38a">IMAGE COMING SOON</text>
+</svg>
