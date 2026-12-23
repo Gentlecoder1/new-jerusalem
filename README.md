@@ -37,11 +37,10 @@ approved admin uploads or replaces them from **Dashboard → Website images**.
 
 To connect a Supabase project:
 
-1. In Supabase, create your admin login under **Authentication → Users → Add
-   user**.
-2. Open [`supabase/setup.sql`](supabase/setup.sql), replace
-   `REPLACE-WITH-YOUR-ADMIN-EMAIL@example.com` with that login's email, then run
-   the whole file in **SQL Editor**. It creates the public `site-images`
+1. In Supabase, create the first admin login under **Authentication → Users →
+   Add user** using `israeloloruntoba3@gmail.com`.
+2. Run the whole [`supabase/setup.sql`](supabase/setup.sql) file in **SQL
+   Editor**. It creates the public `site-images`
    bucket, the image-slot/admin tables, and Row Level Security policies that
    allow only approved admins to upload, replace or delete images.
 3. Copy `.env.example` to `.env.local` for local development (or add the same

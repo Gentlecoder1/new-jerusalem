@@ -3,11 +3,9 @@
 -- Run this whole file in Supabase Dashboard → SQL Editor → New query.
 --
 -- BEFORE YOU RUN IT:
---   1. Create your own login first in Authentication → Users → Add user
---      (use the email and password you want for the website admin).
---   2. Replace REPLACE-WITH-YOUR-ADMIN-EMAIL@example.com near the bottom of
---      this file with that same email address.
---   3. Run the file. It is safe to run again; it will not duplicate the
+--   1. Create the first admin login in Authentication → Users → Add user
+--      using israeloloruntoba3@gmail.com and your chosen admin password.
+--   2. Run the file. It is safe to run again; it will not duplicate the
 --      bucket, image slots or admin row.
 --
 -- This creates:
@@ -346,19 +344,14 @@ on conflict (slot_key) do update set
 
 -- ---------------------------------------------------------------------------
 -- First admin
--- Replace the email below with the login you created in Authentication → Users.
+-- This must match the login created in Authentication → Users.
 -- ---------------------------------------------------------------------------
 
 do $$
 declare
-  first_admin_email text := 'REPLACE-WITH-YOUR-ADMIN-EMAIL@example.com';
+  first_admin_email text := 'israeloloruntoba3@gmail.com';
   first_admin_id uuid;
 begin
-  if first_admin_email = 'REPLACE-WITH-YOUR-ADMIN-EMAIL@example.com' then
-    raise notice 'First admin not added yet: replace REPLACE-WITH-YOUR-ADMIN-EMAIL@example.com in supabase/setup.sql, then run the file again.';
-    return;
-  end if;
-
   select id
   into first_admin_id
   from auth.users
