@@ -12,62 +12,59 @@ export function ComeAsYouAre() {
   const veil = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    let media: { revert: () => void } | undefined;
-    let cancelled = false;
-    let observer: ResizeObserver | undefined;
-    let refreshFrame = 0;
-    (async () => {
-      const { gsap } = await import("gsap");
-      const { ScrollTrigger } = await import("gsap/ScrollTrigger");
-      if (cancelled || !wrap.current) return;
-      gsap.registerPlugin(ScrollTrigger);
-      const matchMedia = gsap.matchMedia();
-      media = matchMedia;
-      matchMedia.add("(prefers-reduced-motion: no-preference)", () => {
-        const initialClip =
-          window.innerWidth < 768
-            ? "inset(12% 5% round 24px)"
-            : "inset(20% 14% round 32px)";
-        gsap.set(box.current, { clipPath: initialClip });
-        gsap.set(img.current, { opacity: 0, scale: 1.12 });
-        gsap.set(veil.current, { opacity: 0 });
-        gsap.timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: {
-            trigger: wrap.current,
-            start: "top top",
-            end: () => `+=${Math.max(1, (wrap.current?.offsetHeight ?? window.innerHeight) - window.innerHeight)}`,
-            scrub: 0.5,
-            invalidateOnRefresh: true,
-            refreshPriority: -10,
-          },
-        })
-          .fromTo(
-            box.current,
-            { clipPath: initialClip },
-            { clipPath: "inset(0% 0% round 0px)", duration: 1 },
-            0,
-          )
-          .fromTo(img.current, { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1, duration: 0.9 }, 0.05)
-          .fromTo(veil.current, { opacity: 0 }, { opacity: 1, duration: 0.7 }, 0.1);
-      });
-      ScrollTrigger.refresh();
-      // Earlier pinned sections and late font loading can move this shared banner.
-      observer = new ResizeObserver(() => {
-        cancelAnimationFrame(refreshFrame);
-        refreshFrame = requestAnimationFrame(() => { if (!cancelled) ScrollTrigger.refresh(); });
-      });
-      if (wrap.current.parentElement) observer.observe(wrap.current.parentElement);
-      void document.fonts.ready.then(() => { if (!cancelled) ScrollTrigger.refresh(); });
-    })();
-    return () => { cancelled = true; observer?.disconnect(); cancelAnimationFrame(refreshFrame); media?.revert(); };
+    const wrapEl = wrap.current;
+    const boxEl = box.current;
+    const imgEl = img.current;
+    const veilEl = veil.current;
+    if (!wrapEl || !boxEl || !imgEl || !veilEl) return;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+
+    const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+    const update = () => {
+      frame = 0;
+      if (reduced.matches) {
+        boxEl.style.clipPath = "inset(0% 0% round 0px)";
+        imgEl.style.opacity = "1";
+        imgEl.style.transform = "scale(1)";
+        veilEl.style.opacity = "1";
+        return;
+      }
+      const rect = wrapEl.getBoundingClientRect();
+      const scrollable = Math.max(1, rect.height - window.innerHeight);
+      const progress = clamp01(-rect.top / scrollable);
+      const mobile = window.innerWidth < 768;
+      const insetY = (mobile ? 12 : 20) * (1 - progress);
+      const insetX = (mobile ? 5 : 14) * (1 - progress);
+      const radius = (mobile ? 24 : 32) * (1 - progress);
+      boxEl.style.clipPath = `inset(${insetY}% ${insetX}% round ${radius}px)`;
+      const imageProgress = clamp01((progress - 0.05) / 0.9);
+      imgEl.style.opacity = String(imageProgress);
+      imgEl.style.transform = `scale(${1.12 - 0.12 * imageProgress})`;
+      veilEl.style.opacity = String(clamp01((progress - 0.1) / 0.7));
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    reduced.addEventListener("change", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      reduced.removeEventListener("change", schedule);
+    };
   }, [cta["image"]]);
 
   return (
     <div ref={wrap} className="visit-zoom-stage relative bg-background">
     <section className="sticky top-0 flex h-svh items-center justify-center overflow-hidden" aria-label="Come as you are">
       <div ref={box} className="visit-zoom-surface absolute inset-0 overflow-hidden bg-ink" aria-hidden="true">
-        <img ref={img} src={cta["image"]} alt="" width={1920} height={1088} onLoad={() => window.dispatchEvent(new Event("resize"))} className="absolute inset-0 h-full w-full object-cover opacity-0" />
+        <img ref={img} src={cta["image"]} alt="" width={1920} height={1088} className="absolute inset-0 h-full w-full object-cover opacity-0" />
         <div ref={veil} className="absolute inset-0 bg-ink/55 opacity-0 backdrop-blur-sm" />
       </div>
         <div className="relative mx-auto w-[82%] max-w-2xl px-4 text-center text-cream md:w-[64%] md:px-6">
