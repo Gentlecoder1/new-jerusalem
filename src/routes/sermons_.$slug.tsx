@@ -1,59 +1,57 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Facebook, Instagram, Youtube, Twitter } from "lucide-react";
-import { sermons } from "@/content/sermons";
+import { sermonsFromContent, useSiteContent } from "@/content/site-content";
 import { Reveal } from "@/components/site/Reveal";
 
 export const Route = createFileRoute("/sermons_/$slug")({
-  loader: ({ params }) => {
-    const sermon = sermons.find((s) => s.slug === params.slug);
-    if (!sermon) throw notFound();
-    return { sermon };
-  },
-  head: ({ loaderData }) => {
-    const t = loaderData ? `${loaderData.sermon.t} — The New Jerusalem Deliverance Ministry` : "Sermon — The New Jerusalem Deliverance Ministry";
-    const d = loaderData?.sermon.desc ?? "Watch a message from The New Jerusalem Deliverance Ministry.";
-    return {
-      meta: [
-        { title: t },
-        { name: "description", content: d },
-        { property: "og:title", content: t },
-        { property: "og:description", content: d },
-        { property: "og:type", content: "video.other" },
-        { name: "twitter:card", content: "summary_large_image" },
-      ],
-    };
-  },
-  notFoundComponent: () => (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background">
-      <p className="font-display text-3xl italic">Sermon not found</p>
-      <Link to="/sermons" className="eyebrow link-draw pb-1">Back to sermons</Link>
-    </div>
-  ),
+  head: () => ({
+    meta: [
+      { title: "Sermon — The New Jerusalem Deliverance Ministry" },
+      { name: "description", content: "Watch a message from The New Jerusalem Deliverance Ministry." },
+      { property: "og:type", content: "video.other" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: SermonPage,
 });
 
 function SermonPage() {
-  const { sermon: s } = Route.useLoaderData();
+  const { slug } = Route.useParams();
+  const { content, loaded } = useSiteContent();
+  const sermons = sermonsFromContent(content["sermons-list"]);
+  const s = sermons.find((x) => x.slug === slug);
+  if (!s) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background">
+        <p className="font-display text-3xl italic">{loaded ? "Sermon not found" : "Loading sermon…"}</p>
+        <Link to="/sermons" className="eyebrow link-draw pb-1">Back to sermons</Link>
+      </div>
+    );
+  }
   const more = sermons.filter((x) => x.slug !== s.slug).slice(0, 3);
   const socials = [
     { label: "Facebook", href: s.socials.facebook, Icon: Facebook },
     { label: "Instagram", href: s.socials.instagram, Icon: Instagram },
     { label: "YouTube", href: s.socials.youtube, Icon: Youtube },
     { label: "X", href: s.socials.x, Icon: Twitter },
-  ];
+  ].filter((social) => social.href);
   return (
     <>
       <section className="grain bg-ink pb-24 pt-36 text-cream">
         <div className="mx-auto max-w-[1200px] px-6 md:px-12">
           <Link to="/sermons" className="eyebrow link-draw pb-1 text-gold-soft">← All sermons</Link>
           <Reveal variant="clip" className="mt-8 aspect-video w-full overflow-hidden bg-ink shadow-lift">
-            <iframe
-              className="h-full w-full"
-              src={`https://www.youtube.com/embed/${s.video}`}
-              title={s.t}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            />
+            {s.video ? (
+              <iframe
+                className="h-full w-full"
+                src={`https://www.youtube.com/embed/${s.video}`}
+                title={s.t}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            ) : (
+              <img src={s.img} alt={s.t} className="h-full w-full object-cover" />
+            )}
           </Reveal>
           <div className="mt-12 grid gap-10 md:grid-cols-12">
             <div className="md:col-span-8">

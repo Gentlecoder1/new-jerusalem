@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
-import { candle as candle } from "@/content/photos";
 import { PageHero } from "@/components/site/Chrome";
 import { Reveal } from "@/components/site/Reveal";
-import { REASONS, REQUESTS_KEY } from "@/content/ministry";
+import { REASONS } from "@/content/ministry";
+import { submitMinistryRequest } from "@/lib/requests";
+import { asRecord, useSiteContent } from "@/content/site-content";
 
 export const Route = createFileRoute("/connect")({
   validateSearch: (s: Record<string, unknown>): { reason?: string | undefined } => ({ reason: typeof s["reason"] === "string" ? s["reason"] : undefined }),
@@ -30,33 +31,41 @@ const schema = z.object({
 });
 
 function Connect() {
+  const { content } = useSiteContent();
+  const hero = asRecord(content["connect-hero"]);
+  const intro = asRecord(content["connect-intro"]);
   const { reason } = Route.useSearch();
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
   const [err, setErr] = useState("");
   const initial = REASONS.find((r) => r === reason) ?? REASONS[0];
   const field = "w-full border-b border-border bg-transparent py-3 outline-none focus:border-clay";
   return (
     <>
-      <PageHero image={candle} eyebrow="Connect" script="we are here for you" title="Speak with us now" />
+      <PageHero image={hero["image"] ?? ""} eyebrow={hero["eyebrow"] ?? ""} script={hero["script"] ?? ""} title={hero["title"] ?? ""} />
       <section className="mx-auto grid max-w-[1400px] gap-16 px-6 py-28 md:grid-cols-12 md:px-12">
         <div className="md:col-span-5">
-          <Reveal><p className="eyebrow text-clay">One form, every need</p></Reveal>
-          <h2 className="mt-4 font-display text-4xl md:text-5xl">Tell us how we can <em className="text-clay">stand with you</em>.</h2>
-          <p className="mt-6 text-muted-foreground">Whether you want to be baptized, need counselling or prayer, want a minister to visit, or need help urgently — choose a reason and a minister will reach out.</p>
-          <p className="mt-8 font-display text-2xl italic text-gold">Let love flow.</p>
+          <Reveal><p className="eyebrow text-clay">{intro["eyebrow"]}</p></Reveal>
+          <h2 className="mt-4 font-display text-4xl md:text-5xl">{intro["heading"]}</h2>
+          <p className="mt-6 text-muted-foreground">{intro["body"]}</p>
+          <p className="mt-8 font-display text-2xl italic text-gold">{intro["script"]}</p>
         </div>
         <form
           className="space-y-6 md:col-span-7"
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
             const r = schema.safeParse(Object.fromEntries(new FormData(e.currentTarget)));
             if (!r.success) { setErr(r.error.issues[0]?.message ?? "Please check the form"); return; }
+            setSending(true);
+            setErr("");
             try {
-              const list = JSON.parse(localStorage.getItem(REQUESTS_KEY) || "[]");
-              list.unshift({ ...r.data, at: new Date().toISOString() });
-              localStorage.setItem(REQUESTS_KEY, JSON.stringify(list));
-            } catch { /* preview storage only */ }
-            setErr(""); setSent(true);
+              await submitMinistryRequest({ ...r.data, source: "website" });
+              setSent(true);
+            } catch (error) {
+              setErr(error instanceof Error ? error.message : "We could not send your request. Please try again.");
+            } finally {
+              setSending(false);
+            }
           }}
         >
           {sent ? (
@@ -73,7 +82,7 @@ function Connect() {
               </div>
               <label className="block"><span className="eyebrow text-muted-foreground">Message</span><textarea name="message" rows={5} maxLength={2000} className={field} /></label>
               {err && <p className="text-sm text-destructive">{err}</p>}
-              <button className="eyebrow rounded-full bg-ink px-8 py-4 text-cream transition-transform hover:scale-105">Send</button>
+              <button disabled={sending} className="eyebrow rounded-full bg-ink px-8 py-4 text-cream transition-transform hover:scale-105 disabled:opacity-60">{sending ? "Sending…" : "Send"}</button>
             </>
           )}
         </form>

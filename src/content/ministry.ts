@@ -1,5 +1,3 @@
-export const REQUESTS_KEY = "nj-requests";
-
 export const REASONS = [
   "Baptism",
   "Counselling",

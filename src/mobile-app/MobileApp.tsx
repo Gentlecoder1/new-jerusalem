@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Home, PlayCircle, BookOpen, Radio, HandHeart, User, Eye, EyeOff, ChevronLeft, Bell, LogOut, Copy, Check } from "lucide-react";
-import { sermons, type Sermon } from "@/content/sermons";
-import { REASONS, REQUESTS_KEY } from "@/content/ministry";
+import type { Sermon } from "@/content/sermons";
+import { asList, asRecord, sermonsFromContent, useSiteContent } from "@/content/site-content";
+import { REASONS } from "@/content/ministry";
+import { submitMinistryRequest } from "@/lib/requests";
 import { useChurchLocation } from "@/content/location";
 import { appSignIn, appSignOut, appSignUp, loadProfile, saveProfile, type Profile } from "./auth";
 import { liveEmbed, nextService } from "./config";
@@ -120,9 +122,11 @@ function useCountdown(at: Date) {
   return [Math.floor(d / 864e5), Math.floor(d / 36e5) % 24, Math.floor(d / 6e4) % 60, Math.floor(d / 1e3) % 60];
 }
 function HomeScreen({ p, go, openS }: { p: Profile; go: (t: Tab) => void; openS: (s: Sermon) => void }) {
+  const { content } = useSiteContent();
+  const daily = asRecord(content["mobile-daily"]);
+  const latest = sermonsFromContent(content["sermons-list"])[0];
   const next = useMemo(() => nextService(), []);
   const [d, h, m, s] = useCountdown(next.at);
-  const latest = sermons[0]!;
   return (
     <div>
       <div className="flex items-center justify-between px-6 pt-12">
@@ -144,17 +148,17 @@ function HomeScreen({ p, go, openS }: { p: Profile; go: (t: Tab) => void; openS:
       </button>
       <div className="mx-6 mt-6 rounded-[28px] bg-ink p-6 text-cream">
         <p className="eyebrow text-gold-soft">Daily bread</p>
-        <p className="mt-3 font-display text-xl leading-snug">"Beloved, let us love one another: for love is of God."</p>
-        <p className="mt-2 text-xs text-cream/60">1 John 4:7</p>
+        <p className="mt-3 font-display text-xl leading-snug">"{daily["quote"]}"</p>
+        <p className="mt-2 text-xs text-cream/60">{daily["reference"]}</p>
       </div>
       <div className="mt-6 grid grid-cols-2 gap-3 px-6">
         <Quick img={study} label="Prayer request" onClick={() => go("profile")} />
         <Quick img={fellowship} label="Give an offering" onClick={() => go("give")} />
       </div>
       <p className="mt-8 px-6 eyebrow text-muted-foreground">Latest message</p>
-      <button onClick={() => openS(latest)} className="mx-6 mt-3 flex w-[calc(100%-3rem)] items-center gap-4 rounded-3xl bg-card p-3 text-left shadow-sm">
-        <img src={latest.img} alt="" className="h-20 w-20 rounded-2xl object-cover" />
-        <div><p className="font-display text-lg text-ink">{latest.t}</p><p className="text-xs text-muted-foreground">{latest.sp} · {latest.len}</p></div>
+      <button onClick={() => latest && openS(latest)} className="mx-6 mt-3 flex w-[calc(100%-3rem)] items-center gap-4 rounded-3xl bg-card p-3 text-left shadow-sm">
+        <img src={latest?.img} alt="" className="h-20 w-20 rounded-2xl object-cover" />
+        <div><p className="font-display text-lg text-ink">{latest?.t}</p><p className="text-xs text-muted-foreground">{latest?.sp} · {latest?.len}</p></div>
       </button>
     </div>
   );
@@ -171,6 +175,8 @@ function Quick({ img, label, onClick }: { img: string; label: string; onClick: (
 
 /* ---------- Sermons ---------- */
 function SermonsScreen({ openS }: { openS: (s: Sermon) => void }) {
+  const { content } = useSiteContent();
+  const sermons = sermonsFromContent(content["sermons-list"]);
   const series = ["All", ...new Set(sermons.map((s) => s.s))];
   const [f, setF] = useState("All");
   const list = sermons.filter((s) => f === "All" || s.s === f);
@@ -214,22 +220,25 @@ function SermonPlayer({ s, back }: { s: Sermon; back: () => void }) {
 
 /* ---------- Live ---------- */
 function LiveScreen() {
+  const { content } = useSiteContent();
+  const channelId = asRecord(content["mobile-live"])["youtubeChannelId"];
+  const gatherings = asList(content["home-gatherings"]);
   const next = useMemo(() => nextService(), []);
   return (
     <div>
       <Header title="Live service" sub="Streaming from YouTube" />
       <div className="mx-6 overflow-hidden rounded-[28px] bg-ink">
-        <div className="aspect-video"><iframe className="h-full w-full" src={liveEmbed()} title="Live service" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen /></div>
+        <div className="aspect-video"><iframe className="h-full w-full" src={liveEmbed(channelId)} title="Live service" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen /></div>
         <div className="flex items-center gap-2 p-4 text-cream">
           <span className="h-2 w-2 animate-pulse rounded-full bg-gold" /><span className="text-xs">If we're not live right now, the next service is {next.name}, {next.at.toLocaleString(undefined, { weekday: "long", hour: "numeric", minute: "2-digit" })}.</span>
         </div>
       </div>
       <p className="mt-8 px-6 eyebrow text-muted-foreground">Weekly gatherings</p>
       <div className="mt-3 space-y-3 px-6">
-        {[["Sunday", "Worship & Teachings", worship], ["Wednesday", "Bible Study & Prayers", study], ["Friday", "Fellowship & Care", fellowship]].map(([d, t, img]) => (
-          <div key={d} className="flex items-center gap-4 rounded-3xl bg-card p-3">
-            <img src={img} alt="" className="h-16 w-16 rounded-2xl object-cover" />
-            <div><p className="text-xs text-gold">{d}</p><p className="font-display text-lg text-ink">{t}</p></div>
+        {gatherings.map((gathering, n) => (
+          <div key={`${gathering["day"]}-${n}`} className="flex items-center gap-4 rounded-3xl bg-card p-3">
+            <img src={gathering["image"]} alt="" className="h-16 w-16 rounded-2xl object-cover" />
+            <div><p className="text-xs text-gold">{gathering["day"]} · {gathering["time"]}</p><p className="font-display text-lg text-ink">{gathering["name"]}</p></div>
           </div>
         ))}
       </div>
@@ -239,7 +248,13 @@ function LiveScreen() {
 
 /* ---------- Give ---------- */
 function GiveScreen() {
-  const [kind, setKind] = useState("Tithe"); const [amt, setAmt] = useState("5000"); const [copied, setCopied] = useState(false);
+  const { content } = useSiteContent();
+  const bank = asRecord(content["giving-bank"]);
+  const options = asRecord(content["giving-options"]);
+  const amounts = (options["amounts"] ?? "").split(",").map((value) => value.replace(/[^0-9]/g, "")).filter(Boolean);
+  const funds = (options["funds"] ?? "").split(",").map((value) => value.trim()).filter(Boolean);
+  const [kind, setKind] = useState(""); const [amt, setAmt] = useState("5000"); const [copied, setCopied] = useState(false);
+  const selectedKind = kind || funds[0] || "Tithe";
   return (
     <div>
       <Header title="Give" sub="Seeds & offerings" />
@@ -247,21 +262,21 @@ function GiveScreen() {
         <p className="text-xs text-cream/80">Amount (₦)</p>
         <input value={amt} onChange={(e) => setAmt(e.target.value.replace(/\D/g, ""))} inputMode="numeric" className="mt-1 w-full bg-transparent font-display text-5xl outline-none" />
         <div className="mt-4 flex flex-wrap gap-2">
-          {["1000", "5000", "10000", "50000"].map((v) => <button key={v} onClick={() => setAmt(v)} className="rounded-full bg-cream/20 px-3 py-1 text-xs">₦{Number(v).toLocaleString()}</button>)}
+          {amounts.map((v) => <button key={v} onClick={() => setAmt(v)} className="rounded-full bg-cream/20 px-3 py-1 text-xs">₦{Number(v).toLocaleString()}</button>)}
         </div>
       </div>
       <div className="mt-4 flex gap-2 overflow-x-auto px-6">
-        {["Tithe", "Offering", "Building", "Welfare"].map((k) => <button key={k} onClick={() => setKind(k)} className={`shrink-0 rounded-full px-4 py-2 text-xs ${kind === k ? "bg-ink text-cream" : "bg-secondary text-ink"}`}>{k}</button>)}
+        {funds.map((k) => <button key={k} onClick={() => setKind(k)} className={`shrink-0 rounded-full px-4 py-2 text-xs ${selectedKind === k ? "bg-ink text-cream" : "bg-secondary text-ink"}`}>{k}</button>)}
       </div>
       <div className="mx-6 mt-6 rounded-3xl bg-card p-5">
         <p className="eyebrow text-muted-foreground">Bank transfer</p>
-        <p className="mt-2 font-display text-2xl text-ink">0123456789</p>
-        <p className="text-xs text-muted-foreground">Sample Bank · New Jerusalem Deliverance Ministry</p>
-        <button onClick={() => { navigator.clipboard?.writeText("0123456789"); setCopied(true); setTimeout(() => setCopied(false), 1500); }} className="mt-4 inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-xs text-cream">
+        <p className="mt-2 font-display text-2xl text-ink">{bank["accountNumber"]}</p>
+        <p className="text-xs text-muted-foreground">{bank["bank"]} · {bank["accountName"]}</p>
+        <button onClick={() => { navigator.clipboard?.writeText(bank["accountNumber"] ?? ""); setCopied(true); setTimeout(() => setCopied(false), 1500); }} className="mt-4 inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-xs text-cream">
           {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}{copied ? "Copied" : "Copy account number"}
         </button>
       </div>
-      <button className="mx-6 mt-4 w-[calc(100%-3rem)] rounded-2xl bg-ink py-4 text-sm text-cream">Give ₦{Number(amt || 0).toLocaleString()} as {kind.toLowerCase()} (demo)</button>
+      <button className="mx-6 mt-4 w-[calc(100%-3rem)] rounded-2xl bg-ink py-4 text-sm text-cream">Give ₦{Number(amt || 0).toLocaleString()} as {selectedKind.toLowerCase()} (demo)</button>
     </div>
   );
 }
@@ -269,13 +284,19 @@ function GiveScreen() {
 /* ---------- Profile ---------- */
 function ProfileScreen({ p, update, out }: { p: Profile; update: (p: Profile) => void; out: () => void }) {
   const [edit, setEdit] = useState(false); const [draft, setDraft] = useState(p);
-  const [reason, setReason] = useState<string>(REASONS[2]); const [msg, setMsg] = useState(""); const [sent, setSent] = useState(false);
+  const [reason, setReason] = useState<string>(REASONS[2]); const [msg, setMsg] = useState(""); const [sent, setSent] = useState(false); const [sending, setSending] = useState(false); const [sendErr, setSendErr] = useState("");
   const address = useChurchLocation();
-  function send() {
-    if (!msg.trim()) return;
-    const prev = JSON.parse(localStorage.getItem(REQUESTS_KEY) ?? "[]");
-    localStorage.setItem(REQUESTS_KEY, JSON.stringify([{ reason, name: p.name, email: p.email, phone: p.phone, message: msg, at: new Date().toISOString(), from: "app" }, ...prev]));
-    setMsg(""); setSent(true); setTimeout(() => setSent(false), 2500);
+  async function send() {
+    if (!msg.trim() || sending) return;
+    setSending(true); setSendErr("");
+    try {
+      await submitMinistryRequest({ reason, name: p.name, email: p.email, phone: p.phone, message: msg, source: "app" });
+      setMsg(""); setSent(true); setTimeout(() => setSent(false), 2500);
+    } catch (error) {
+      setSendErr(error instanceof Error ? error.message : "We could not send your request. Please try again.");
+    } finally {
+      setSending(false);
+    }
   }
   const field = "w-full rounded-2xl border border-border bg-card px-4 py-3 text-sm outline-none focus:border-gold";
   return (
@@ -311,8 +332,9 @@ function ProfileScreen({ p, update, out }: { p: Profile; update: (p: Profile) =>
         <select value={reason} onChange={(e) => setReason(e.target.value)} className="mt-3 w-full rounded-xl bg-cream/10 px-3 py-3 text-sm outline-none">
           {REASONS.map((r) => <option key={r} className="text-ink">{r}</option>)}
         </select>
-        <textarea value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="How can we pray or help?" className="mt-3 h-24 w-full rounded-xl bg-cream/10 p-3 text-sm outline-none placeholder:text-cream/40" />
-        <button onClick={send} className="mt-3 w-full rounded-xl bg-gold py-3 text-sm">{sent ? "Sent — we love you with the love of Christ" : "Send"}</button>
+        <textarea value={msg} maxLength={2000} onChange={(e) => setMsg(e.target.value)} placeholder="How can we pray or help?" className="mt-3 h-24 w-full rounded-xl bg-cream/10 p-3 text-sm outline-none placeholder:text-cream/40" />
+        {sendErr && <p className="mt-2 text-xs text-red-300">{sendErr}</p>}
+        <button onClick={() => void send()} disabled={sending} className="mt-3 w-full rounded-xl bg-gold py-3 text-sm disabled:opacity-60">{sending ? "Sending…" : sent ? "Sent — we love you with the love of Christ" : "Send"}</button>
       </div>
       <p className="mx-6 mt-6 text-xs text-muted-foreground">Church: {address}</p>
       <button onClick={out} className="mx-6 mt-4 inline-flex items-center gap-2 text-sm text-gold"><LogOut className="h-4 w-4" />Sign out</button>

@@ -88,8 +88,7 @@ export async function getCurrentAdmin(): Promise<CurrentAdmin> {
       userId: user.id,
       email: user.email ?? null,
       isAdmin: false,
-      error:
-        "Could not check admin access. Make sure supabase/setup.sql has been run in this Supabase project.",
+      error: `Could not check admin access (${error.code || "no code"}: ${error.message}). Make sure supabase/setup.sql has been run in this Supabase project.`,
     };
   }
 
