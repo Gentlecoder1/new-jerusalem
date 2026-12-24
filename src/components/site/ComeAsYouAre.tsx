@@ -33,7 +33,11 @@ export function ComeAsYouAre() {
       }
       const rect = wrapEl.getBoundingClientRect();
       const scrollable = Math.max(1, rect.height - window.innerHeight);
-      const progress = clamp01(-rect.top / scrollable);
+      // Start revealing as the stage enters the viewport, then finish while
+      // the sticky screen is held, before the stage scrolls away.
+      const progress = clamp01(
+        (window.innerHeight - rect.top) / (window.innerHeight + scrollable),
+      );
       const mobile = window.innerWidth < 768;
       const insetY = (mobile ? 12 : 20) * (1 - progress);
       const insetX = (mobile ? 5 : 14) * (1 - progress);
@@ -61,9 +65,9 @@ export function ComeAsYouAre() {
   }, [cta["image"]]);
 
   return (
-    <div ref={wrap} className="visit-zoom-stage relative bg-background">
-    <section className="sticky top-0 flex h-svh items-center justify-center overflow-hidden" aria-label="Come as you are">
-      <div ref={box} className="visit-zoom-surface absolute inset-0 overflow-hidden bg-ink" aria-hidden="true">
+    <div ref={wrap} className="visit-zoom-stage relative bg-background" style={{ height: "220svh" }}>
+    <section className="sticky top-0 flex h-svh items-center justify-center overflow-hidden" style={{ position: "sticky", top: 0, height: "100svh" }} aria-label="Come as you are">
+      <div ref={box} className="visit-zoom-surface absolute inset-0 overflow-hidden bg-ink" style={{ clipPath: "inset(20% 14% round 32px)" }} aria-hidden="true">
         <img ref={img} src={cta["image"]} alt="" width={1920} height={1088} className="absolute inset-0 h-full w-full object-cover opacity-0" />
         <div ref={veil} className="absolute inset-0 bg-ink/55 opacity-0 backdrop-blur-sm" />
       </div>
