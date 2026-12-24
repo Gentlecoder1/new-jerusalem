@@ -124,10 +124,17 @@ export function Nav() {
                 </span>
               </button>
 
-              <div className="absolute left-1/2 top-full -translate-x-1/2 pt-6" onPointerEnter={show} onPointerLeave={hide}>
+              <div
+                aria-hidden={!open}
+                className={`absolute left-1/2 top-full -translate-x-1/2 pt-6 ${
+                  open ? "pointer-events-auto visible" : "pointer-events-none invisible"
+                }`}
+                onPointerEnter={show}
+                onPointerLeave={hide}
+              >
                 <div
                   className={`w-[430px] origin-top border border-cream/12 bg-ink/95 shadow-[0_40px_90px_-40px_rgba(0,0,0,0.9)] backdrop-blur-xl transition-all duration-500 ${
-                    open ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-3 opacity-0"
+                    open ? "translate-y-0 opacity-100" : "-translate-y-3 opacity-0"
                   }`}
                 >
                   {aboutItems.map((i, idx) => (

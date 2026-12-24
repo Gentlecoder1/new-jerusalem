@@ -24,19 +24,32 @@ export function ComeAsYouAre() {
       const matchMedia = gsap.matchMedia();
       media = matchMedia;
       matchMedia.add("(prefers-reduced-motion: no-preference)", () => {
+        const initialClip =
+          window.innerWidth < 768
+            ? "inset(12% 5% round 24px)"
+            : "inset(20% 14% round 32px)";
+        gsap.set(box.current, { clipPath: initialClip });
+        gsap.set(img.current, { opacity: 0, scale: 1.12 });
+        gsap.set(veil.current, { opacity: 0 });
         gsap.timeline({
+          defaults: { ease: "none" },
           scrollTrigger: {
             trigger: wrap.current,
             start: "top top",
-            end: "bottom bottom",
+            end: () => `+=${Math.max(1, (wrap.current?.offsetHeight ?? window.innerHeight) - window.innerHeight)}`,
             scrub: 0.5,
             invalidateOnRefresh: true,
             refreshPriority: -10,
           },
         })
-          .to(box.current, { clipPath: "inset(0% 0% round 0px)", ease: "none", duration: 1 }, 0)
-          .fromTo(img.current, { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1, ease: "none", duration: 0.9 }, 0.1)
-          .fromTo(veil.current, { opacity: 0 }, { opacity: 1, ease: "none", duration: 0.7 }, 0.1);
+          .fromTo(
+            box.current,
+            { clipPath: initialClip },
+            { clipPath: "inset(0% 0% round 0px)", duration: 1 },
+            0,
+          )
+          .fromTo(img.current, { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1, duration: 0.9 }, 0.05)
+          .fromTo(veil.current, { opacity: 0 }, { opacity: 1, duration: 0.7 }, 0.1);
       });
       ScrollTrigger.refresh();
       // Earlier pinned sections and late font loading can move this shared banner.
@@ -48,13 +61,13 @@ export function ComeAsYouAre() {
       void document.fonts.ready.then(() => { if (!cancelled) ScrollTrigger.refresh(); });
     })();
     return () => { cancelled = true; observer?.disconnect(); cancelAnimationFrame(refreshFrame); media?.revert(); };
-  }, []);
+  }, [cta["image"]]);
 
   return (
     <div ref={wrap} className="visit-zoom-stage relative bg-background">
     <section className="sticky top-0 flex h-svh items-center justify-center overflow-hidden" aria-label="Come as you are">
       <div ref={box} className="visit-zoom-surface absolute inset-0 overflow-hidden bg-ink" aria-hidden="true">
-        <img ref={img} src={cta["image"]} alt="" width={1920} height={1088} className="absolute inset-0 h-full w-full object-cover opacity-0" />
+        <img ref={img} src={cta["image"]} alt="" width={1920} height={1088} onLoad={() => window.dispatchEvent(new Event("resize"))} className="absolute inset-0 h-full w-full object-cover opacity-0" />
         <div ref={veil} className="absolute inset-0 bg-ink/55 opacity-0 backdrop-blur-sm" />
       </div>
         <div className="relative mx-auto w-[82%] max-w-2xl px-4 text-center text-cream md:w-[64%] md:px-6">
