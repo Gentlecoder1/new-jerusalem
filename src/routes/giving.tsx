@@ -24,7 +24,9 @@ function Giving() {
   const intro = asRecord(content["giving-intro"]);
   const options = asRecord(content["giving-options"]);
   const bank = asRecord(content["giving-bank"]);
+  const copy = asRecord(content["giving-copy"]);
   const impact = asList(content["giving-impact"]);
+  const frequencies = (copy["frequencies"] ?? "Once").split(",").map((v) => v.trim()).filter(Boolean);
   const amounts = (options["amounts"] ?? "")
     .split(",")
     .map((value) => Number(value.replace(/[^0-9.]/g, "")))
@@ -32,7 +34,7 @@ function Giving() {
   const funds = (options["funds"] ?? "").split(",").map((value) => value.trim()).filter(Boolean);
   const [amt, setAmt] = useState(10000);
   const [fund, setFund] = useState("");
-  const [freq, setFreq] = useState("Once");
+  const [freq, setFreq] = useState("");
   return (
     <>
       <PageHero image={hero["image"] ?? ""} eyebrow={hero["eyebrow"] ?? ""} script={hero["script"] ?? ""} title={hero["title"] ?? ""} />
@@ -53,10 +55,10 @@ function Giving() {
           {/* Giving form */}
           <Reveal delay={200} className="md:col-span-7">
             <div className="grain relative bg-ink p-8 text-cream shadow-lift md:p-14">
-              <p className="script text-5xl text-gold">Give online</p>
+              <p className="script text-5xl text-gold">{copy["onlineHeading"]}</p>
               <div className="mt-10 grid grid-cols-3 border border-cream/20">
-                {["Once", "Weekly", "Monthly"].map((f) => (
-                  <button key={f} onClick={() => setFreq(f)} className={`eyebrow py-4 transition-colors duration-500 ${freq === f ? "bg-gold text-ink" : "text-cream/70 hover:text-cream"}`}>{f}</button>
+                {frequencies.map((f) => (
+                  <button key={f} onClick={() => setFreq(f)} className={`eyebrow py-4 transition-colors duration-500 ${(freq || frequencies[0]) === f ? "bg-gold text-ink" : "text-cream/70 hover:text-cream"}`}>{f}</button>
                 ))}
               </div>
               <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -67,11 +69,11 @@ function Giving() {
                 ))}
               </div>
               <label className="mt-8 block">
-                <span className="eyebrow text-cream/60">Custom amount</span>
+                <span className="eyebrow text-cream/60">{copy["customAmount"]}</span>
                 <input type="number" value={amt} onChange={(e) => setAmt(Number(e.target.value))} className="mt-3 w-full border-b border-cream/30 bg-transparent pb-3 font-display text-5xl outline-none focus:border-gold" />
               </label>
               <div className="mt-10">
-                <span className="eyebrow text-cream/60">Direct my gift to</span>
+                <span className="eyebrow text-cream/60">{copy["directGift"]}</span>
                 <div className="mt-4 flex flex-wrap gap-2">
                   {funds.map((f) => (
                     <button key={f} onClick={() => setFund(f)} className={`rounded-full border px-5 py-2.5 text-sm transition-all duration-500 ${(fund || funds[0]) === f ? "border-gold bg-gold/15 text-gold-soft" : "border-cream/20 text-cream/70"}`}>{f}</button>
@@ -79,7 +81,7 @@ function Giving() {
                 </div>
               </div>
               <button className="eyebrow mt-12 w-full rounded-full bg-gold py-5 text-ink transition-transform duration-500 hover:scale-[1.02]">
-                Give ₦{amt.toLocaleString()} {freq !== "Once" ? freq.toLowerCase() : ""}
+                Give ₦{amt.toLocaleString()} {(freq || frequencies[0]) !== frequencies[0] ? (freq || frequencies[0])?.toLowerCase() : ""}
               </button>
             </div>
           </Reveal>
@@ -90,35 +92,23 @@ function Giving() {
       <section className="bg-secondary pb-40 pt-32">
         <div className="mx-auto max-w-[1400px] px-6 md:px-12">
           <Reveal>
-            <h2 className="font-display text-5xl md:text-6xl">This year, <em className="text-clay">together</em></h2>
+            <h2 className="font-display text-5xl md:text-6xl">{copy["impactHeading"]}</h2>
           </Reveal>
-          <div className="mt-20 grid auto-rows-[200px] grid-cols-2 gap-4 md:grid-cols-4">
-            <Reveal variant="clip" className="col-span-2 row-span-2 overflow-hidden">
-              <img src={impact[0]?.["image"]} alt="" loading="lazy" className="h-full w-full object-cover" />
-            </Reveal>
-            <Reveal className="flex flex-col justify-end bg-ink p-8 text-cream">
-              <p className="font-display text-5xl text-gold">{impact[0]?.["value"]}</p>
-              <p className="mt-2 text-cream/70">{impact[0]?.["label"]}</p>
-            </Reveal>
-            <Reveal variant="clip" delay={150} className="row-span-2 overflow-hidden">
-              <img src={impact[1]?.["image"]} alt="" loading="lazy" className="h-full w-full object-cover" />
-            </Reveal>
-            <Reveal delay={100} className="flex flex-col justify-end bg-gold p-8 text-ink">
-              <p className="font-display text-5xl">{impact[1]?.["value"]}</p>
-              <p className="mt-2">{impact[1]?.["label"]}</p>
-            </Reveal>
-            <Reveal variant="clip" delay={200} className="col-span-2 overflow-hidden md:col-span-3">
-              <img src={impact[2]?.["image"]} alt="" loading="lazy" className="h-full w-full object-cover" />
-            </Reveal>
-            <Reveal delay={150} className="col-span-2 flex flex-col justify-end border border-border p-8 md:col-span-1">
-              <p className="font-display text-5xl text-clay">{impact[2]?.["value"]}</p>
-              <p className="mt-2 text-muted-foreground">{impact[2]?.["label"]}</p>
-            </Reveal>
+          <div className="mt-20 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {impact.map((item, n) => (
+              <Reveal key={`${item["label"]}-${n}`} delay={n * 100} className="overflow-hidden bg-card shadow-lift">
+                <img src={item["image"]} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                <div className="p-8">
+                  <p className="font-display text-5xl text-clay">{item["value"]}</p>
+                  <p className="mt-2 text-muted-foreground">{item["label"]}</p>
+                </div>
+              </Reveal>
+            ))}
           </div>
           <Reveal className="mx-auto mt-32 max-w-3xl border-t border-border pt-12 text-center">
-            <p className="eyebrow text-clay">Other ways to give</p>
+            <p className="eyebrow text-clay">{copy["otherWays"]}</p>
             <p className="mt-6 font-display text-3xl leading-snug">
-              Bank transfer to <em>{bank["accountName"]}</em> · {bank["bank"]} {bank["accountNumber"]} — or give in person any Sunday.
+              Bank transfer to <em>{bank["accountName"]}</em> · {bank["bank"]} {bank["accountNumber"]} — {copy["inPerson"]}
             </p>
           </Reveal>
         </div>

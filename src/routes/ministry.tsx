@@ -26,6 +26,7 @@ function Ministry() {
   const activities = asList(content["ministry-activities"]);
   const leaders = asList(content["ministry-leaders"]);
   const media = asList(content["ministry-media"]);
+  const copy = asRecord(content["ministry-copy"]);
   const actions = asList(content["ministry-actions"]);
   const today = words.length ? words[new Date().getDate() % words.length]?.["quote"] : "";
   const mediaClasses = ["md:col-span-2 md:row-span-2", "", "md:row-span-2", ""];
@@ -54,14 +55,14 @@ function Ministry() {
 
       <section className="grain bg-ink py-24 text-cream">
         <div className="mx-auto max-w-4xl px-6 text-center">
-          <p className="eyebrow text-gold-soft">Word of God for you today</p>
+          <p className="eyebrow text-gold-soft">{copy["wordEyebrow"]}</p>
           <p className="mt-6 font-display text-3xl italic md:text-4xl">{today}</p>
-          <Link to="/connect" search={{ reason: "Personal prayer request" }} className="eyebrow link-draw mt-10 inline-block pb-1 text-gold-soft">Get a word for you today</Link>
+          <Link to="/connect" search={{ reason: "Personal prayer request" }} className="eyebrow link-draw mt-10 inline-block pb-1 text-gold-soft">{copy["wordLink"]}</Link>
         </div>
       </section>
 
       <section className="mx-auto max-w-[1400px] px-6 py-28 md:px-12">
-        <h2 className="font-display text-4xl md:text-5xl">What we <em className="text-clay">do</em></h2>
+        <h2 className="font-display text-4xl md:text-5xl">{copy["activitiesHeading"]}</h2>
         <div className="mt-14 grid gap-4 md:grid-cols-4">
           {activities.map((item, n) => (
             <Reveal key={`${item["title"]}-${n}`} variant="clip" delay={n * 100} className={`group relative overflow-hidden ${n % 2 ? "aspect-[3/4] md:mt-16" : "aspect-[4/5]"}`}>
@@ -73,11 +74,11 @@ function Ministry() {
         </div>
       </section>
 
-      <Marquee words={["Love", "Truth", "Healing", "Deliverance", "Let love flow"]} />
+      <Marquee words={(copy["marqueeWords"] ?? "").split(",").map((w) => w.trim()).filter(Boolean)} />
 
       <section className="mx-auto max-w-[1400px] px-6 py-28 md:px-12">
-        <p className="eyebrow text-clay">Trustees, leaders & ministers</p>
-        <h2 className="mt-4 font-display text-4xl md:text-5xl">The people who <em>serve</em></h2>
+        <p className="eyebrow text-clay">{copy["leadersEyebrow"]}</p>
+        <h2 className="mt-4 font-display text-4xl md:text-5xl">{copy["leadersHeading"]}</h2>
         <div className="mt-14 grid grid-cols-2 gap-6 md:grid-cols-4">
           {leaders.map((leader, n) => (
             <Reveal key={`${leader["role"]}-${n}`} delay={n * 100}>
@@ -87,17 +88,18 @@ function Ministry() {
             </Reveal>
           ))}
         </div>
-        <p className="mt-10 text-muted-foreground">Members: a growing family across Okene and beyond — every member is a living stone in the City of Truth.</p>
+        <p className="mt-10 text-muted-foreground">{copy["membersText"]}</p>
       </section>
 
       <section className="bg-secondary py-28">
         <div className="mx-auto max-w-[1400px] px-6 md:px-12">
-          <h2 className="font-display text-4xl md:text-5xl">Media & <em className="text-clay">resources</em></h2>
+          <h2 className="font-display text-4xl md:text-5xl">{copy["mediaHeading"]}</h2>
           <div className="mt-14 grid auto-rows-[240px] gap-4 md:grid-cols-4">
             {media.map((m, n) => (
               <Reveal key={`${m["title"]}-${n}`} variant="clip" delay={n * 100} className={`group relative overflow-hidden ${mediaClasses[n % mediaClasses.length]}`}>
                 <img src={m["image"]} alt={m["title"] ?? ""} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1.4s] group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/20 to-transparent" />
+                {m["link"] && <a href={m["link"]} target="_blank" rel="noreferrer" aria-label={m["title"]} className="absolute inset-0 z-10" />}
                 <div className="absolute inset-x-0 bottom-0 p-6 text-cream">
                   <p className="font-display text-2xl italic">{m["title"]}</p>
                   <p className="mt-1 text-sm text-cream/75">{m["text"]}</p>
@@ -111,23 +113,23 @@ function Ministry() {
       <section className="mx-auto max-w-[1400px] px-6 py-28 md:px-12">
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-4">
-            <p className="eyebrow text-clay">Get involved</p>
-            <h2 className="mt-4 font-display text-4xl md:text-5xl">The fountain of the water of life is here.</h2>
-            <p className="mt-6 text-muted-foreground">Help the feeble, as we were taught. Choose how you'd like to reach us.</p>
-            <img src={activities[0]?.["image"]} alt="" loading="lazy" className="mt-10 hidden aspect-[3/4] w-full object-cover md:block" />
+            <p className="eyebrow text-clay">{copy["involvedEyebrow"]}</p>
+            <h2 className="mt-4 font-display text-4xl md:text-5xl">{copy["involvedHeading"]}</h2>
+            <p className="mt-6 text-muted-foreground">{copy["involvedText"]}</p>
+            <img src={copy["involvedImage"]} alt="" loading="lazy" className="mt-10 hidden aspect-[3/4] w-full object-cover md:block" />
           </div>
           <div className="md:col-span-8">
             {actions.map((action, n) => (
               <Reveal key={`${action["label"]}-${n}`} delay={n * 60}>
                 <Link to="/connect" search={{ reason: action["reason"] }} className="group flex items-baseline justify-between gap-6 border-b border-border py-7 transition-all duration-700 hover:pl-4">
                   <span className="font-display text-3xl transition-colors group-hover:text-clay md:text-4xl">{action["label"]}</span>
-                  <span className={`eyebrow ${action["reason"]?.startsWith("Emergency") ? "text-gold" : "text-muted-foreground"}`}>Connect</span>
+                  <span className={`eyebrow ${action["reason"]?.startsWith("Emergency") ? "text-gold" : "text-muted-foreground"}`}>{copy["connectLabel"]}</span>
                 </Link>
               </Reveal>
             ))}
             <div className="mt-10 flex flex-wrap gap-6">
-              <Link to="/giving" className="eyebrow rounded-full bg-ink px-8 py-4 text-cream">Make a donation</Link>
-              <Link to="/visit" className="eyebrow rounded-full border border-ink px-8 py-4">I want to visit the church</Link>
+              <Link to="/giving" className="eyebrow rounded-full bg-ink px-8 py-4 text-cream">{copy["donationLabel"]}</Link>
+              <Link to="/visit" className="eyebrow rounded-full border border-ink px-8 py-4">{copy["visitLabel"]}</Link>
             </div>
           </div>
         </div>

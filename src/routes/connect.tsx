@@ -34,6 +34,7 @@ function Connect() {
   const { content } = useSiteContent();
   const hero = asRecord(content["connect-hero"]);
   const intro = asRecord(content["connect-intro"]);
+  const copy = asRecord(content["connect-copy"]);
   const { reason } = Route.useSearch();
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
@@ -69,7 +70,7 @@ function Connect() {
           }}
         >
           {sent ? (
-            <p className="font-display text-3xl italic text-clay">Thank you. I love you… with the love of Christ. We'll be in touch soon.</p>
+            <p className="font-display text-3xl italic text-clay">{copy["success"]}</p>
           ) : (
             <>
               <label className="block"><span className="eyebrow text-muted-foreground">Reason</span>

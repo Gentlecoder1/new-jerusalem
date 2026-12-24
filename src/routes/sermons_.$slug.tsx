@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Facebook, Instagram, Youtube, Twitter } from "lucide-react";
-import { sermonsFromContent, useSiteContent } from "@/content/site-content";
+import { asRecord, sermonsFromContent, useSiteContent } from "@/content/site-content";
 import { Reveal } from "@/components/site/Reveal";
 
 export const Route = createFileRoute("/sermons_/$slug")({
@@ -18,13 +18,14 @@ export const Route = createFileRoute("/sermons_/$slug")({
 function SermonPage() {
   const { slug } = Route.useParams();
   const { content, loaded } = useSiteContent();
+  const copy = asRecord(content["sermons-copy"]);
   const sermons = sermonsFromContent(content["sermons-list"]);
   const s = sermons.find((x) => x.slug === slug);
   if (!s) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background">
         <p className="font-display text-3xl italic">{loaded ? "Sermon not found" : "Loading sermon…"}</p>
-        <Link to="/sermons" className="eyebrow link-draw pb-1">Back to sermons</Link>
+        <Link to="/sermons" className="eyebrow link-draw pb-1">{copy["backLabel"]}</Link>
       </div>
     );
   }
@@ -39,9 +40,11 @@ function SermonPage() {
     <>
       <section className="grain bg-ink pb-24 pt-36 text-cream">
         <div className="mx-auto max-w-[1200px] px-6 md:px-12">
-          <Link to="/sermons" className="eyebrow link-draw pb-1 text-gold-soft">← All sermons</Link>
+          <Link to="/sermons" className="eyebrow link-draw pb-1 text-gold-soft">← {copy["allSermons"]}</Link>
           <Reveal variant="clip" className="mt-8 aspect-video w-full overflow-hidden bg-ink shadow-lift">
-            {s.video ? (
+            {s.video && /^https?:\/\//i.test(s.video) ? (
+              <video src={s.video} poster={s.img} controls className="h-full w-full object-cover" />
+            ) : s.video ? (
               <iframe
                 className="h-full w-full"
                 src={`https://www.youtube.com/embed/${s.video}`}
@@ -61,7 +64,7 @@ function SermonPage() {
               <p className="script mt-6 text-3xl text-gold">{s.sp}</p>
             </div>
             <div className="md:col-span-4">
-              <p className="eyebrow text-gold-soft">Find this message on</p>
+              <p className="eyebrow text-gold-soft">{copy["findMessage"]}</p>
               <div className="mt-4 flex gap-3">
                 {socials.map(({ label, href, Icon }) => (
                   <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label}
@@ -75,7 +78,7 @@ function SermonPage() {
         </div>
       </section>
       <section className="mx-auto max-w-[1200px] px-6 py-24 md:px-12">
-        <p className="eyebrow text-clay">Keep listening</p>
+        <p className="eyebrow text-clay">{copy["keepListening"]}</p>
         <div className="mt-10 grid gap-8 md:grid-cols-3">
           {more.map((x) => (
             <Link key={x.slug} to="/sermons/$slug" params={{ slug: x.slug }} className="group">

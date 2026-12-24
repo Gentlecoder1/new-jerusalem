@@ -27,6 +27,7 @@ function About() {
   const beliefs = asList(content["about-beliefs"]);
   const testimonies = asList(content["home-testimonies"]);
   const team = asList(content["about-team"]);
+  const copy = asRecord(content["about-copy"]);
   const lead = team[0];
   const others = team.slice(1);
   return (
@@ -37,6 +38,7 @@ function About() {
         <Reveal>
           <p className="max-w-5xl font-display text-4xl leading-snug md:text-5xl">{story["heading"]}</p>
           {story["body"] && <p className="mt-8 max-w-3xl text-lg leading-relaxed text-muted-foreground">{story["body"]}</p>}
+          {story["image"] && <Reveal variant="clip" className="mt-12 aspect-[16/9] overflow-hidden"><img src={story["image"]} alt="" loading="lazy" className="h-full w-full object-cover" /></Reveal>}
         </Reveal>
       </section>
 
@@ -52,11 +54,12 @@ function About() {
             </Reveal>
           </div>
           <div>
-            <p className="eyebrow text-gold-soft">The journey</p>
+            <p className="eyebrow text-gold-soft">{copy["journeyEyebrow"]}</p>
             {timeline.map((item, n) => (
               <Reveal key={`${item["year"]}-${n}`} delay={n * 120} className="border-b border-cream/15 py-10">
                 <p className="font-display text-6xl italic text-gold-gradient">{item["year"]}</p>
                 <p className="mt-2 max-w-sm text-lg text-cream/70">{item["text"]}</p>
+                {item["image"] && <img src={item["image"]} alt="" loading="lazy" className="mt-6 aspect-[4/3] w-full max-w-md object-cover md:hidden" />}
               </Reveal>
             ))}
           </div>
@@ -65,16 +68,16 @@ function About() {
 
       {/* Beliefs — pinned horizontal scroll */}
       <BeliefsScroller
-        items={beliefs.map((item) => ({ title: item["title"] ?? "", text: item["text"] ?? "", image: item["image"] ?? "" }))}
+        items={beliefs.map((item) => ({ title: item["title"] ?? "", text: item["text"] ?? "", image: item["image"] ?? "" }))} eyebrow={copy["beliefsEyebrow"]} heading={copy["beliefsHeading"]}
       />
 
-      <Marquee words={["Faith", "Hope", "Love"]} />
+      <Marquee words={(copy["marqueeWords"] ?? "").split(",").map((w) => w.trim()).filter(Boolean)} />
 
       {/* Testimonies */}
       <section className="bg-secondary py-28">
         <div className="mx-auto max-w-[1400px] px-6 md:px-12">
-          <Reveal><p className="eyebrow text-clay">Testimonies</p></Reveal>
-          <h2 className="mt-4 font-display text-4xl md:text-5xl">Stories of <em className="text-clay">grace</em></h2>
+          <Reveal><p className="eyebrow text-clay">{copy["testimoniesEyebrow"]}</p></Reveal>
+          <h2 className="mt-4 font-display text-4xl md:text-5xl">{copy["testimoniesHeading"]}</h2>
           <div className="mt-16 grid gap-6 md:grid-cols-3">
             {testimonies.map((item, n) => (
               <Reveal key={`${item["name"]}-${n}`} delay={n * 120} className={n === 1 ? "md:mt-12" : ""}>

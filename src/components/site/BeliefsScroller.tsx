@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 
 type Belief = { title: string; text: string; image: string };
 
-export function BeliefsScroller({ items }: { items: Belief[] }) {
+export function BeliefsScroller({ items, eyebrow, heading }: { items: Belief[]; eyebrow?: string | undefined; heading?: string | undefined }) {
   const section = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
 
@@ -47,9 +47,9 @@ export function BeliefsScroller({ items }: { items: Belief[] }) {
     <div>
     <section ref={section} className="relative flex h-screen flex-col justify-center overflow-hidden bg-background">
       <div className="mx-auto mb-10 w-full max-w-[1400px] px-6 md:px-12">
-        <p className="eyebrow text-clay">Our convictions</p>
+        <p className="eyebrow text-clay">{eyebrow}</p>
         <h2 className="mt-3 font-display text-5xl md:text-5xl">
-          What we <em className="text-clay">believe</em>
+          {heading}
         </h2>
       </div>
       <div

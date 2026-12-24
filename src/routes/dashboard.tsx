@@ -37,6 +37,7 @@ import {
   siteImagePath,
   siteImageUrl,
   uploadImageToStorage,
+  uploadVideoToStorage,
 } from "@/lib/supabase";
 
 export const Route = createFileRoute("/dashboard")({
@@ -63,24 +64,32 @@ function youtubeId(v: string) {
 }
 
 function VideoField({ v, set, poster, cls }: { v: string; set: (x: string) => void; poster?: string; cls: string }) {
-  const isFile = v.startsWith("blob:") || v.startsWith("data:video");
-  const yt = !isFile && v ? youtubeId(v) : null;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const yt = v ? youtubeId(v) : null;
+  const direct = /^https?:\/\//i.test(v) && !yt ? v : null;
   const posterSrc = poster && (poster.startsWith("http") || poster.startsWith("data:")) ? poster : undefined;
+  const upload = async (file: File) => {
+    setBusy(true); setError(null); window.dispatchEvent(new CustomEvent("dashboard-upload", { detail: 1 }));
+    try {
+      const url = await uploadVideoToStorage(`sermons/${Date.now()}-${safeUploadFilename(file.name)}`, file);
+      set(url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not upload that video.");
+    } finally { setBusy(false); window.dispatchEvent(new CustomEvent("dashboard-upload", { detail: -1 })); }
+  };
   return (
     <div className="mt-1 space-y-3">
       <div className="flex flex-col gap-3 sm:flex-row">
-        <input value={isFile ? "Uploaded video file" : v} onChange={(e) => set(e.target.value)} placeholder="Paste YouTube link, e.g. https://youtu.be/…" className={cls + " mt-0"} />
-        <label className="eyebrow shrink-0 cursor-pointer rounded-full border border-border px-4 py-2 text-center hover:border-clay">
-          Upload video
-          <input type="file" accept="video/*" className="hidden" onChange={(e) => {
-            const file = e.target.files?.[0]; if (file) set(URL.createObjectURL(file));
-          }} />
+        <input value={v} onChange={(e) => set(e.target.value)} placeholder="Paste YouTube link, e.g. https://youtu.be/…" className={cls + " mt-0"} />
+        <label className={`eyebrow shrink-0 rounded-full border border-border px-4 py-2 text-center hover:border-clay ${busy ? "pointer-events-none opacity-50" : "cursor-pointer"}`}>
+          {busy ? "Uploading…" : "Upload video"}
+          <input type="file" accept="video/mp4,video/webm,video/quicktime" className="hidden" disabled={busy} onChange={(e) => { const file=e.target.files?.[0]; e.target.value=""; if(file) void upload(file); }} />
         </label>
       </div>
+      {error && <p className="text-sm text-destructive">{error}</p>}
       <div className="aspect-video overflow-hidden rounded-lg bg-ink">
-        {isFile ? (
-          <video src={v} poster={posterSrc} controls className="h-full w-full object-cover" />
-        ) : yt ? (
+        {direct ? <video src={direct} poster={posterSrc} controls className="h-full w-full object-cover" /> : yt ? (
           <iframe src={`https://www.youtube.com/embed/${yt}`} title="Sermon preview" allowFullScreen className="h-full w-full" />
         ) : posterSrc ? (
           <img src={posterSrc} alt="" className="h-full w-full object-cover opacity-70" />
@@ -124,17 +133,20 @@ const section = (
 const heroFields: Field[] = [
   { key: "image", label: "Hero image", type: "image" },
   { key: "eyebrow", label: "Small line" },
-  { key: "script", label: "Script line" },
+  { key: "script", label: "Accent line" },
   { key: "title", label: "Title", type: "textarea" },
 ];
+
+
+const copyFields = (keys: string[]): Field[] => keys.map((key) => ({ key, label: key.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase()), type: /text|desc|heading|success|members|involvedText|previewText/i.test(key) ? "textarea" : "text" }));
 
 const SECTIONS: Section[] = [
   section(LOCATION_SECTION, "Every page", "Church location — maps & footer", "Address used by maps, directions, footer and Plan a visit.", "single", [
     { key: "address", label: "Church address / Google Maps search location", type: "textarea" },
   ]),
-  section("home-hero", "Home page", "Hero — background slideshow", "Slides shown at the top of the homepage. Publishing replaces the sample slides completely.", "list", [
+  section("home-hero", "Home page", "Hero — background slideshow", "Slides shown at the top of the homepage. ", "list", [
     { key: "image", label: "Image", type: "image" },
-    { key: "caption", label: "Script caption" },
+    { key: "caption", label: "Accent caption" },
   ], "Slide"),
   section("home-hero-text", "Home page", "Hero — headline & buttons", "Words and buttons over the homepage slideshow.", "single", [
     { key: "eyebrow", label: "Small line" },
@@ -150,7 +162,7 @@ const SECTIONS: Section[] = [
     { key: "linkText", label: "Link text" },
     { key: "image", label: "Main image", type: "image" },
     { key: "secondaryImage", label: "Second image", type: "image" },
-    { key: "script", label: "Script text" },
+    { key: "script", label: "Accent text" },
   ]),
   section("home-marquee", "Home page", "Scrolling words strip", "Words separated by commas.", "single", [
     { key: "words", label: "Words", type: "textarea" },
@@ -162,7 +174,7 @@ const SECTIONS: Section[] = [
     { key: "text", label: "Description", type: "textarea" },
     { key: "image", label: "Image", type: "image" },
   ], "Gathering"),
-  section("home-ministries", "Home page", "Ministries bento grid", "Ministry tiles on the homepage. Publishing replaces the sample tiles completely.", "list", [
+  section("home-ministries", "Home page", "Ministries bento grid", "Ministry tiles on the homepage. ", "list", [
     { key: "name", label: "Name" },
     { key: "text", label: "Short text", type: "textarea" },
     { key: "image", label: "Image", type: "image" },
@@ -188,7 +200,7 @@ const SECTIONS: Section[] = [
     { key: "text", label: "Text", type: "textarea" },
     { key: "image", label: "Image", type: "image" },
   ], "Belief"),
-  section("home-testimonies", "About page", "Testimonies", "Testimony cards. Publishing replaces the sample stories completely.", "list", [
+  section("home-testimonies", "About page", "Testimonies", "Testimony cards. ", "list", [
     { key: "quote", label: "Quote", type: "textarea" },
     { key: "name", label: "Name" },
     { key: "since", label: "Member since / caption" },
@@ -204,7 +216,7 @@ const SECTIONS: Section[] = [
   section("sermons-featured", "Sermons page", "Featured sermon", "Slug of the sermon to feature. Leave blank to feature the first sermon.", "single", [
     { key: "slug", label: "Sermon slug" },
   ]),
-  section("sermons-list", "Sermons page", "Sermons", "Home shows the first three. Publishing replaces every sample sermon on Home, Sermons, sermon pages and the mobile app.", "list", [
+  section("sermons-list", "Sermons page", "Sermons", "Home shows the first three. The published list is used on Home, Sermons, sermon pages and the mobile app.", "list", [
     { key: "t", label: "Title" },
     { key: "slug", label: "Slug (optional — generated from title)" },
     { key: "s", label: "Series" },
@@ -220,7 +232,7 @@ const SECTIONS: Section[] = [
     { key: "x", label: "X post link", type: "url" },
   ], "Sermon"),
   section("events-hero", "Events page", "Page hero", "Top banner on the Events page.", "single", heroFields),
-  section("events-list", "Events page", "Upcoming events", "First event is featured; all events appear as cards and on Home. Publishing replaces sample events completely.", "list", [
+  section("events-list", "Events page", "Upcoming events", "First event is featured; all events appear as cards and on Home.", "list", [
     { key: "title", label: "Title" },
     { key: "date", label: "Date (e.g. Dec 24, 2026)" },
     { key: "time", label: "Time" },
@@ -295,17 +307,28 @@ const SECTIONS: Section[] = [
     { key: "eyebrow", label: "Small line" },
     { key: "heading", label: "Heading", type: "textarea" },
     { key: "body", label: "Body", type: "textarea" },
-    { key: "script", label: "Script line" },
+    { key: "script", label: "Accent line" },
   ]),
-  section("mobile-daily", "Mobile app", "Daily bread", "Daily scripture in the mobile app preview.", "single", [
+  section("mobile-daily", "Mobile app", "Daily bread", "Daily scripture in the mobile app.", "single", [
     { key: "quote", label: "Quote", type: "textarea" },
     { key: "reference", label: "Reference" },
   ]),
   section("mobile-live", "Mobile app", "Live stream", "YouTube channel used for live services in the mobile app.", "single", [
     { key: "youtubeChannelId", label: "YouTube channel ID" },
   ]),
+
+  section("site-identity", "Every page", "Header, navigation & footer labels", "Brand, menu and footer wording.", "single", copyFields(["brandName","tagline","aboutLabel","aboutUsLabel","aboutUsDesc","ministryLabel","ministryDesc","connectLabel","connectDesc","visitLabel","visitDesc","sermonsLabel","eventsLabel","giveLabel","givingLabel","mobileChurchHeading","mobileMoreHeading","footerVisit","footerExplore","footerContact","footerSocials","adminLabel","findUs","directions"])),
+  section("home-copy", "Home page", "Section headings & labels", "Headings and labels between homepage sections.", "single", copyFields(["gatheringsEyebrow","gatheringsHeading","sermonsHeading","allSermons","listenNow","ministriesHeading","ministriesText","joinLabel","eventsEyebrow","eventsHeading","detailsLabel"])),
+  section("about-copy", "About page", "Section headings & labels", "Journey, beliefs, marquee and testimonies wording.", "single", copyFields(["journeyEyebrow","beliefsEyebrow","beliefsHeading","marqueeWords","testimoniesEyebrow","testimoniesHeading"])),
+  section("sermons-copy", "Sermons page", "Section headings & labels", "Featured, archive and sermon-page wording.", "single", copyFields(["playLabel","featuredLabel","archiveHeading","watchLabel","findMessage","keepListening","allSermons","backLabel"])),
+  section("events-copy", "Events page", "Section headings & labels", "Featured event, marquee and event-card wording.", "single", copyFields(["featuredLabel","venueName","marqueeWords","heading","registerLabel","saveDateLabel"])),
+  section("giving-copy", "Giving page", "Section headings & labels", "Giving form and impact-section wording.", "single", copyFields(["onlineHeading","frequencies","customAmount","directGift","impactHeading","otherWays","inPerson"])),
+  section("visit-copy", "Plan a visit page", "Section headings & labels", "Visit-page headings, form and success wording.", "single", copyFields(["expectEyebrow","expectHeading","findUs","formHeading","success","question","questionLink"])),
+  section("ministry-copy", "Ministry page", "Section headings, labels & image", "Ministry-page headings, marquee, buttons and get-involved image.", "single", [...copyFields(["wordEyebrow","wordLink","activitiesHeading","marqueeWords","leadersEyebrow","leadersHeading","membersText","mediaHeading","involvedEyebrow","involvedHeading","involvedText","connectLabel","donationLabel","visitLabel"]), { key: "involvedImage", label: "Get involved image", type: "image" }]),
+  section("connect-copy", "Connect page", "Form success message", "Message shown after a request is sent.", "single", copyFields(["success"])),
+  section("mobile-copy", "Mobile app", "App headings & labels", "Mobile app preview, auth and screen wording.", "single", copyFields(["previewEyebrow","previewHeading","previewText","authTitle","authText","nextService","dailyBread","latestMessage","gatheringsHeading","sermonsTitle","sermonsSub","liveTitle","liveSub","giveTitle","giveSub","profileTitle","profileSub","requestHeading","giveButton"])),
   section("cta", "Every page", "“Come as you are” banner", "Zoom banner above the footer.", "single", [
-    { key: "script", label: "Script line" },
+    { key: "script", label: "Accent line" },
     { key: "heading", label: "Heading", type: "textarea" },
     { key: "text", label: "Extra text", type: "textarea" },
     { key: "image", label: "Background image", type: "image" },
@@ -416,7 +439,7 @@ function Requests() {
           </div>
         ))}
       </div>
-      <p className="mt-8 text-sm text-muted-foreground">Live from Supabase. Only approved admins can read these requests.</p>
+      <p className="mt-8 text-sm text-muted-foreground">Only approved admins can read these requests.</p>
     </main>
   );
 }
@@ -1034,10 +1057,17 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
   const [loadingContent, setLoadingContent] = useState(true);
   const [contentError, setContentError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(0);
   const [active, setActive] = useState(OVERVIEW);
   const [saved, setSaved] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
+  useEffect(() => {
+    const onUpload = (event: Event) => setUploading((count) => Math.max(0, count + Number((event as CustomEvent<number>).detail || 0)));
+    window.addEventListener("dashboard-upload", onUpload);
+    return () => window.removeEventListener("dashboard-upload", onUpload);
+  }, []);
+
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
@@ -1056,7 +1086,7 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
           setContentError(
             err instanceof Error
               ? err.message
-              : "Could not load published website content. Make sure the latest supabase/setup.sql has been run.",
+              : "Could not load published website content.",
           );
         }
       })
@@ -1091,7 +1121,7 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
         );
         if (items.length === 0) {
           throw new Error(
-            "Add at least one item before publishing, or use “Clear published content” to return to the sample content.",
+            "Add at least one item before publishing.",
           );
         }
         content = items;
@@ -1104,7 +1134,7 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
       setContentError(
         err instanceof Error
           ? err.message
-          : "Could not publish this section. Make sure the latest supabase/setup.sql has been run.",
+          : "Could not publish this section.",
       );
     } finally {
       setSaving(false);
@@ -1180,7 +1210,7 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
           })}
         </nav>
         <div className="m-3 rounded-xl bg-cream/5 p-4">
-          <p className="text-sm text-cream/80">Website images and published sections save live to Supabase. Sample content shows only until a section is published.</p>
+          <p className="text-sm text-cream/80">Manage website content, images, requests and visit sign-ups.</p>
           <Link to="/" className="eyebrow mt-3 inline-block text-gold-soft hover:text-cream">View website →</Link>
         </div>
       </aside>
@@ -1213,10 +1243,10 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
             {loadingContent
               ? "Loading published content…"
               : publishedIds.has(section.id)
-                ? "Published from Supabase — sample content is replaced"
+                ? "Published"
                 : section.kind === "list"
-                  ? "Sample content is showing on the website — publish your items to replace it completely"
-                  : "Sample content is showing until you publish this section"}
+                  ? "Not published yet"
+                  : "Not published yet"}
           </p>
           {contentError && <p className="mt-4 max-w-3xl rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{contentError}</p>}
 
@@ -1253,12 +1283,12 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
           </div>
 
           <div className="sticky bottom-4 mt-6 flex flex-wrap items-center gap-4 rounded-2xl bg-ink px-5 py-4 text-cream shadow-lift">
-            <button disabled={saving || loadingContent} onClick={() => void save()} className="eyebrow rounded-full bg-gold px-8 py-3 text-cream hover:bg-gold-soft hover:text-ink disabled:opacity-60">{saving ? "Publishing…" : "Publish to website"}</button>
-            <button disabled={saving} onClick={loadSamples} className="eyebrow text-cream/70 hover:text-cream disabled:opacity-50">Load sample content</button>
+            <button disabled={saving || loadingContent || uploading > 0} onClick={() => void save()} className="eyebrow rounded-full bg-gold px-8 py-3 text-cream hover:bg-gold-soft hover:text-ink disabled:opacity-60">{uploading > 0 ? "Uploading…" : saving ? "Publishing…" : "Publish to website"}</button>
+            <button disabled={saving} onClick={loadSamples} className="eyebrow text-cream/70 hover:text-cream disabled:opacity-50">Load placeholder content</button>
             {publishedIds.has(section.id) && (
               <button disabled={saving} onClick={() => void clearPublished()} className="eyebrow text-cream/70 hover:text-cream disabled:opacity-50">Clear published content</button>
             )}
-            <span className="text-sm text-cream/60">{saved ? `Published at ${saved} — refresh the website to see it live.` : "Publishing saves this section to Supabase and replaces its sample content."}</span>
+            <span className="text-sm text-cream/60">{saved ? `Published at ${saved} — refresh the website to see it.` : "Publishing updates this section on the website."}</span>
           </div>
         </main>}
       </div>
@@ -1287,6 +1317,7 @@ function ImageField({
   const upload = async (file: File) => {
     setBusy(true);
     setError(null);
+    window.dispatchEvent(new CustomEvent("dashboard-upload", { detail: 1 }));
     try {
       const path = `uploads/${uploadFolder}/${Date.now()}-${safeUploadFilename(file.name)}`;
       const url = await uploadImageToStorage(path, file);
@@ -1295,6 +1326,7 @@ function ImageField({
       setError(err instanceof Error ? err.message : "Could not upload that image.");
     } finally {
       setBusy(false);
+      window.dispatchEvent(new CustomEvent("dashboard-upload", { detail: -1 }));
     }
   };
 
