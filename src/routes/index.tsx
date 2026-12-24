@@ -77,6 +77,7 @@ function Home() {
   const ministries = asList(content["home-ministries"]);
   const scripture = asRecord(content["home-scripture"]);
   const events = asList(content["events-list"]).slice(0, 4);
+  const copy = asRecord(content["home-copy"]);
   const marqueeWords = (asRecord(content["home-marquee"])["words"] ?? "")
     .split(",")
     .map((word) => word.trim())
@@ -124,8 +125,8 @@ function Home() {
       {/* Weekly gatherings — alternating full-bleed rows */}
       <section className="grain relative mt-24 bg-ink text-cream">
         <div className="mx-auto max-w-[1400px] px-6 pb-16 pt-28 md:px-12">
-          <p className="eyebrow text-gold-soft">Every week</p>
-          <h2 className="mt-4 font-display text-4xl md:text-5xl">Three ways to <em className="text-gold">gather</em></h2>
+          <p className="eyebrow text-gold-soft">{copy["gatheringsEyebrow"]}</p>
+          <h2 className="mt-4 font-display text-4xl md:text-5xl">{copy["gatheringsHeading"]}</h2>
         </div>
         {gatherings.map((s, n) => (
           <div key={`${s["day"]}-${s["name"]}-${n}`} className="grid min-h-[70vh] md:grid-cols-2">
@@ -147,10 +148,9 @@ function Home() {
       <section className="mx-auto max-w-[1400px] px-6 py-32 md:px-12">
         <div className="mb-20 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <h2 className="font-display text-5xl leading-none md:text-6xl">
-            <Reveal variant="line">Recent</Reveal>
-            <Reveal variant="line" delay={120}><em className="text-clay">messages</em></Reveal>
+            <Reveal variant="line">{copy["sermonsHeading"]}</Reveal>
           </h2>
-          <Link to="/sermons" className="eyebrow link-draw pb-1">All sermons</Link>
+          <Link to="/sermons" className="eyebrow link-draw pb-1">{copy["allSermons"]}</Link>
         </div>
         <div className="relative">
           {sermons.map((s, n) => (
@@ -166,7 +166,7 @@ function Home() {
                     <h3 className="font-display text-5xl leading-none">{s.t}</h3>
                     <p className="mt-4 text-cream/60">{s.sp}</p>
                   </div>
-                  <span className="eyebrow link-draw w-fit pb-1 text-gold">Listen now</span>
+                  <span className="eyebrow link-draw w-fit pb-1 text-gold">{copy["listenNow"]}</span>
                 </div>
               </Link>
             </div>
@@ -178,8 +178,8 @@ function Home() {
       <section className="bg-secondary py-32">
         <div className="mx-auto max-w-[1400px] px-6 md:px-12">
           <Reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <h2 className="font-display text-5xl leading-none md:text-6xl">Life <em className="text-clay">together</em></h2>
-            <p className="max-w-sm text-muted-foreground">Ministries for every season of life — find the people you'll grow with.</p>
+            <h2 className="font-display text-5xl leading-none md:text-6xl">{copy["ministriesHeading"]}</h2>
+            <p className="max-w-sm text-muted-foreground">{copy["ministriesText"]}</p>
           </Reveal>
           <div className="mt-20 grid auto-rows-[220px] grid-cols-2 gap-4 md:grid-cols-4 md:auto-rows-[240px]">
             {ministries.map((m, n) => (
@@ -187,8 +187,8 @@ function Home() {
                 <img src={m["image"]} alt={m["name"]} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1.4s] group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-6 text-cream">
-                  <p className="font-display text-3xl italic md:text-4xl">{m["name"]}</p>
-                  <span className="eyebrow translate-y-3 opacity-0 transition-all duration-700 group-hover:translate-y-0 group-hover:opacity-100">Join</span>
+                  <div><p className="font-display text-3xl italic md:text-4xl">{m["name"]}</p>{m["text"] && <p className="mt-1 max-w-xs text-sm text-cream/75">{m["text"]}</p>}</div>
+                  <span className="eyebrow translate-y-3 opacity-0 transition-all duration-700 group-hover:translate-y-0 group-hover:opacity-100">{copy["joinLabel"]}</span>
                 </div>
               </Reveal>
             ))}
@@ -215,10 +215,9 @@ function Home() {
       <section className="mx-auto max-w-[1400px] px-6 pb-32 pt-32 md:px-12">
         <div className="grid gap-16 md:grid-cols-12">
           <div className="md:col-span-4">
-            <Reveal><p className="eyebrow text-clay">What's ahead</p></Reveal>
+            <Reveal><p className="eyebrow text-clay">{copy["eventsEyebrow"]}</p></Reveal>
             <h2 className="mt-6 font-display text-5xl leading-none md:text-5xl">
-              <Reveal variant="line">Gather</Reveal>
-              <Reveal variant="line" delay={120}><em>with us</em></Reveal>
+              <Reveal variant="line">{copy["eventsHeading"]}</Reveal>
             </h2>
             <Reveal variant="clip" delay={200} className="mt-12 hidden aspect-[3/4] md:block">
               <img src={events[0]?.["image"]} alt="" loading="lazy" className="h-full w-full object-cover" />
@@ -233,7 +232,7 @@ function Home() {
                     <h3 className="font-display text-4xl transition-colors group-hover:text-clay md:text-5xl">{event["title"]}</h3>
                     <p className="mt-2 text-muted-foreground">{event["text"]}</p>
                   </div>
-                  <span className="eyebrow hidden opacity-0 transition-opacity group-hover:opacity-100 md:block">Details</span>
+                  <span className="eyebrow hidden opacity-0 transition-opacity group-hover:opacity-100 md:block">{copy["detailsLabel"]}</span>
                 </Link>
               </Reveal>
             ))}

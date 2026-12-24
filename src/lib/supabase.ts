@@ -15,6 +15,9 @@ export const SUPABASE_PUBLISHABLE_KEY = (
 
 export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY);
 export const SITE_IMAGES_BUCKET = "site-images";
+export const SITE_VIDEOS_BUCKET = "site-videos";
+export const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+export const ACCEPTED_VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"] as const;
 export const IMAGE_PLACEHOLDER = "/images/image-placeholder.svg";
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 export const ACCEPTED_IMAGE_TYPES = [
@@ -98,6 +101,23 @@ export async function uploadImageToStorage(path: string, file: File) {
   if (error) throw new Error(error.message);
 
   return publicStorageUrl(path, Date.now());
+}
+
+export async function uploadVideoToStorage(path: string, file: File) {
+  if (!ACCEPTED_VIDEO_TYPES.includes(file.type as (typeof ACCEPTED_VIDEO_TYPES)[number])) {
+    throw new Error("Choose an MP4, WebM or MOV video.");
+  }
+  if (file.size > MAX_VIDEO_BYTES) {
+    throw new Error("That video is larger than 50 MB. Compress it or use a YouTube link.");
+  }
+  const supabase = await requireSupabaseClient();
+  const { error } = await supabase.storage.from(SITE_VIDEOS_BUCKET).upload(path, file, {
+    cacheControl: "3600",
+    contentType: file.type,
+    upsert: true,
+  });
+  if (error) throw new Error(error.message);
+  return buildPublicStorageUrl(SUPABASE_URL, SITE_VIDEOS_BUCKET, path, Date.now());
 }
 
 export async function removeImageFromStorage(path: string) {

@@ -32,6 +32,7 @@ function Events() {
   const { content } = useSiteContent();
   const hero = asRecord(content["events-hero"]);
   const events = asList(content["events-list"]);
+  const copy = asRecord(content["events-copy"]);
   const featured = events[0];
   const featuredDate = dateParts(featured?.["date"] ?? "");
   return (
@@ -42,8 +43,8 @@ function Events() {
       <section className="grain relative overflow-hidden bg-ink py-24 text-cream md:py-32">
         <div className="mx-auto max-w-[1400px] px-6 md:px-12">
           <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-cream/15 pb-6">
-            <p className="eyebrow text-gold-soft">Featured gathering</p>
-            <p className="eyebrow text-cream/45">{featured?.["date"]} · New Jerusalem</p>
+            <p className="eyebrow text-gold-soft">{copy["featuredLabel"]}</p>
+            <p className="eyebrow text-cream/45">{featured?.["date"]} · {copy["venueName"]}</p>
           </div>
 
           <div className="mt-14 grid gap-12 lg:grid-cols-12 lg:gap-12">
@@ -75,9 +76,9 @@ function Events() {
                   ))}
                 </dl>
                 {featured?.["link"] ? (
-                  <a href={featured["link"]} target="_blank" rel="noreferrer" className="eyebrow mt-10 inline-block rounded-full bg-gold px-9 py-4 text-ink transition-transform duration-500 hover:scale-105">Register</a>
+                  <a href={featured["link"]} target="_blank" rel="noreferrer" className="eyebrow mt-10 inline-block rounded-full bg-gold px-9 py-4 text-ink transition-transform duration-500 hover:scale-105">{copy["registerLabel"]}</a>
                 ) : (
-                  <span className="eyebrow mt-10 inline-block rounded-full bg-gold px-9 py-4 text-ink">Save the date</span>
+                  <span className="eyebrow mt-10 inline-block rounded-full bg-gold px-9 py-4 text-ink">{copy["saveDateLabel"]}</span>
                 )}
               </Reveal>
             </div>
@@ -85,13 +86,12 @@ function Events() {
         </div>
       </section>
 
-      <Marquee words={["Celebrate", "Serve", "Gather"]} />
+      <Marquee words={(copy["marqueeWords"] ?? "").split(",").map((w) => w.trim()).filter(Boolean)} />
 
       {/* Ticket-style cards */}
       <section className="mx-auto max-w-[1400px] px-6 pb-56 pt-32 md:px-12">
         <h2 className="font-display text-5xl md:text-6xl">
-          <Reveal variant="line">Coming</Reveal>
-          <Reveal variant="line" delay={120}><em className="text-clay">up next</em></Reveal>
+          <Reveal variant="line">{copy["heading"]}</Reveal>
         </h2>
         <div className="mt-20 flex flex-col gap-10">
           {events.map((e, n) => { const parts = dateParts(e["date"] ?? ""); return (
@@ -105,7 +105,7 @@ function Events() {
                   <p className="eyebrow text-clay">{[e["place"], e["time"]].filter(Boolean).join(" · ")}</p>
                   <h3 className="mt-3 font-display text-4xl md:text-5xl">{e["title"]}</h3>
                   <p className="mt-4 max-w-md text-muted-foreground">{e["text"]}</p>
-                  {e["link"] ? <a href={e["link"]} target="_blank" rel="noreferrer" className="eyebrow link-draw mt-8 inline-block pb-1">Register</a> : <span className="eyebrow mt-8 inline-block pb-1 text-muted-foreground">Save the date</span>}
+                  {e["link"] ? <a href={e["link"]} target="_blank" rel="noreferrer" className="eyebrow link-draw mt-8 inline-block pb-1">{copy["registerLabel"]}</a> : <span className="eyebrow mt-8 inline-block pb-1 text-muted-foreground">{copy["saveDateLabel"]}</span>}
                 </div>
                 <div className="relative h-64 overflow-hidden md:h-auto">
                   <img src={e["image"]} alt={e["title"] ?? ""} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1.4s] group-hover:scale-110" />

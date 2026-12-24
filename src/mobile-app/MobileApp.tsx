@@ -16,6 +16,8 @@ import { BibleReader } from "./BibleReader";
 type Tab = "home" | "sermons" | "bible" | "live" | "give" | "profile";
 
 export function MobileApp() {
+  const { content } = useSiteContent();
+  const copy = asRecord(content["mobile-copy"]);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [ready, setReady] = useState(false);
   const [tab, setTab] = useState<Tab>("home");
@@ -43,9 +45,9 @@ export function MobileApp() {
   return (
     <div className="min-h-svh bg-[radial-gradient(circle_at_30%_20%,var(--clay),var(--ink)_60%)] md:flex md:items-center md:justify-center md:py-10">
       <div className="hidden md:block md:mr-16 md:max-w-xs text-cream">
-        <p className="eyebrow text-gold-soft">App preview</p>
-        <h1 className="mt-4 text-4xl">City of Truth, in your pocket.</h1>
-        <p className="mt-4 text-sm text-cream/70">Tap through the screens on the right. On a phone this page fills the whole screen like a real app.</p>
+        <p className="eyebrow text-gold-soft">{copy["previewEyebrow"]}</p>
+        <h1 className="mt-4 text-4xl">{copy["previewHeading"]}</h1>
+        <p className="mt-4 text-sm text-cream/70">{copy["previewText"]}</p>
       </div>
       <div className="relative mx-auto flex h-svh w-full flex-col overflow-hidden bg-background md:h-[820px] md:w-[390px] md:rounded-[48px] md:border-[10px] md:border-ink md:shadow-lift">
         {screen}
@@ -70,12 +72,14 @@ function TabBar({ tab, set }: { tab: Tab; set: (t: Tab) => void }) {
   );
 }
 
-function Header({ title, sub }: { title: string; sub?: string }) {
+function Header({ title, sub }: { title: string; sub?: string | undefined }) {
   return <div className="px-6 pt-12 pb-4"><p className="eyebrow text-gold">{sub}</p><h2 className="mt-2 text-3xl text-ink">{title}</h2></div>;
 }
 
 /* ---------- Auth ---------- */
 function AuthScreen({ onDone }: { onDone: (p: Profile) => void }) {
+  const { content } = useSiteContent();
+  const copy = asRecord(content["mobile-copy"]);
   const [mode, setMode] = useState<"in" | "up">("in");
   const [name, setName] = useState(""); const [email, setEmail] = useState(""); const [pw, setPw] = useState("");
   const [show, setShow] = useState(false); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
@@ -91,9 +95,9 @@ function AuthScreen({ onDone }: { onDone: (p: Profile) => void }) {
       <img src={hero1} alt="" className="absolute inset-0 h-full w-full object-cover" />
       <div className="absolute inset-0 veil" />
       <div className="relative px-6 pb-10 text-cream">
-        <p className="script text-4xl text-gold-soft">City of Truth</p>
+        <p className="script text-4xl text-gold-soft">{copy["authTitle"]}</p>
         <h1 className="mt-1 text-3xl leading-tight">{mode === "in" ? "Welcome home." : "Join the family."}</h1>
-        <p className="mt-2 text-sm text-cream/70">I love you… with the love of Christ.</p>
+        <p className="mt-2 text-sm text-cream/70">{copy["authText"]}</p>
         <form onSubmit={submit} className="mt-6 space-y-3">
           {mode === "up" && <input className={input} placeholder="Full name" value={name} onChange={(e) => setName(e.target.value)} />}
           <input className={input} placeholder="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -123,9 +127,11 @@ function useCountdown(at: Date) {
 }
 function HomeScreen({ p, go, openS }: { p: Profile; go: (t: Tab) => void; openS: (s: Sermon) => void }) {
   const { content } = useSiteContent();
+  const copy = asRecord(content["mobile-copy"]);
   const daily = asRecord(content["mobile-daily"]);
+  const gatherings = asList(content["home-gatherings"]);
   const latest = sermonsFromContent(content["sermons-list"])[0];
-  const next = useMemo(() => nextService(), []);
+  const next = useMemo(() => nextService(gatherings), [gatherings]);
   const [d, h, m, s] = useCountdown(next.at);
   return (
     <div>
@@ -137,7 +143,7 @@ function HomeScreen({ p, go, openS }: { p: Profile; go: (t: Tab) => void; openS:
         <img src={worship} alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-transparent" />
         <div className="absolute inset-x-5 bottom-5">
-          <p className="eyebrow text-gold-soft">Next service</p>
+          <p className="eyebrow text-gold-soft">{copy["nextService"]}</p>
           <p className="mt-1 text-lg font-display">{next.name}</p>
           <div className="mt-3 flex gap-2">
             {[[d, "d"], [h, "h"], [m, "m"], [s, "s"]].map(([v, l]) => (
@@ -147,7 +153,7 @@ function HomeScreen({ p, go, openS }: { p: Profile; go: (t: Tab) => void; openS:
         </div>
       </button>
       <div className="mx-6 mt-6 rounded-[28px] bg-ink p-6 text-cream">
-        <p className="eyebrow text-gold-soft">Daily bread</p>
+        <p className="eyebrow text-gold-soft">{copy["dailyBread"]}</p>
         <p className="mt-3 font-display text-xl leading-snug">"{daily["quote"]}"</p>
         <p className="mt-2 text-xs text-cream/60">{daily["reference"]}</p>
       </div>
@@ -155,7 +161,7 @@ function HomeScreen({ p, go, openS }: { p: Profile; go: (t: Tab) => void; openS:
         <Quick img={study} label="Prayer request" onClick={() => go("profile")} />
         <Quick img={fellowship} label="Give an offering" onClick={() => go("give")} />
       </div>
-      <p className="mt-8 px-6 eyebrow text-muted-foreground">Latest message</p>
+      <p className="mt-8 px-6 eyebrow text-muted-foreground">{copy["latestMessage"]}</p>
       <button onClick={() => latest && openS(latest)} className="mx-6 mt-3 flex w-[calc(100%-3rem)] items-center gap-4 rounded-3xl bg-card p-3 text-left shadow-sm">
         <img src={latest?.img} alt="" className="h-20 w-20 rounded-2xl object-cover" />
         <div><p className="font-display text-lg text-ink">{latest?.t}</p><p className="text-xs text-muted-foreground">{latest?.sp} · {latest?.len}</p></div>
@@ -176,13 +182,14 @@ function Quick({ img, label, onClick }: { img: string; label: string; onClick: (
 /* ---------- Sermons ---------- */
 function SermonsScreen({ openS }: { openS: (s: Sermon) => void }) {
   const { content } = useSiteContent();
+  const copy = asRecord(content["mobile-copy"]);
   const sermons = sermonsFromContent(content["sermons-list"]);
   const series = ["All", ...new Set(sermons.map((s) => s.s))];
   const [f, setF] = useState("All");
   const list = sermons.filter((s) => f === "All" || s.s === f);
   return (
     <div>
-      <Header title="Sermons" sub="Watch & listen" />
+      <Header title={copy["sermonsTitle"] ?? "Sermons"} sub={copy["sermonsSub"]} />
       <div className="flex gap-2 overflow-x-auto px-6 pb-2">
         {series.map((x) => <button key={x} onClick={() => setF(x)} className={`shrink-0 rounded-full px-4 py-2 text-xs ${f === x ? "bg-ink text-cream" : "bg-secondary text-ink"}`}>{x}</button>)}
       </div>
@@ -204,7 +211,7 @@ function SermonPlayer({ s, back }: { s: Sermon; back: () => void }) {
     <div className="h-full overflow-y-auto bg-ink text-cream">
       <button onClick={back} aria-label="Back" className="absolute left-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full bg-ink/70"><ChevronLeft className="h-5 w-5" /></button>
       <div className="aspect-video w-full pt-0">
-        <iframe className="h-full w-full" src={`https://www.youtube.com/embed/${s.video}`} title={s.t} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+        {/^https?:\/\//i.test(s.video) ? <video src={s.video} poster={s.img} controls className="h-full w-full object-cover" /> : <iframe className="h-full w-full" src={`https://www.youtube.com/embed/${s.video}`} title={s.t} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />}
       </div>
       <div className="p-6">
         <p className="eyebrow text-gold-soft">{s.s} · {s.d}</p>
@@ -222,18 +229,19 @@ function SermonPlayer({ s, back }: { s: Sermon; back: () => void }) {
 function LiveScreen() {
   const { content } = useSiteContent();
   const channelId = asRecord(content["mobile-live"])["youtubeChannelId"];
+  const copy = asRecord(content["mobile-copy"]);
   const gatherings = asList(content["home-gatherings"]);
-  const next = useMemo(() => nextService(), []);
+  const next = useMemo(() => nextService(gatherings), [gatherings]);
   return (
     <div>
-      <Header title="Live service" sub="Streaming from YouTube" />
+      <Header title={copy["liveTitle"] ?? "Live service"} sub={copy["liveSub"]} />
       <div className="mx-6 overflow-hidden rounded-[28px] bg-ink">
         <div className="aspect-video"><iframe className="h-full w-full" src={liveEmbed(channelId)} title="Live service" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen /></div>
         <div className="flex items-center gap-2 p-4 text-cream">
           <span className="h-2 w-2 animate-pulse rounded-full bg-gold" /><span className="text-xs">If we're not live right now, the next service is {next.name}, {next.at.toLocaleString(undefined, { weekday: "long", hour: "numeric", minute: "2-digit" })}.</span>
         </div>
       </div>
-      <p className="mt-8 px-6 eyebrow text-muted-foreground">Weekly gatherings</p>
+      <p className="mt-8 px-6 eyebrow text-muted-foreground">{copy["gatheringsHeading"]}</p>
       <div className="mt-3 space-y-3 px-6">
         {gatherings.map((gathering, n) => (
           <div key={`${gathering["day"]}-${n}`} className="flex items-center gap-4 rounded-3xl bg-card p-3">
@@ -249,6 +257,7 @@ function LiveScreen() {
 /* ---------- Give ---------- */
 function GiveScreen() {
   const { content } = useSiteContent();
+  const copy = asRecord(content["mobile-copy"]);
   const bank = asRecord(content["giving-bank"]);
   const options = asRecord(content["giving-options"]);
   const amounts = (options["amounts"] ?? "").split(",").map((value) => value.replace(/[^0-9]/g, "")).filter(Boolean);
@@ -257,7 +266,7 @@ function GiveScreen() {
   const selectedKind = kind || funds[0] || "Tithe";
   return (
     <div>
-      <Header title="Give" sub="Seeds & offerings" />
+      <Header title={copy["giveTitle"] ?? "Give"} sub={copy["giveSub"]} />
       <div className="mx-6 rounded-[28px] bg-[image:var(--gradient-gold)] p-6 text-cream">
         <p className="text-xs text-cream/80">Amount (₦)</p>
         <input value={amt} onChange={(e) => setAmt(e.target.value.replace(/\D/g, ""))} inputMode="numeric" className="mt-1 w-full bg-transparent font-display text-5xl outline-none" />
@@ -276,13 +285,15 @@ function GiveScreen() {
           {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}{copied ? "Copied" : "Copy account number"}
         </button>
       </div>
-      <button className="mx-6 mt-4 w-[calc(100%-3rem)] rounded-2xl bg-ink py-4 text-sm text-cream">Give ₦{Number(amt || 0).toLocaleString()} as {selectedKind.toLowerCase()} (demo)</button>
+      <button className="mx-6 mt-4 w-[calc(100%-3rem)] rounded-2xl bg-ink py-4 text-sm text-cream">{copy["giveButton"]} ₦{Number(amt || 0).toLocaleString()} as {selectedKind.toLowerCase()}</button>
     </div>
   );
 }
 
 /* ---------- Profile ---------- */
 function ProfileScreen({ p, update, out }: { p: Profile; update: (p: Profile) => void; out: () => void }) {
+  const { content } = useSiteContent();
+  const copy = asRecord(content["mobile-copy"]);
   const [edit, setEdit] = useState(false); const [draft, setDraft] = useState(p);
   const [reason, setReason] = useState<string>(REASONS[2]); const [msg, setMsg] = useState(""); const [sent, setSent] = useState(false); const [sending, setSending] = useState(false); const [sendErr, setSendErr] = useState("");
   const address = useChurchLocation();
@@ -328,7 +339,7 @@ function ProfileScreen({ p, update, out }: { p: Profile; update: (p: Profile) =>
         )}
       </div>
       <div className="mx-6 mt-8 rounded-[28px] bg-ink p-5 text-cream">
-        <p className="eyebrow text-gold-soft">Send a request</p>
+        <p className="eyebrow text-gold-soft">{copy["requestHeading"]}</p>
         <select value={reason} onChange={(e) => setReason(e.target.value)} className="mt-3 w-full rounded-xl bg-cream/10 px-3 py-3 text-sm outline-none">
           {REASONS.map((r) => <option key={r} className="text-ink">{r}</option>)}
         </select>

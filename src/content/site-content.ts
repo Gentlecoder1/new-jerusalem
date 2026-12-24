@@ -335,6 +335,67 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     image: hero1,
     button: "Plan a visit",
   },
+
+  "site-identity": {
+    brandName: "New Jerusalem", tagline: "City of Truth", aboutLabel: "About",
+    aboutUsLabel: "About us", aboutUsDesc: "Our story, what we believe, and the people behind the vision.",
+    ministryLabel: "The ministry", ministryDesc: "Doctrine, leadership, books, music and the work we do.",
+    connectLabel: "Connect", connectDesc: "Baptism, counselling, prayer, visits and appointments.",
+    visitLabel: "Plan a visit", visitDesc: "Service times, the address and how to reach us.",
+    sermonsLabel: "Sermons", eventsLabel: "Events", giveLabel: "Give", givingLabel: "Giving",
+    mobileChurchHeading: "The church", mobileMoreHeading: "More",
+    footerVisit: "Visit", footerExplore: "Explore", footerContact: "Contact", footerSocials: "Socials", adminLabel: "Admin",
+    findUs: "Find us", directions: "Get directions",
+  },
+  "home-copy": {
+    gatheringsEyebrow: "Every week", gatheringsHeading: "Ways to gather",
+    sermonsHeading: "Recent messages", allSermons: "All sermons", listenNow: "Listen now",
+    ministriesHeading: "Life together", ministriesText: "Ministries for every season of life — find the people you'll grow with.",
+    joinLabel: "Join", eventsEyebrow: "What's ahead", eventsHeading: "Gather with us", detailsLabel: "Details",
+  },
+  "about-copy": {
+    journeyEyebrow: "The journey", beliefsEyebrow: "Our convictions", beliefsHeading: "What we believe",
+    marqueeWords: "Faith, Hope, Love", testimoniesEyebrow: "Testimonies", testimoniesHeading: "Stories of grace",
+  },
+  "sermons-copy": {
+    playLabel: "Play", featuredLabel: "Featured", archiveHeading: "The archive", watchLabel: "Watch",
+    findMessage: "Find this message on", keepListening: "Keep listening", allSermons: "All sermons", backLabel: "Back to sermons",
+  },
+  "events-copy": {
+    featuredLabel: "Featured gathering", venueName: "New Jerusalem", marqueeWords: "Celebrate, Serve, Gather",
+    heading: "Coming up next", registerLabel: "Register", saveDateLabel: "Save the date",
+  },
+  "giving-copy": {
+    onlineHeading: "Give online", frequencies: "Once, Weekly, Monthly", customAmount: "Custom amount",
+    directGift: "Direct my gift to", impactHeading: "This year, together", otherWays: "Other ways to give",
+    inPerson: "or give in person any Sunday.",
+  },
+  "visit-copy": {
+    expectEyebrow: "What to expect", expectHeading: "No pressure, no performance — just a warm welcome.",
+    findUs: "Find us", formHeading: "Let us know you're coming",
+    success: "Thank you — we can't wait to meet you this Sunday.", question: "Have a question first?", questionLink: "Get to know us",
+  },
+  "ministry-copy": {
+    wordEyebrow: "Word of God for you today", wordLink: "Get a word for you today", activitiesHeading: "What we do",
+    marqueeWords: "Love, Truth, Healing, Deliverance, Let love flow",
+    leadersEyebrow: "Trustees, leaders & ministers", leadersHeading: "The people who serve",
+    membersText: "Members: a growing family across Okene and beyond — every member is a living stone in the City of Truth.",
+    mediaHeading: "Media & resources", involvedEyebrow: "Get involved",
+    involvedHeading: "The fountain of the water of life is here.",
+    involvedText: "Help the feeble, as we were taught. Choose how you'd like to reach us.",
+    connectLabel: "Connect", donationLabel: "Make a donation", visitLabel: "I want to visit the church",
+    involvedImage: hero1,
+  },
+  "connect-copy": { success: "Thank you. I love you… with the love of Christ. We'll be in touch soon." },
+  "mobile-copy": {
+    previewEyebrow: "Mobile app", previewHeading: "City of Truth, in your pocket.",
+    previewText: "Watch live services, sermons, give and send prayer requests.",
+    authTitle: "City of Truth", authText: "I love you… with the love of Christ.",
+    nextService: "Next service", dailyBread: "Daily bread", latestMessage: "Latest message",
+    gatheringsHeading: "Weekly gatherings", sermonsTitle: "Sermons", sermonsSub: "Watch & listen",
+    liveTitle: "Live service", liveSub: "Streaming from YouTube", giveTitle: "Giving", giveSub: "Sow into the mission",
+    profileTitle: "Profile", profileSub: "Your details", requestHeading: "Send a request", giveButton: "Give",
+  },
   "footer-contact": {
     name: "The New Jerusalem Deliverance Ministry",
     address: DEFAULT_LOCATION,
@@ -388,7 +449,10 @@ export async function fetchPublishedSiteContent(
     const { data, error } = await supabase
       .from("site_content")
       .select("section_id,content");
-    if (error) return { content: {}, publishedIds: new Set<string>() };
+    if (error) {
+      if (force) throw new Error(error.message);
+      return { content: {}, publishedIds: new Set<string>() };
+    }
 
     const content: SiteContent = {};
     const publishedIds = new Set<string>();
@@ -478,7 +542,9 @@ export function sermonsFromContent(value: ContentValue | undefined): Sermon[] {
       let slug = slugify(item["slug"] || title) || `sermon-${index + 1}`;
       if (seen.has(slug)) slug = `${slug}-${index + 1}`;
       seen.add(slug);
-      const video = youtubeId(item["video"] ?? "");
+      const rawVideo = item["video"]?.trim() ?? "";
+      const yt = youtubeId(rawVideo);
+      const video = yt || rawVideo;
       return {
         slug,
         t: title,
@@ -486,7 +552,7 @@ export function sermonsFromContent(value: ContentValue | undefined): Sermon[] {
         sp: item["sp"]?.trim() || "",
         d: item["d"]?.trim() || "",
         len: item["len"]?.trim() || "",
-        img: item["img"]?.trim() || hero2,
+        img: item["img"]?.trim() || "/images/image-placeholder.svg",
         ratio: item["ratio"]?.trim() || sermonRatios[index % sermonRatios.length]!,
         desc: item["desc"]?.trim() || "",
         video,
@@ -494,7 +560,7 @@ export function sermonsFromContent(value: ContentValue | undefined): Sermon[] {
           facebook: item["facebook"]?.trim() || "",
           instagram: item["instagram"]?.trim() || "",
           youtube:
-            item["youtube"]?.trim() || (video ? `https://youtube.com/watch?v=${video}` : ""),
+            item["youtube"]?.trim() || (video && !/^https?:\/\//i.test(video) ? `https://youtube.com/watch?v=${video}` : ""),
           x: item["x"]?.trim() || "",
         },
       };

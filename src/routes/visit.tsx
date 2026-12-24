@@ -24,6 +24,7 @@ function Visit() {
   const { content } = useSiteContent();
   const hero = asRecord(content["visit-hero"]);
   const expect = asList(content["visit-expect"]);
+  const copy = asRecord(content["visit-copy"]);
   const gatherings = asList(content["home-gatherings"]);
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
@@ -34,8 +35,8 @@ function Visit() {
       <PageHero image={hero["image"] ?? ""} eyebrow={hero["eyebrow"] ?? ""} script={hero["script"] ?? ""} title={hero["title"] ?? ""} />
 
       <section className="mx-auto max-w-[1400px] px-6 py-28 md:px-12">
-        <Reveal><p className="eyebrow text-clay">What to expect</p></Reveal>
-        <h2 className="mt-4 max-w-2xl font-display text-4xl md:text-5xl">No pressure, no performance — just a warm welcome.</h2>
+        <Reveal><p className="eyebrow text-clay">{copy["expectEyebrow"]}</p></Reveal>
+        <h2 className="mt-4 max-w-2xl font-display text-4xl md:text-5xl">{copy["expectHeading"]}</h2>
         <div className="mt-16 grid gap-6 md:grid-cols-3">
           {expect.map((item, n) => (
             <Reveal key={`${item["title"]}-${n}`} delay={n * 120} className={n === 1 ? "md:mt-16" : ""}>
@@ -52,7 +53,7 @@ function Visit() {
       <section className="grain bg-ink py-28 text-cream">
         <div className="mx-auto grid max-w-[1400px] gap-16 px-6 md:grid-cols-2 md:px-12">
           <div>
-            <p className="eyebrow text-gold-soft">Find us</p>
+            <p className="eyebrow text-gold-soft">{copy["findUs"]}</p>
             <h2 className="mt-4 font-display text-3xl md:text-4xl">{address}</h2>
             <div className="mt-10 space-y-6 text-cream/75">
               {gatherings.map((gathering, n) => (
@@ -81,9 +82,9 @@ function Visit() {
             }}
             className="space-y-6 border border-cream/15 p-8 md:p-12"
           >
-            <p className="font-display text-3xl italic">Let us know you're coming</p>
+            <p className="font-display text-3xl italic">{copy["formHeading"]}</p>
             {sent ? (
-              <p className="text-gold-soft">Thank you — we can't wait to meet you this Sunday.</p>
+              <p className="text-gold-soft">{copy["success"]}</p>
             ) : (
               <>
                 {([["Your name", "name", "text"], ["Email", "email", "email"], ["Number of guests", "guests", "number"]] as const).map(([l, n, t]) => (
@@ -101,8 +102,8 @@ function Visit() {
       </section>
 
       <section className="mx-auto max-w-[1400px] px-6 py-24 text-center md:px-12">
-        <p className="text-muted-foreground">Have a question first?</p>
-        <Link to="/about" className="eyebrow link-draw mt-4 inline-block pb-1">Get to know us</Link>
+        <p className="text-muted-foreground">{copy["question"]}</p>
+        <Link to="/about" className="eyebrow link-draw mt-4 inline-block pb-1">{copy["questionLink"]}</Link>
       </section>
     </>
   );

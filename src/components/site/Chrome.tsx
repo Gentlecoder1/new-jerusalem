@@ -42,6 +42,10 @@ const footerLinks = [
 ];
 
 export function Nav() {
+  const { content } = useSiteContent();
+  const identity = asRecord(content["site-identity"]);
+  const aboutItemsLive = aboutItems.map((item) => ({ ...item, label: identity[item.to === "/about" ? "aboutUsLabel" : item.to === "/ministry" ? "ministryLabel" : item.to === "/connect" ? "connectLabel" : "visitLabel"] ?? item.label, desc: identity[item.to === "/about" ? "aboutUsDesc" : item.to === "/ministry" ? "ministryDesc" : item.to === "/connect" ? "connectDesc" : "visitDesc"] ?? item.desc }));
+  const mainLinksLive = mainLinks.map((item) => ({ ...item, label: identity[item.to === "/sermons" ? "sermonsLabel" : "eventsLabel"] ?? item.label }));
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -98,8 +102,8 @@ export function Nav() {
           <Link to="/" aria-label="New Jerusalem — home" className="flex min-w-0 items-center gap-3">
             <img src={churchLogo} alt="The New Jerusalem Deliverance Ministry logo" width={593} height={564} className="h-12 w-12 shrink-0 object-contain md:h-14 md:w-14" />
             <span className="flex min-w-0 flex-col">
-              <span className="font-display text-2xl italic sm:text-3xl">New Jerusalem</span>
-              <span className="eyebrow text-[9px] text-gold-soft sm:text-[10px]">City of Truth</span>
+              <span className="font-display text-2xl italic sm:text-3xl">{identity["brandName"]}</span>
+              <span className="eyebrow text-[9px] text-gold-soft sm:text-[10px]">{identity["tagline"]}</span>
             </span>
           </Link>
 
@@ -113,7 +117,7 @@ export function Nav() {
                   aboutActive ? "text-gold-soft" : "text-cream/80 hover:text-cream"
                 }`}
               >
-                About
+                {identity["aboutLabel"]}
                 <span
                   className={`inline-block text-[13px] leading-none transition-transform duration-500 ${
                     open ? "rotate-45 text-gold-soft" : ""
@@ -137,7 +141,7 @@ export function Nav() {
                     open ? "translate-y-0 opacity-100" : "-translate-y-3 opacity-0"
                   }`}
                 >
-                  {aboutItems.map((i, idx) => (
+                  {aboutItemsLive.map((i, idx) => (
                     <Link
                       key={i.to}
                       to={i.to}
@@ -158,7 +162,7 @@ export function Nav() {
               </div>
             </div>
 
-            {mainLinks.map((l) => (
+            {mainLinksLive.map((l) => (
               <Link
                 key={l.to}
                 to={l.to}
@@ -173,7 +177,7 @@ export function Nav() {
               to="/giving"
               className="eyebrow rounded-full border border-gold/60 px-5 py-2.5 text-gold-soft transition-colors hover:bg-gold hover:text-ink"
             >
-              Give
+              {identity["giveLabel"]}
             </Link>
           </nav>
 
@@ -194,9 +198,9 @@ export function Nav() {
         }`}
       >
         <div>
-          <p className="eyebrow text-gold-soft">The church</p>
+          <p className="eyebrow text-gold-soft">{identity["mobileChurchHeading"]}</p>
           <div className="mt-5 flex flex-col gap-4">
-            {aboutItems.map((l) => (
+            {aboutItemsLive.map((l) => (
               <Link key={l.to} to={l.to} className="font-display text-4xl italic">
                 {l.label}
               </Link>
@@ -204,15 +208,15 @@ export function Nav() {
           </div>
         </div>
         <div>
-          <p className="eyebrow text-gold-soft">More</p>
+          <p className="eyebrow text-gold-soft">{identity["mobileMoreHeading"]}</p>
           <div className="mt-5 flex flex-col gap-4">
-            {mainLinks.map((l) => (
+            {mainLinksLive.map((l) => (
               <Link key={l.to} to={l.to} className="font-display text-4xl italic">
                 {l.label}
               </Link>
             ))}
             <Link to="/giving" className="font-display text-4xl italic">
-              Giving
+              {identity["givingLabel"]}
             </Link>
           </div>
         </div>
@@ -226,6 +230,8 @@ export function Footer() {
   const { content } = useSiteContent();
   const contact = asRecord(content["footer-contact"]);
   const socialContent = asRecord(content["footer-socials"]);
+  const identity = asRecord(content["site-identity"]);
+  const footerLinksLive = footerLinks.map((item) => ({ ...item, label: identity[item.to === "/about" ? "aboutUsLabel" : item.to === "/ministry" ? "ministryLabel" : item.to === "/connect" ? "connectLabel" : item.to === "/visit" ? "visitLabel" : item.to === "/sermons" ? "sermonsLabel" : item.to === "/events" ? "eventsLabel" : "givingLabel"] ?? item.label }));
   const socials = [
     { label: "Facebook", href: socialContent["facebook"] },
     { label: "Instagram", href: socialContent["instagram"] },
@@ -237,14 +243,14 @@ export function Footer() {
       <div className="mx-auto max-w-[1400px] px-6 md:px-12">
         <div className="grid gap-12 py-12 md:grid-cols-3">
           <div>
-            <p className="eyebrow text-gold-soft">Visit</p>
+            <p className="eyebrow text-gold-soft">{identity["footerVisit"]}</p>
             <p className="mt-4 font-display text-2xl italic">@ {contact["name"]}</p>
-            <p className="mt-2 text-cream/75">{contact["address"] || address}</p>
+            <p className="mt-2 text-cream/75">{address}</p>
           </div>
           <div className="flex flex-col gap-2">
-            <p className="eyebrow text-gold-soft">Explore</p>
+            <p className="eyebrow text-gold-soft">{identity["footerExplore"]}</p>
             <div className="mt-2 flex flex-col gap-2">
-              {[...footerLinks, { to: "/admin", label: "Admin" } as const].map((l) => (
+              {[...footerLinksLive, { to: "/admin", label: identity["adminLabel"] ?? "Admin" } as const].map((l) => (
                 <Link key={l.to} to={l.to} className="link-draw w-fit text-cream/75 hover:text-cream">
                   {l.label}
                 </Link>
@@ -252,9 +258,9 @@ export function Footer() {
             </div>
           </div>
           <div>
-            <p className="eyebrow text-gold-soft">Contact</p>
+            <p className="eyebrow text-gold-soft">{identity["footerContact"]}</p>
             <p className="mt-4 text-cream/75">{contact["email"]}<br />{contact["phone"]}</p>
-            <p className="eyebrow mt-10 text-gold-soft">Socials</p>
+            <p className="eyebrow mt-10 text-gold-soft">{identity["footerSocials"]}</p>
             <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
               {socials.map((s) => (
                 <a key={s.label} href={s.href} target="_blank" rel="noreferrer" className="link-draw text-cream/75 hover:text-cream">
