@@ -68,8 +68,8 @@ export function ComeAsYouAre() {
     <div ref={wrap} className="visit-zoom-stage relative bg-background" style={{ height: "220svh" }}>
     <section className="sticky top-0 flex h-svh items-center justify-center overflow-hidden" style={{ position: "sticky", top: 0, height: "100svh" }} aria-label="Come as you are">
       <div ref={box} className="visit-zoom-surface absolute inset-0 overflow-hidden bg-ink" style={{ clipPath: "inset(20% 14% round 32px)" }} aria-hidden="true">
-        <img ref={img} src={cta["image"]} alt="" width={1920} height={1088} className="absolute inset-0 h-full w-full object-cover opacity-0" />
-        <div ref={veil} className="absolute inset-0 bg-ink/55 opacity-0 backdrop-blur-sm" />
+        <img ref={img} src={cta["image"]} alt="" width={1920} height={1088} className="absolute inset-0 h-full w-full object-cover opacity-0 will-change-transform" />
+        <div ref={veil} className="absolute inset-0 bg-ink/55 opacity-0 will-change-[opacity]" />
       </div>
         <div className="relative mx-auto w-[82%] max-w-2xl px-4 text-center text-cream md:w-[64%] md:px-6">
           <div className="relative">
