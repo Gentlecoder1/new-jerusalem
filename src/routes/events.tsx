@@ -6,9 +6,9 @@ import { asList, asRecord, useSiteContent } from "@/content/site-content";
 export const Route = createFileRoute("/events")({
   head: () => ({
     meta: [
-      { title: "Events — The New Jerusalem Deliverance Ministry" },
+      { title: "Events | The New Jerusalem Deliverance Ministry" },
       { name: "description", content: "Upcoming gatherings, retreats, youth nights and celebrations at The New Jerusalem Deliverance Ministry." },
-      { property: "og:title", content: "Events — The New Jerusalem Deliverance Ministry" },
+      { property: "og:title", content: "Events | The New Jerusalem Deliverance Ministry" },
       { property: "og:description", content: "There's always a reason to gather. See what's coming up." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -39,16 +39,16 @@ function Events() {
     <>
       <PageHero image={hero["image"] ?? ""} eyebrow={hero["eyebrow"] ?? ""} script={hero["script"] ?? ""} title={hero["title"] ?? ""} />
 
-      {/* Featured event — editorial stage */}
-      <section className="grain relative overflow-hidden bg-ink py-24 text-cream md:py-32">
-        <div className="mx-auto max-w-[1400px] px-6 md:px-12">
-          <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-cream/15 pb-6">
+      {/* Featured event, editorial stage */}
+      <section className="grain relative overflow-hidden bg-ink py-24 text-cream md:py-32 lg:flex lg:h-svh lg:max-h-svh lg:items-center lg:py-10">
+        <div className="mx-auto w-full max-w-[1400px] px-6 md:px-12">
+          <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-cream/15 pb-6 lg:pb-4">
             <p className="eyebrow text-gold-soft">{copy["featuredLabel"]}</p>
             <p className="eyebrow text-cream/45">{featured?.["date"]} · {copy["venueName"]}</p>
           </div>
 
-          <div className="mt-14 grid gap-12 lg:grid-cols-12 lg:gap-12">
-            <Reveal variant="clip" className="relative aspect-[4/5] sm:aspect-[3/2] lg:col-span-7 lg:aspect-auto lg:min-h-[620px]">
+          <div className="mt-14 grid gap-12 lg:mt-8 lg:grid-cols-12 lg:items-center lg:gap-12">
+            <Reveal variant="clip" className="relative aspect-[4/5] sm:aspect-[3/2] lg:col-span-7 lg:aspect-auto lg:h-[calc(100svh-12rem)] lg:min-h-0">
               <img src={featured?.["image"]} alt={featured?.["title"] ?? ""} loading="lazy" className="h-full w-full object-cover" />
               <div className="absolute inset-0 veil" />
               <div className="absolute inset-x-6 bottom-6 flex items-end justify-between gap-6 border-t border-cream/25 pt-5">
@@ -60,14 +60,14 @@ function Events() {
             <div className="lg:col-span-5 lg:pl-6">
               <Reveal>
                 <div className="flex items-baseline gap-5">
-                  <span className="font-display text-8xl leading-none text-gold-gradient md:text-9xl">{featuredDate.day}</span>
+                  <span className="font-display text-8xl leading-none text-gold-gradient md:text-9xl lg:text-7xl">{featuredDate.day}</span>
                   <span className="eyebrow leading-relaxed text-cream/60">{featuredDate.mon}<br />{featuredDate.year}</span>
                 </div>
-                <h2 className="mt-8 font-display text-5xl leading-[0.95] md:text-6xl">{featured?.["title"]}</h2>
-                <p className="mt-6 max-w-md text-cream/70">{featured?.["text"]}</p>
+                <h2 className="mt-8 font-display text-5xl leading-[0.95] md:text-6xl lg:mt-5 lg:text-5xl">{featured?.["title"]}</h2>
+                <p className="mt-6 max-w-md text-cream/70 lg:mt-4">{featured?.["text"]}</p>
               </Reveal>
               <Reveal delay={160}>
-                <dl className="mt-10 grid gap-px border border-cream/15 bg-cream/15 sm:grid-cols-3">
+                <dl className="mt-10 grid gap-px border border-cream/15 bg-cream/15 sm:grid-cols-3 lg:mt-6">
                   {([["Date", featured?.["date"] ?? ""], ["Time", featured?.["time"] ?? ""], ["Place", featured?.["place"] ?? ""]] as const).map(([k, v]) => (
                     <div key={k} className="bg-ink px-5 py-4">
                       <dt className="eyebrow text-cream/45">{k}</dt>
@@ -76,9 +76,9 @@ function Events() {
                   ))}
                 </dl>
                 {featured?.["link"] ? (
-                  <a href={featured["link"]} target="_blank" rel="noreferrer" className="eyebrow mt-10 inline-block rounded-full bg-gold px-9 py-4 text-ink transition-transform duration-500 hover:scale-105">{copy["registerLabel"]}</a>
+                  <a href={featured["link"]} target="_blank" rel="noreferrer" className="eyebrow mt-10 inline-block rounded-full bg-gold px-9 py-4 text-ink transition-transform duration-500 hover:scale-105 lg:mt-6">{copy["registerLabel"]}</a>
                 ) : (
-                  <span className="eyebrow mt-10 inline-block rounded-full bg-gold px-9 py-4 text-ink">{copy["saveDateLabel"]}</span>
+                  <span className="eyebrow mt-10 inline-block rounded-full bg-gold px-9 py-4 text-ink lg:mt-6">{copy["saveDateLabel"]}</span>
                 )}
               </Reveal>
             </div>

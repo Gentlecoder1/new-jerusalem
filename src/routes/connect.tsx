@@ -5,16 +5,16 @@ import { PageHero } from "@/components/site/Chrome";
 import { Reveal } from "@/components/site/Reveal";
 import { REASONS } from "@/content/ministry";
 import { submitMinistryRequest } from "@/lib/requests";
-import { asRecord, useSiteContent } from "@/content/site-content";
+import { asRecord, useSiteContent, withoutEmDashes } from "@/content/site-content";
 
 export const Route = createFileRoute("/connect")({
   validateSearch: (s: Record<string, unknown>): { reason?: string | undefined } => ({ reason: typeof s["reason"] === "string" ? s["reason"] : undefined }),
   head: () => ({
     meta: [
-      { title: "Connect — The New Jerusalem Deliverance Ministry" },
+      { title: "Connect | The New Jerusalem Deliverance Ministry" },
       { name: "description", content: "Request baptism, counselling, prayer, a minister's visit or an appointment with The New Jerusalem Deliverance Ministry." },
       { property: "og:title", content: "Connect with the City of Truth" },
-      { property: "og:description", content: "Baptism, counselling, prayer, visitation, appointments and emergency help — one form." },
+      { property: "og:description", content: "Baptism, counselling, prayer, visitation, appointments and emergency help, one form." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -74,7 +74,7 @@ function Connect() {
           ) : (
             <>
               <label className="block"><span className="eyebrow text-muted-foreground">Reason</span>
-                <select name="reason" defaultValue={initial} className={field}>{REASONS.map((x) => <option key={x}>{x}</option>)}</select>
+                <select name="reason" defaultValue={initial} className={field}>{REASONS.map((x) => <option key={x} value={x}>{withoutEmDashes(x)}</option>)}</select>
               </label>
               <label className="block"><span className="eyebrow text-muted-foreground">Full name</span><input name="name" maxLength={100} className={field} /></label>
               <div className="grid gap-6 md:grid-cols-2">

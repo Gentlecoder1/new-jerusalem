@@ -6,7 +6,7 @@ import { Reveal } from "@/components/site/Reveal";
 export const Route = createFileRoute("/sermons_/$slug")({
   head: () => ({
     meta: [
-      { title: "Sermon — The New Jerusalem Deliverance Ministry" },
+      { title: "Sermon | The New Jerusalem Deliverance Ministry" },
       { name: "description", content: "Watch a message from The New Jerusalem Deliverance Ministry." },
       { property: "og:type", content: "video.other" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { mergeSiteContent, sermonsFromContent, slugify, youtubeId } from "./site-content";
+import { mergeSiteContent, normalizeContentValue, sermonsFromContent, slugify, youtubeId } from "./site-content";
 
 describe("dynamic site content", () => {
   it("replaces sample sermon cards completely once sermons are published", () => {
@@ -29,6 +29,13 @@ describe("dynamic site content", () => {
   it("keeps fallbacks for sections that have not been published", () => {
     const content = mergeSiteContent({});
     expect(sermonsFromContent(content["sermons-list"]).length).toBeGreaterThan(3);
+  });
+
+  it("removes em dashes from published text but preserves internal Connect reasons", () => {
+    expect(normalizeContentValue({ heading: "Grace — truth", reason: "Emergency — need help now" })).toEqual({
+      heading: "Grace, truth",
+      reason: "Emergency — need help now",
+    });
   });
 
   it("normalizes slugs and YouTube links", () => {

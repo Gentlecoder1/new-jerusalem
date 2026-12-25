@@ -7,9 +7,9 @@ import { asList, asRecord, useSiteContent } from "@/content/site-content";
 export const Route = createFileRoute("/giving")({
   head: () => ({
     meta: [
-      { title: "Giving — The New Jerusalem Deliverance Ministry" },
-      { name: "description", content: "Give generously to the mission of The New Jerusalem Deliverance Ministry — tithes, offerings and outreach." },
-      { property: "og:title", content: "Giving — The New Jerusalem Deliverance Ministry" },
+      { title: "Giving | The New Jerusalem Deliverance Ministry" },
+      { name: "description", content: "Give generously to the mission of The New Jerusalem Deliverance Ministry, tithes, offerings and outreach." },
+      { property: "og:title", content: "Giving | The New Jerusalem Deliverance Ministry" },
       { property: "og:description", content: "Your generosity fuels hope across our city." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -88,7 +88,7 @@ function Giving() {
         </div>
       </section>
 
-      {/* Impact — bento grid */}
+      {/* Impact, bento grid */}
       <section className="bg-secondary pb-40 pt-32">
         <div className="mx-auto max-w-[1400px] px-6 md:px-12">
           <Reveal>
@@ -108,7 +108,7 @@ function Giving() {
           <Reveal className="mx-auto mt-32 max-w-3xl border-t border-border pt-12 text-center">
             <p className="eyebrow text-clay">{copy["otherWays"]}</p>
             <p className="mt-6 font-display text-3xl leading-snug">
-              Bank transfer to <em>{bank["accountName"]}</em> · {bank["bank"]} {bank["accountNumber"]} — {copy["inPerson"]}
+              Bank transfer to <em>{bank["accountName"]}</em> · {bank["bank"]} {bank["accountNumber"]}, {copy["inPerson"]}
             </p>
           </Reveal>
         </div>

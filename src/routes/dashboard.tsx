@@ -10,6 +10,7 @@ import {
   saveSiteContentSection,
   sermonsFromContent,
   useSiteContent,
+  withoutEmDashes,
   type ContentRecord,
   type ContentValue,
 } from "@/content/site-content";
@@ -38,9 +39,9 @@ import {
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
     meta: [
-      { title: "Content Dashboard — The New Jerusalem Deliverance Ministry" },
+      { title: "Content Dashboard | The New Jerusalem Deliverance Ministry" },
       { name: "description", content: "Manage the content of every page and section of the The New Jerusalem Deliverance Ministry website." },
-      { property: "og:title", content: "Content Dashboard — The New Jerusalem Deliverance Ministry" },
+      { property: "og:title", content: "Content Dashboard | The New Jerusalem Deliverance Ministry" },
       { property: "og:description", content: "Edit pages, sermons, events, giving and contact details." },
       { name: "robots", content: "noindex" },
       { property: "og:type", content: "website" },
@@ -136,14 +137,14 @@ const heroFields: Field[] = [
 const copyFields = (keys: string[]): Field[] => keys.map((key) => ({ key, label: key.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase()), type: /text|desc|heading|success|members|involvedText|previewText/i.test(key) ? "textarea" : "text" }));
 
 const SECTIONS: Section[] = [
-  section(LOCATION_SECTION, "Every page", "Church location — maps & footer", "Address used by maps, directions, footer and Plan a visit.", "single", [
+  section(LOCATION_SECTION, "Every page", "Church location, maps & footer", "Address used by maps, directions, footer and Plan a visit.", "single", [
     { key: "address", label: "Church address / Google Maps search location", type: "textarea" },
   ]),
-  section("home-hero", "Home page", "Hero — background slideshow", "Slides shown at the top of the homepage. ", "list", [
+  section("home-hero", "Home page", "Hero, background slideshow", "Slides shown at the top of the homepage. ", "list", [
     { key: "image", label: "Image", type: "image" },
     { key: "caption", label: "Accent caption" },
   ], "Slide"),
-  section("home-hero-text", "Home page", "Hero — headline & buttons", "Words and buttons over the homepage slideshow.", "single", [
+  section("home-hero-text", "Home page", "Hero, headline & buttons", "Words and buttons over the homepage slideshow.", "single", [
     { key: "eyebrow", label: "Small line" },
     { key: "headline", label: "Headline" },
     { key: "sub", label: "Supporting text", type: "textarea" },
@@ -213,7 +214,7 @@ const SECTIONS: Section[] = [
   ]),
   section("sermons-list", "Sermons page", "Sermons", "Home shows the first three. The published list is used on Home, Sermons, sermon pages and the mobile app.", "list", [
     { key: "t", label: "Title" },
-    { key: "slug", label: "Slug (optional — generated from title)" },
+    { key: "slug", label: "Slug (optional, generated from title)" },
     { key: "s", label: "Series" },
     { key: "sp", label: "Speaker" },
     { key: "d", label: "Date" },
@@ -402,11 +403,11 @@ function Requests() {
     <main className="p-6 md:p-12">
       <p className="eyebrow text-clay">Responses</p>
       <h1 className="mt-2 font-display text-4xl">Requests & messages</h1>
-      <p className="mt-2 text-muted-foreground">Everything sent through the Connect page and mobile app — baptism, counselling, prayer, minister visits, appointments, pillars, work, emergencies and suggestions.</p>
+      <p className="mt-2 text-muted-foreground">Everything sent through the Connect page and mobile app, baptism, counselling, prayer, minister visits, appointments, pillars, work, emergencies and suggestions.</p>
       <div className="mt-8 flex max-w-3xl flex-wrap gap-2">
         {["All", ...REASONS].map((r) => (
           <button key={r} onClick={() => setF(r)} className={`rounded-full border px-3 py-1 text-sm ${f === r ? "border-ink bg-ink text-cream" : "border-border"}`}>
-            {r} {r === "All" ? list.length : list.filter((x) => x.reason === r).length}
+            {withoutEmDashes(r)} {r === "All" ? list.length : list.filter((x) => x.reason === r).length}
           </button>
         ))}
       </div>
@@ -417,7 +418,7 @@ function Requests() {
         {shown.map((r) => (
           <div key={r.id} className="rounded-lg border border-border bg-card p-5">
             <div className="flex flex-wrap items-center gap-3">
-              <span className={`rounded-full px-3 py-1 text-xs ${r.reason.startsWith("Emergency") ? "bg-gold text-cream" : "bg-secondary"}`}>{r.reason}</span>
+              <span className={`rounded-full px-3 py-1 text-xs ${r.reason.startsWith("Emergency") ? "bg-gold text-cream" : "bg-secondary"}`}>{withoutEmDashes(r.reason)}</span>
               <span className="rounded-full border border-border px-2.5 py-1 text-xs">{statusLabel(r.status)}</span>
               <span className="text-xs uppercase tracking-wide text-muted-foreground">{r.source}</span>
               <p className="font-display text-xl">{r.name}</p>
@@ -648,7 +649,7 @@ function AdminRequests() {
               <p className="text-sm text-muted-foreground">
                 {request.email} · {new Date(request.created_at).toLocaleDateString()}
               </p>
-              {request.reason && <p className="mt-2 text-sm">{request.reason}</p>}
+              {request.reason && <p className="mt-2 text-sm">{withoutEmDashes(request.reason)}</p>}
             </div>
             {request.status === "pending" ? (
               <div className="flex gap-2">
@@ -756,7 +757,7 @@ function Overview({ go }: { go: (id: string) => void }) {
                 <div className="mt-3 flex flex-wrap gap-2">
                   {list.map((s) => (
                     <button key={s.id} onClick={() => go(s.id)} className="rounded-full bg-muted px-3 py-1.5 text-xs text-foreground transition-colors hover:bg-clay hover:text-cream">
-                      {s.title.split(" — ")[0]}
+                      {s.title.split(", ")[0]}
                     </button>
                   ))}
                 </div>
@@ -1066,7 +1067,7 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
           </div>
 
           {section.id === LOCATION_SECTION && <div className="mt-8 max-w-3xl">
-            <p className="mb-3 text-sm text-muted-foreground">Map preview — publish to update the website.</p>
+            <p className="mb-3 text-sm text-muted-foreground">Map preview, publish to update the website.</p>
             <iframe title="Church location preview" src={mapLinks((value as Record<string, string>)["address"] ?? DEFAULT_LOCATION).embed} className="aspect-video w-full rounded-xl border border-border" />
           </div>}
           </div>
@@ -1076,7 +1077,7 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
             {publishedIds.has(section.id) && (
               <button disabled={saving} onClick={() => void clearPublished()} className="eyebrow text-cream/70 hover:text-cream disabled:opacity-50">Clear published content</button>
             )}
-            {saved && <span className="text-sm text-cream/60">Published at {saved} — refresh the website to see it.</span>}
+            {saved && <span className="text-sm text-cream/60">Published at {saved}, refresh the website to see it.</span>}
           </div>
         </main>}
       </div>

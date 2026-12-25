@@ -8,9 +8,9 @@ import { worship as bg } from "@/content/photos";
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
-      { title: "Admin sign in — The New Jerusalem Deliverance Ministry" },
+      { title: "Admin sign in | The New Jerusalem Deliverance Ministry" },
       { name: "description", content: "Sign in to manage the New Jerusalem website, or sign up to request admin access." },
-      { property: "og:title", content: "Admin sign in — The New Jerusalem Deliverance Ministry" },
+      { property: "og:title", content: "Admin sign in | The New Jerusalem Deliverance Ministry" },
       { property: "og:description", content: "Sign in to manage the New Jerusalem website, or sign up to request admin access." },
       { name: "robots", content: "noindex" },
     ],
@@ -116,7 +116,7 @@ function AdminLogin() {
 
           <h1 className="mt-8 font-display text-4xl">{mode === "in" ? "Welcome back" : "Create account"}</h1>
           <p className="mt-2 text-sm text-cream/60">
-            {mode === "in" ? "Sign in to manage the website content." : "Sign up to request admin access — an existing admin will review it."}
+            {mode === "in" ? "Sign in to manage the website content." : "Sign up to request admin access, an existing admin will review it."}
           </p>
 
           {sent ? (

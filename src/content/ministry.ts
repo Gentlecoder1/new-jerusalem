@@ -17,5 +17,5 @@ export const identity = [
   ["Overseer", "God Himself"],
   ["Established", "November 3rd, 2016"],
   ["Headquarters", "In Heaven"],
-  ["Foundation & greeting", "Love — I love you… with the love of Christ."],
+  ["Foundation & greeting", "Love: I love you… with the love of Christ."],
 ] as const;

@@ -18,3 +18,5 @@
 - Editable public content publishes through Dashboard sections into Supabase `site_content`; unpublished sections use fallbacks in `src/content/site-content.ts`, and a published list replaces its sample list completely. Do not add new hardcoded sermon/event/card content outside those fallbacks.
 - The accent text style (`.script`, including “Come as you are”) uses Fraunces italic; do not reintroduce Pinyon Script. Dashboard section headings/labels and page copy publish through `site_content` copy sections with placeholder fallbacks that published content replaces completely.
 - Sermon video uploads go to the Supabase `site-videos` bucket (MP4/WebM/MOV, 50 MB) created by `supabase/setup.sql`; never save temporary `blob:` URLs as sermon content.
+- Do not use em dashes in visible website, dashboard, metadata, or mobile-app text. Published dashboard content is normalized on fetch, while internal Connect reason values keep their exact database spelling and are displayed without an em dash.
+- On desktop, the Events featured gathering section must fit within one viewport height; cap its image container accordingly instead of using a fixed tall minimum height.

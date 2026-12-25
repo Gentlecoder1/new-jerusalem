@@ -315,7 +315,7 @@ export function BibleReader() {
                 className="w-full rounded-xl border border-border bg-card px-3 py-3 text-sm text-ink outline-none focus:border-gold"
               >
                 {BIBLE_TRANSLATIONS.map((item) => (
-                  <option key={item.id} value={item.id}>{item.abbreviation} — {item.name}</option>
+                  <option key={item.id} value={item.id}>{item.abbreviation}, {item.name}</option>
                 ))}
               </select>
             </label>
@@ -405,7 +405,7 @@ export function BibleReader() {
             >
               <ChevronLeft className="h-4 w-4" /> Previous
             </button>
-            <span className="text-xs text-muted-foreground">{chapter} of {chapters.length || "—"}</span>
+            <span className="text-xs text-muted-foreground">{chapter} of {chapters.length || "-"}</span>
             <button
               type="button"
               disabled={currentChapterIndex < 0 || currentChapterIndex >= chapters.length - 1 || loadingChapters}
