@@ -1,4 +1,4 @@
-// Demo auth for the mobile app — stored in the browser only, no backend.
+// Demo auth for the mobile app, stored in the browser only, no backend.
 // TODO(backend): swap each function body for real auth calls.
 export type Profile = { name: string; email: string; phone: string; bio: string; avatar: string; joined: string };
 const KEY = "nj-app-profile";

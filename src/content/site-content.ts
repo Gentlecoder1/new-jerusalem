@@ -51,7 +51,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   "home-welcome": {
     eyebrow: "Welcome home",
     heading: "We are a people being made whole by grace.",
-    body: "Since November 3rd, 2016, the City of Truth has stood on one foundation — love. God Himself is our founder and overseer. Whether you're searching, returning or rooted, there is room here.",
+    body: "Since November 3rd, 2016, the City of Truth has stood on one foundation, love. God Himself is our founder and overseer. Whether you're searching, returning or rooted, there is room here.",
     linkText: "Our story",
     image: pastor,
     secondaryImage: candle,
@@ -70,7 +70,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       day: "Wednesday",
       name: "Bible Study & Prayers",
       time: "6:30 PM",
-      text: "An evening around open Bibles — honest questions, careful teaching and time to pray for one another.",
+      text: "An evening around open Bibles, honest questions, careful teaching and time to pray for one another.",
       image: study,
     },
     {
@@ -95,7 +95,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   },
   "about-hero": hero(hero2, "About us", "our story", "Rooted in grace"),
   "about-story": {
-    heading: "We began as twelve friends and a borrowed living room. Today we are a family of thousands — still gathering around the same simple hope.",
+    heading: "We began as twelve friends and a borrowed living room. Today we are a family of thousands, still gathering around the same simple hope.",
     body: "",
     image: pastor,
   },
@@ -108,7 +108,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   "about-beliefs": [
     {
       title: "Scripture",
-      text: "The Bible is God's living word — trustworthy, true and our guide for all of life.",
+      text: "The Bible is God's living word, trustworthy, true and our guide for all of life.",
       image: candle,
     },
     {
@@ -135,7 +135,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       image: baptism,
     },
     {
-      quote: "My family found more than a church — we found aunties, uncles and friends for our children.",
+      quote: "My family found more than a church, we found aunties, uncles and friends for our children.",
       name: "Kunle & Bisi O.",
       since: "Members since 2018",
       image: hero3,
@@ -207,7 +207,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       date: "Dec 24, 2026",
       time: "7:00 PM",
       place: "Main Sanctuary",
-      text: "Our most beloved night — carols, candles and the Christmas story.",
+      text: "Our most beloved night, carols, candles and the Christmas story.",
       image: candle,
       link: "",
     },
@@ -215,7 +215,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   "giving-hero": hero(candle, "Giving", "cheerful hearts", "Generosity changes everything"),
   "giving-intro": {
     eyebrow: "Why we give",
-    heading: "Not because we have to — because we get to.",
+    heading: "Not because we have to, because we get to.",
     body: "Every gift feeds families, mentors young people, supports missionaries and keeps our doors open to anyone who needs a place to belong.",
     quote: "Each of you should give what you have decided in your heart to give.",
     reference: "2 Cor 9:7",
@@ -268,10 +268,10 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   },
   "ministry-identity": identity.map(([label, value]) => ({ label, value })),
   "ministry-words": [
-    { quote: "“Behold, I make all things new.” — Revelation 21:5" },
-    { quote: "“Ye shall know the truth, and the truth shall make you free.” — John 8:32" },
-    { quote: "“Let all that you do be done in love.” — 1 Corinthians 16:14" },
-    { quote: "“The Lord is my light and my salvation.” — Psalm 27:1" },
+    { quote: "“Behold, I make all things new.” Revelation 21:5" },
+    { quote: "“Ye shall know the truth, and the truth shall make you free.” John 8:32" },
+    { quote: "“Let all that you do be done in love.” 1 Corinthians 16:14" },
+    { quote: "“The Lord is my light and my salvation.” Psalm 27:1" },
   ],
   "ministry-activities": [
     { title: "The new earth creation", image: worship },
@@ -301,7 +301,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     { title: "Music & movies", text: "Songs and films from the City of Truth.", image: choir, link: "" },
     {
       title: "Our mobile application",
-      text: "Coming soon — sermons, the daily word and prayer on your phone.",
+      text: "Coming soon, sermons, the daily word and prayer on your phone.",
       image: youth,
       link: "",
     },
@@ -320,7 +320,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   "connect-intro": {
     eyebrow: "One form, every need",
     heading: "Tell us how we can stand with you.",
-    body: "Whether you want to be baptized, need counselling or prayer, want a minister to visit, or need help urgently — choose a reason and a minister will reach out.",
+    body: "Whether you want to be baptized, need counselling or prayer, want a minister to visit, or need help urgently, choose a reason and a minister will reach out.",
     script: "Let love flow.",
   },
   "mobile-daily": {
@@ -350,7 +350,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   "home-copy": {
     gatheringsEyebrow: "Every week", gatheringsHeading: "Ways to gather",
     sermonsHeading: "Recent messages", allSermons: "All sermons", listenNow: "Listen now",
-    ministriesHeading: "Life together", ministriesText: "Ministries for every season of life — find the people you'll grow with.",
+    ministriesHeading: "Life together", ministriesText: "Ministries for every season of life, find the people you'll grow with.",
     joinLabel: "Join", eventsEyebrow: "What's ahead", eventsHeading: "Gather with us", detailsLabel: "Details",
   },
   "about-copy": {
@@ -371,15 +371,15 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     inPerson: "or give in person any Sunday.",
   },
   "visit-copy": {
-    expectEyebrow: "What to expect", expectHeading: "No pressure, no performance — just a warm welcome.",
+    expectEyebrow: "What to expect", expectHeading: "No pressure, no performance, just a warm welcome.",
     findUs: "Find us", formHeading: "Let us know you're coming",
-    success: "Thank you — we can't wait to meet you this Sunday.", question: "Have a question first?", questionLink: "Get to know us",
+    success: "Thank you, we can't wait to meet you this Sunday.", question: "Have a question first?", questionLink: "Get to know us",
   },
   "ministry-copy": {
     wordEyebrow: "Word of God for you today", wordLink: "Get a word for you today", activitiesHeading: "What we do",
     marqueeWords: "Love, Truth, Healing, Deliverance, Let love flow",
     leadersEyebrow: "Trustees, leaders & ministers", leadersHeading: "The people who serve",
-    membersText: "Members: a growing family across Okene and beyond — every member is a living stone in the City of Truth.",
+    membersText: "Members: a growing family across Okene and beyond, every member is a living stone in the City of Truth.",
     mediaHeading: "Media & resources", involvedEyebrow: "Get involved",
     involvedHeading: "The fountain of the water of life is here.",
     involvedText: "Help the feeble, as we were taught. Choose how you'd like to reach us.",
@@ -422,11 +422,15 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
+export function withoutEmDashes(value: string): string {
+  return value.replace(/\s+—\s+/g, ", ").replace(/—/g, "-");
+}
+
 function cleanRecord(value: unknown): ContentRecord | null {
   if (!isRecord(value)) return null;
   const out: ContentRecord = {};
   for (const [key, item] of Object.entries(value)) {
-    if (typeof item === "string") out[key] = item;
+    if (typeof item === "string") out[key] = key === "reason" ? item : withoutEmDashes(item);
     else if (typeof item === "number" || typeof item === "boolean") out[key] = String(item);
   }
   return out;

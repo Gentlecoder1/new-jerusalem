@@ -6,9 +6,9 @@ import { asList, asRecord, useSiteContent } from "@/content/site-content";
 export const Route = createFileRoute("/ministry")({
   head: () => ({
     meta: [
-      { title: "The Ministry — City of Truth | New Jerusalem Deliverance Ministry" },
+      { title: "The Ministry | City of Truth | New Jerusalem Deliverance Ministry" },
       { name: "description", content: "Founded and overseen by God Himself on November 3rd, 2016. Mission, doctrine, leaders, mighty acts, books, music and more." },
-      { property: "og:title", content: "The Ministry — City of Truth" },
+      { property: "og:title", content: "The Ministry | City of Truth" },
       { property: "og:description", content: "Our foundation is love: mission, doctrine, leaders, mighty acts, books and music." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -34,7 +34,7 @@ function Ministry() {
             item === foundation
               ? {
                   label: "Foundation & greeting",
-                  value: [foundation["value"], greeting["value"]].filter(Boolean).join(" — "),
+                  value: [foundation["value"], greeting["value"]].filter(Boolean).join(": "),
                 }
               : item,
           )

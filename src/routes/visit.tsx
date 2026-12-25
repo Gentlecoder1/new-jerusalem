@@ -9,9 +9,9 @@ import { asList, asRecord, useSiteContent } from "@/content/site-content";
 export const Route = createFileRoute("/visit")({
   head: () => ({
     meta: [
-      { title: "Plan a Visit — The New Jerusalem Deliverance Ministry" },
+      { title: "Plan a Visit | The New Jerusalem Deliverance Ministry" },
       { name: "description", content: "What to expect on your first Sunday at The New Jerusalem Deliverance Ministry in Upogo, Okene, Kogi State." },
-      { property: "og:title", content: "Plan a Visit — The New Jerusalem Deliverance Ministry" },
+      { property: "og:title", content: "Plan a Visit | The New Jerusalem Deliverance Ministry" },
       { property: "og:description", content: "Service times, directions and what to expect on your first visit." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

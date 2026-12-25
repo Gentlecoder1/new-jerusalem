@@ -14,9 +14,9 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "The New Jerusalem Deliverance Ministry — A home for every heart" },
+      { title: "The New Jerusalem Deliverance Ministry | A home for every heart" },
       { name: "description", content: "Worship, word and community in Upogo, Okene, Kogi State. Join us Sundays at 8:00 & 10:30 AM." },
-      { property: "og:title", content: "The New Jerusalem Deliverance Ministry — A home for every heart" },
+      { property: "og:title", content: "The New Jerusalem Deliverance Ministry | A home for every heart" },
       { property: "og:description", content: "Worship, word and community in Upogo, Okene, Kogi State. Join us this Sunday." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -93,7 +93,7 @@ function Home() {
     <>
       <Hero slides={slides} text={heroText} />
 
-      {/* Welcome — offset collage */}
+      {/* Welcome, offset collage */}
       <section className="relative mx-auto max-w-[1400px] px-6 py-32 md:px-12 md:py-48">
         <div className="grid items-center gap-16 md:grid-cols-12">
           <div className="md:col-span-5">
@@ -122,7 +122,7 @@ function Home() {
 
       <Marquee words={marqueeWords} />
 
-      {/* Weekly gatherings — alternating full-bleed rows */}
+      {/* Weekly gatherings, alternating full-bleed rows */}
       <section className="grain relative mt-24 bg-ink text-cream">
         <div className="mx-auto max-w-[1400px] px-6 pb-16 pt-28 md:px-12">
           <p className="eyebrow text-gold-soft">{copy["gatheringsEyebrow"]}</p>
@@ -144,7 +144,7 @@ function Home() {
         ))}
       </section>
 
-      {/* Sermons — sticky stacking cards */}
+      {/* Sermons, sticky stacking cards */}
       <section className="mx-auto max-w-[1400px] px-6 py-32 md:px-12">
         <div className="mb-20 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <h2 className="font-display text-5xl leading-none md:text-6xl">
@@ -174,7 +174,7 @@ function Home() {
         </div>
       </section>
 
-      {/* Ministries — bento grid */}
+      {/* Ministries, bento grid */}
       <section className="bg-secondary py-32">
         <div className="mx-auto max-w-[1400px] px-6 md:px-12">
           <Reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
@@ -211,7 +211,7 @@ function Home() {
         </div>
       </section>
 
-      {/* Events teaser — editorial list */}
+      {/* Events teaser, editorial list */}
       <section className="mx-auto max-w-[1400px] px-6 pb-32 pt-32 md:px-12">
         <div className="grid gap-16 md:grid-cols-12">
           <div className="md:col-span-4">

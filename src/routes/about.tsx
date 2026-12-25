@@ -8,7 +8,7 @@ import { asList, asRecord, useSiteContent } from "@/content/site-content";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About — The New Jerusalem Deliverance Ministry" },
+      { title: "About | The New Jerusalem Deliverance Ministry" },
       { name: "description", content: "Our story, beliefs and the people who lead The New Jerusalem Deliverance Ministry in Upogo, Okene, Kogi State." },
       { property: "og:title", content: "About The New Jerusalem Deliverance Ministry" },
       { property: "og:description", content: "Faith, family and grace in Upogo, Okene, Kogi State." },
@@ -36,8 +36,8 @@ function About() {
 
       <section className="mx-auto max-w-[1400px] px-6 py-32 md:px-12">
         <Reveal>
-          <p className="max-w-5xl font-display text-4xl leading-snug md:text-5xl">{story["heading"]}</p>
-          {story["body"] && <p className="mt-8 max-w-3xl text-lg leading-relaxed text-muted-foreground">{story["body"]}</p>}
+          <p className="max-w-4xl font-display text-3xl leading-snug md:text-4xl">{story["heading"]}</p>
+          {story["body"] && <p className="mt-6 max-w-3xl text-base leading-relaxed text-muted-foreground md:text-lg">{story["body"]}</p>}
           {story["image"] && <Reveal variant="clip" className="mt-12 aspect-[16/9] overflow-hidden"><img src={story["image"]} alt="" loading="lazy" className="h-full w-full object-cover" /></Reveal>}
         </Reveal>
       </section>
@@ -66,7 +66,7 @@ function About() {
         </div>
       </section>
 
-      {/* Beliefs — pinned horizontal scroll */}
+      {/* Beliefs, pinned horizontal scroll */}
       <BeliefsScroller
         items={beliefs.map((item) => ({ title: item["title"] ?? "", text: item["text"] ?? "", image: item["image"] ?? "" }))} eyebrow={copy["beliefsEyebrow"]} heading={copy["beliefsHeading"]}
       />
@@ -108,7 +108,6 @@ function About() {
               <p className="mt-8 text-lg leading-relaxed text-muted-foreground">
                 {lead?.["bio"]}
               </p>
-              <p className="script mt-10 text-5xl text-clay">{lead?.["name"]?.split(" ")[0]}</p>
             </Reveal>
           </div>
         </div>

@@ -99,7 +99,7 @@ export function Nav() {
         } ${scrolled || open ? "bg-ink/90 backdrop-blur-md" : ""}`}
       >
         <div className="mx-auto flex max-w-[1400px] items-center justify-between px-6 md:px-12">
-          <Link to="/" aria-label="New Jerusalem — home" className="flex min-w-0 items-center gap-3">
+          <Link to="/" aria-label="New Jerusalem, home" className="flex min-w-0 items-center gap-3">
             <img src={churchLogo} alt="The New Jerusalem Deliverance Ministry logo" width={593} height={564} className="h-12 w-12 shrink-0 object-contain md:h-14 md:w-14" />
             <span className="flex min-w-0 flex-col">
               <span className="font-display text-2xl italic sm:text-3xl">{identity["brandName"]}</span>
@@ -302,7 +302,7 @@ export function Marquee({ words }: { words: string[] }) {
       <div className="marquee flex w-max gap-10 whitespace-nowrap font-display text-2xl italic md:text-3xl">
         {row.map((w, i) => (
           <span key={i} className={i % 2 ? "text-gold" : ""}>
-            {w} <span className="mx-6 text-gold">—</span>
+            {w} <span className="mx-6 text-gold">•</span>
           </span>
         ))}
       </div>

@@ -7,10 +7,10 @@ import { asRecord, sermonsFromContent, useSiteContent } from "@/content/site-con
 export const Route = createFileRoute("/sermons")({
   head: () => ({
     meta: [
-      { title: "Sermons — The New Jerusalem Deliverance Ministry" },
+      { title: "Sermons | The New Jerusalem Deliverance Ministry" },
       { name: "description", content: "Watch and listen to recent messages and sermon series from The New Jerusalem Deliverance Ministry." },
-      { property: "og:title", content: "Sermons — The New Jerusalem Deliverance Ministry" },
-      { property: "og:description", content: "Messages of hope, truth and grace — watch or listen anytime." },
+      { property: "og:title", content: "Sermons | The New Jerusalem Deliverance Ministry" },
+      { property: "og:description", content: "Messages of hope, truth and grace, watch or listen anytime." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
