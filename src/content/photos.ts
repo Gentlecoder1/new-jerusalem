@@ -4,7 +4,7 @@ import { siteImageUrl } from "@/lib/supabase";
  * Every public website image is a named Supabase Storage slot.
  *
  * The file itself lives at `site-images/slots/<slot-key>` in the church's own
- * Supabase project. An admin replaces it from Dashboard → Website images;
+ * Supabase project. Dashboard content sections can publish replacement image URLs;
  * because the slot path never changes, every page that uses the slot picks up
  * the new image without a code change.
  */
