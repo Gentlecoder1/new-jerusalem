@@ -34,7 +34,7 @@ function Hero({ slides, text }: { slides: ContentRecord[]; text: ContentRecord }
   }, [slides.length]);
   const active = Math.min(i, Math.max(0, slides.length - 1));
   return (
-    <section className="grain relative h-screen min-h-[640px] w-full overflow-hidden bg-ink text-cream">
+    <section className="grain relative h-svh min-h-[600px] w-full overflow-hidden bg-ink text-cream">
       {slides.map((s, n) => (
         <div key={n} className={`hero-slide absolute inset-0 ${n === active ? "active" : ""}`}>
           <img src={s["image"]} alt="" width={1920} height={1088} className="h-full w-full object-cover" />
@@ -197,7 +197,7 @@ function Home() {
       </section>
 
       {/* Scripture interlude */}
-      <section className="relative h-[90vh] overflow-hidden bg-ink text-cream">
+      <section className="relative h-[90svh] overflow-hidden bg-ink text-cream">
         <Parallax speed={0.35} className="absolute inset-0 -top-[20%] h-[140%]">
           <img src={scripture["image"]} alt="" loading="lazy" className="h-full w-full object-cover opacity-60" />
         </Parallax>

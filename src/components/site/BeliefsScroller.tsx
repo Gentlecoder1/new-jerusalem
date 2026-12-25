@@ -45,7 +45,7 @@ export function BeliefsScroller({ items, eyebrow, heading }: { items: Belief[]; 
 
   return (
     <div>
-    <section ref={section} className="relative flex h-screen flex-col justify-center overflow-hidden bg-background">
+    <section ref={section} className="relative flex h-svh flex-col justify-center overflow-hidden bg-background">
       <div className="mx-auto mb-10 w-full max-w-[1400px] px-6 md:px-12">
         <p className="eyebrow text-clay">{eyebrow}</p>
         <h2 className="mt-3 font-display text-5xl md:text-5xl">
@@ -60,7 +60,7 @@ export function BeliefsScroller({ items, eyebrow, heading }: { items: Belief[]; 
         {items.map((b, n) => (
           <article
             key={b.title}
-            className="group relative h-[60vh] w-[80vw] max-w-[420px] shrink-0 overflow-hidden bg-ink text-cream shadow-lift"
+            className="group relative h-[60svh] w-[80vw] max-w-[420px] shrink-0 overflow-hidden bg-ink text-cream shadow-lift"
           >
             <img src={b.image} alt={b.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.5s] ease-out group-hover:scale-110" />
             <div className="veil absolute inset-0" />

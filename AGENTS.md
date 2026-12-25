@@ -20,3 +20,5 @@
 - Sermon video uploads go to the Supabase `site-videos` bucket (MP4/WebM/MOV, 50 MB) created by `supabase/setup.sql`; never save temporary `blob:` URLs as sermon content.
 - Do not use em dashes in visible website, dashboard, metadata, or mobile-app text. Published dashboard content is normalized on fetch, while internal Connect reason values keep their exact database spelling and are displayed without an em dash.
 - On desktop, the Events featured gathering section must fit within one viewport height; cap its image container accordingly instead of using a fixed tall minimum height.
+- Events “Coming up next” cards have fixed heights with image containers filling the card, so long or tall images cannot change card height.
+- Footer Explore links exclude Connect, Plan a visit and Giving. On mobile, the dashboard avatar opens an account dropdown containing Sign out; website and dashboard sidebars lock background scrolling while open and use dynamic viewport height.

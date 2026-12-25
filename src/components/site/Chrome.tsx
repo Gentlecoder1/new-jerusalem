@@ -36,10 +36,10 @@ const mainLinks = [
 const aboutPaths = ["/about", "/ministry", "/connect", "/visit"];
 
 const footerLinks = [
-  ...aboutItems.map((i) => ({ to: i.to, label: i.label })),
+  { to: "/about", label: "About us" },
+  { to: "/ministry", label: "The ministry" },
   ...mainLinks,
-  { to: "/giving", label: "Giving" },
-];
+] as const;
 
 export function Nav() {
   const { content } = useSiteContent();
@@ -69,8 +69,25 @@ export function Nav() {
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = menu ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    if (!menu) return;
+    const html = document.documentElement;
+    const body = document.body;
+    const previous = {
+      htmlOverflow: html.style.overflow,
+      bodyOverflow: body.style.overflow,
+      htmlOverscroll: html.style.overscrollBehavior,
+      bodyOverscroll: body.style.overscrollBehavior,
+    };
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    html.style.overscrollBehavior = "none";
+    body.style.overscrollBehavior = "none";
+    return () => {
+      html.style.overflow = previous.htmlOverflow;
+      body.style.overflow = previous.bodyOverflow;
+      html.style.overscrollBehavior = previous.htmlOverscroll;
+      body.style.overscrollBehavior = previous.bodyOverscroll;
+    };
   }, [menu]);
 
   useEffect(() => {
@@ -193,15 +210,18 @@ export function Nav() {
       </header>
 
       <div
-        className={`fixed inset-0 z-40 flex flex-col justify-center gap-10 bg-ink px-8 text-cream transition-[clip-path] duration-1000 md:hidden ${
-          menu ? "[clip-path:circle(150%_at_100%_0)]" : "[clip-path:circle(0%_at_100%_0)]"
+        aria-hidden={!menu}
+        className={`fixed inset-0 z-40 flex h-dvh max-h-dvh flex-col gap-8 overflow-y-auto overscroll-contain bg-ink px-8 pb-10 pt-28 text-cream transition-[clip-path,visibility] duration-1000 md:hidden ${
+          menu
+            ? "visible pointer-events-auto [clip-path:circle(150%_at_100%_0)]"
+            : "invisible pointer-events-none [clip-path:circle(0%_at_100%_0)]"
         }`}
       >
         <div>
           <p className="eyebrow text-gold-soft">{identity["mobileChurchHeading"]}</p>
-          <div className="mt-5 flex flex-col gap-4">
+          <div className="mt-4 flex flex-col gap-3">
             {aboutItemsLive.map((l) => (
-              <Link key={l.to} to={l.to} className="font-display text-4xl italic">
+              <Link key={l.to} to={l.to} className="font-display text-3xl italic sm:text-4xl">
                 {l.label}
               </Link>
             ))}
@@ -209,13 +229,13 @@ export function Nav() {
         </div>
         <div>
           <p className="eyebrow text-gold-soft">{identity["mobileMoreHeading"]}</p>
-          <div className="mt-5 flex flex-col gap-4">
+          <div className="mt-4 flex flex-col gap-3">
             {mainLinksLive.map((l) => (
-              <Link key={l.to} to={l.to} className="font-display text-4xl italic">
+              <Link key={l.to} to={l.to} className="font-display text-3xl italic sm:text-4xl">
                 {l.label}
               </Link>
             ))}
-            <Link to="/giving" className="font-display text-4xl italic">
+            <Link to="/giving" className="font-display text-3xl italic sm:text-4xl">
               {identity["givingLabel"]}
             </Link>
           </div>
@@ -231,7 +251,7 @@ export function Footer() {
   const contact = asRecord(content["footer-contact"]);
   const socialContent = asRecord(content["footer-socials"]);
   const identity = asRecord(content["site-identity"]);
-  const footerLinksLive = footerLinks.map((item) => ({ ...item, label: identity[item.to === "/about" ? "aboutUsLabel" : item.to === "/ministry" ? "ministryLabel" : item.to === "/connect" ? "connectLabel" : item.to === "/visit" ? "visitLabel" : item.to === "/sermons" ? "sermonsLabel" : item.to === "/events" ? "eventsLabel" : "givingLabel"] ?? item.label }));
+  const footerLinksLive = footerLinks.map((item) => ({ ...item, label: identity[item.to === "/about" ? "aboutUsLabel" : item.to === "/ministry" ? "ministryLabel" : item.to === "/sermons" ? "sermonsLabel" : "eventsLabel"] ?? item.label }));
   const socials = [
     { label: "Facebook", href: socialContent["facebook"] },
     { label: "Instagram", href: socialContent["instagram"] },
@@ -281,7 +301,7 @@ export function Footer() {
 
 export function PageHero({ image, eyebrow, title, script }: { image: string; eyebrow: string; title: string; script: string }) {
   return (
-    <section className="grain relative flex h-[85vh] min-h-[560px] items-end overflow-hidden bg-ink text-cream slant-bottom">
+    <section className="grain relative flex h-[85svh] min-h-[520px] items-end overflow-hidden bg-ink text-cream slant-bottom">
       <img src={image} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover" style={{ animation: "kenburns 8s ease-out forwards" }} />
       <div className="veil absolute inset-0" />
       <div className="relative mx-auto w-full max-w-[1400px] px-6 pb-[12vw] md:px-12">
