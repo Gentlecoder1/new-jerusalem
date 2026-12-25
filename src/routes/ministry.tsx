@@ -21,7 +21,24 @@ function Ministry() {
   const { content } = useSiteContent();
   const hero = asRecord(content["ministry-hero"]);
   const intro = asRecord(content["ministry-intro"]);
-  const identity = asList(content["ministry-identity"]);
+  const identityFacts = asList(content["ministry-identity"]).filter(
+    (item) => !/^colou?rs?$/i.test((item["label"] ?? "").trim()),
+  );
+  const foundation = identityFacts.find((item) => /^foundation$/i.test((item["label"] ?? "").trim()));
+  const greeting = identityFacts.find((item) => /^greetings?$/i.test((item["label"] ?? "").trim()));
+  const identity =
+    foundation && greeting
+      ? identityFacts
+          .filter((item) => item !== greeting)
+          .map((item) =>
+            item === foundation
+              ? {
+                  label: "Foundation & greeting",
+                  value: [foundation["value"], greeting["value"]].filter(Boolean).join(" — "),
+                }
+              : item,
+          )
+      : identityFacts;
   const words = asList(content["ministry-words"]);
   const activities = asList(content["ministry-activities"]);
   const leaders = asList(content["ministry-leaders"]);
