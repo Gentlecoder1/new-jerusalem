@@ -96,18 +96,18 @@ function Events() {
         <div className="mt-20 flex flex-col gap-10">
           {events.map((e, n) => { const parts = dateParts(e["date"] ?? ""); return (
             <Reveal key={`${e["title"]}-${n}`} delay={80}>
-              <article className={`group grid overflow-hidden bg-card shadow-lift transition-transform duration-700 hover:-translate-y-2 md:grid-cols-[180px_1fr_340px] ${n % 2 ? "md:ml-24" : "md:mr-24"}`}>
+              <article className={`group grid h-[620px] grid-rows-[auto_minmax(0,1fr)_220px] overflow-hidden bg-card shadow-lift transition-transform duration-700 hover:-translate-y-2 md:h-[360px] md:grid-cols-[180px_minmax(0,1fr)_340px] md:grid-rows-1 ${n % 2 ? "md:ml-24" : "md:mr-24"}`}>
                 <div className="flex flex-row items-baseline gap-3 border-b border-dashed border-border bg-ink p-8 text-cream md:flex-col md:items-start md:border-b-0 md:border-r-2">
                   <span className="font-display text-6xl leading-none text-gold">{parts.day}</span>
                   <span className="eyebrow">{parts.mon} {parts.year}</span>
                 </div>
-                <div className="p-8 md:p-12">
+                <div className="min-h-0 overflow-hidden p-8 md:p-12">
                   <p className="eyebrow text-clay">{[e["place"], e["time"]].filter(Boolean).join(" · ")}</p>
-                  <h3 className="mt-3 font-display text-4xl md:text-5xl">{e["title"]}</h3>
-                  <p className="mt-4 max-w-md text-muted-foreground">{e["text"]}</p>
+                  <h3 className="mt-3 line-clamp-2 font-display text-4xl md:text-5xl">{e["title"]}</h3>
+                  <p className="mt-4 line-clamp-3 max-w-md text-muted-foreground">{e["text"]}</p>
                   {e["link"] ? <a href={e["link"]} target="_blank" rel="noreferrer" className="eyebrow link-draw mt-8 inline-block pb-1">{copy["registerLabel"]}</a> : <span className="eyebrow mt-8 inline-block pb-1 text-muted-foreground">{copy["saveDateLabel"]}</span>}
                 </div>
-                <div className="relative h-64 overflow-hidden md:h-auto">
+                <div className="relative h-full min-h-0 overflow-hidden">
                   <img src={e["image"]} alt={e["title"] ?? ""} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1.4s] group-hover:scale-110" />
                 </div>
               </article>

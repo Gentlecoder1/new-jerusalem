@@ -86,7 +86,7 @@ function AdminLogin() {
   };
 
   return (
-    <div className="grain relative flex min-h-screen items-center justify-center overflow-hidden bg-ink px-5 py-16 text-cream">
+    <div className="grain relative flex min-h-dvh items-center justify-center overflow-hidden bg-ink px-5 py-16 text-cream">
       <img src={bg} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50" style={{ animation: "kenburns 12s ease-out forwards" }} />
       <div className="veil absolute inset-0" />
       <Link to="/" className="eyebrow absolute left-6 top-6 text-cream/70 hover:text-cream md:left-12">← Back to website</Link>

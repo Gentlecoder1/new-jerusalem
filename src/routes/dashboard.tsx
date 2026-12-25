@@ -1,6 +1,6 @@
 import { REASONS } from "@/content/ministry";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { churchLogo } from "@/content/photos";
 import {
@@ -443,6 +443,8 @@ function Requests() {
 function VisitRequests() {
   const [list, setList] = useState<VisitRequest[]>([]);
   const [q, setQ] = useState("");
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -854,6 +856,8 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
   const [saved, setSaved] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const onUpload = (event: Event) => setUploading((count) => Math.max(0, count + Number((event as CustomEvent<number>).detail || 0)));
     window.addEventListener("dashboard-upload", onUpload);
@@ -861,9 +865,42 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    if (!open) return;
+    const html = document.documentElement;
+    const body = document.body;
+    const previous = {
+      htmlOverflow: html.style.overflow,
+      bodyOverflow: body.style.overflow,
+      htmlOverscroll: html.style.overscrollBehavior,
+      bodyOverscroll: body.style.overscrollBehavior,
+    };
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    html.style.overscrollBehavior = "none";
+    body.style.overscrollBehavior = "none";
+    return () => {
+      html.style.overflow = previous.htmlOverflow;
+      body.style.overflow = previous.bodyOverflow;
+      html.style.overscrollBehavior = previous.htmlOverscroll;
+      body.style.overscrollBehavior = previous.bodyOverscroll;
+    };
   }, [open]);
+
+  useEffect(() => {
+    if (!accountOpen) return;
+    const close = (event: PointerEvent) => {
+      if (!accountRef.current?.contains(event.target as Node)) setAccountOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setAccountOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [accountOpen]);
 
   useEffect(() => {
     let cancelled = false;
@@ -963,9 +1000,9 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
   const group = active === OVERVIEW ? "Dashboard" : isVisits || active === REQS || active === ADMINS ? "Responses" : section.page;
 
   return (
-    <div className="min-h-screen bg-muted/60 text-foreground lg:grid lg:grid-cols-[290px_1fr]">
-      {open && <div onClick={() => setOpen(false)} className="fixed inset-0 z-30 bg-ink/60 backdrop-blur-sm lg:hidden" />}
-      <aside className={`fixed inset-y-0 left-0 z-40 flex w-[290px] flex-col bg-ink text-cream transition-transform duration-300 ease-out lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
+    <div className="min-h-dvh overflow-x-clip bg-muted/60 text-foreground lg:grid lg:grid-cols-[290px_minmax(0,1fr)]">
+      {open && <div onClick={() => setOpen(false)} className="fixed inset-0 z-30 touch-none bg-ink/60 backdrop-blur-sm lg:hidden" />}
+      <aside className={`fixed inset-y-0 left-0 z-40 flex h-dvh max-h-dvh w-[min(290px,88vw)] flex-col bg-ink text-cream transition-transform duration-300 ease-out lg:sticky lg:top-0 lg:h-screen lg:max-h-none lg:w-[290px] lg:translate-x-0 ${open ? "translate-x-0" : "invisible -translate-x-full lg:visible"}`}>
         <div className="flex items-center gap-3 px-5 py-5">
           <img src={churchLogo} alt="" className="h-11 w-11 shrink-0 rounded-xl bg-cream p-1 object-contain" />
           <div className="min-w-0 flex-1">
@@ -978,7 +1015,7 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a section…" aria-label="Find a section"
             className="w-full rounded-lg border border-cream/10 bg-cream/5 px-3 py-2 text-sm text-cream outline-hidden placeholder:text-cream/40 focus:border-gold/60" />
         </div>
-        <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-3">
+        <nav className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-3 py-3">
           <div className="space-y-1">
             {navBtn(OVERVIEW, "Overview")}
           </div>
@@ -1012,13 +1049,35 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
             <p className="eyebrow truncate text-[10px] text-cream/50">{group}</p>
             <p className="truncate font-display text-xl italic">{crumb}</p>
           </div>
-          <div className="flex shrink-0 items-center gap-3">
+          <div ref={accountRef} className="relative flex shrink-0 items-center gap-3">
             <span className="hidden max-w-52 text-right text-xs leading-tight text-cream/60 sm:block">Signed in as<br /><span className="block truncate text-cream">{adminEmail ?? "Church admin"}</span></span>
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gold font-display text-lg italic text-cream">{(adminEmail ?? "A")[0]?.toUpperCase()}</span>
+            <button
+              type="button"
+              aria-label="Account menu"
+              aria-expanded={accountOpen}
+              aria-haspopup="menu"
+              onClick={() => setAccountOpen((value) => !value)}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-gold font-display text-lg italic text-cream sm:pointer-events-none"
+            >
+              {(adminEmail ?? "A")[0]?.toUpperCase()}
+            </button>
+            {accountOpen && (
+              <div role="menu" className="absolute right-0 top-full z-30 mt-3 w-56 rounded-2xl border border-cream/15 bg-ink p-3 shadow-lift sm:hidden">
+                <p className="truncate px-2 pb-3 text-sm text-cream/75">{adminEmail ?? "Church admin"}</p>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => void signOut().then(() => { window.location.href = "/admin"; })}
+                  className="eyebrow w-full rounded-full border border-cream/20 px-4 py-2.5 text-cream/85 hover:border-gold hover:text-cream"
+                >
+                  Sign out
+                </button>
+              </div>
+            )}
             <button
               type="button"
               onClick={() => void signOut().then(() => { window.location.href = "/admin"; })}
-              className="eyebrow rounded-full border border-cream/20 px-4 py-2 text-cream/80 hover:border-gold hover:text-cream"
+              className="eyebrow hidden rounded-full border border-cream/20 px-4 py-2 text-cream/80 hover:border-gold hover:text-cream sm:block"
             >
               Sign out
             </button>
