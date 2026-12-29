@@ -1,7 +1,7 @@
 import { REASONS } from "@/content/ministry";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, ChevronRight, ExternalLink, ImagePlus, Inbox, LayoutDashboard, Menu, PencilLine, Plus, Search, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, CalendarDays, ChevronRight, Church, ExternalLink, HandHeart, ImagePlus, Inbox, LayoutDashboard, Menu, MessagesSquare, PencilLine, PlayCircle, Plus, Search, ShieldCheck, Smartphone, Sparkles, Trash2, X } from "lucide-react";
 import { churchLogo } from "@/content/photos";
 import {
   DEFAULT_SITE_CONTENT,
@@ -524,11 +524,11 @@ function Requests() {
         ))}
       </div>
       {error && <div className="mt-6 max-w-3xl rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{error} <button onClick={() => void load()} className="underline">Try again</button></div>}
-      <div className="mt-6 divide-y divide-border border-y border-border">
+      <div className="mt-6 space-y-4">
         {loading && <p className="py-10 text-center text-muted-foreground">Loading requests…</p>}
         {!loading && shown.length === 0 && <p className="py-10 text-center text-muted-foreground">Nothing here yet.</p>}
         {shown.map((r) => (
-          <article key={r.id} className="py-6">
+          <article key={r.id} className="rounded-[24px] border border-border/70 bg-white p-5 shadow-[0_18px_45px_-38px_rgba(23,32,68,0.55)]">
             <div className="flex flex-wrap items-center gap-3">
               <span className={`rounded-full px-3 py-1 text-xs ${r.reason.startsWith("Emergency") ? "bg-gold text-cream" : "bg-secondary"}`}>{withoutEmDashes(r.reason)}</span>
               <span className="rounded-full border border-border px-2.5 py-1 text-xs">{statusLabel(r.status)}</span>
@@ -608,17 +608,17 @@ function VisitRequests() {
       <p className="eyebrow text-clay">Responses</p>
       <h1 className="mt-2 font-display text-4xl">Plan a visit sign-ups</h1>
       <p className="mt-2 text-muted-foreground">People who filled the “Let us know you're coming” form on the Plan a visit page.</p>
-      <div className="mt-8 grid grid-cols-2 divide-x divide-border border-y border-border">
-        <div className="py-5 pr-5"><p className="eyebrow text-muted-foreground">Sign-ups</p><p className="mt-1 font-display text-3xl">{list.length}</p></div>
-        <div className="py-5 pl-5"><p className="eyebrow text-muted-foreground">Total guests</p><p className="mt-1 font-display text-3xl">{guests}</p></div>
+      <div className="mt-8 grid grid-cols-2 gap-3">
+        <div className="rounded-3xl border border-border/70 bg-white p-5 shadow-[0_18px_45px_-38px_rgba(23,32,68,0.55)]"><p className="eyebrow text-muted-foreground">Sign-ups</p><p className="mt-1 font-display text-3xl">{list.length}</p></div>
+        <div className="rounded-3xl border border-border/70 bg-white p-5 shadow-[0_18px_45px_-38px_rgba(23,32,68,0.55)]"><p className="eyebrow text-muted-foreground">Total guests</p><p className="mt-1 font-display text-3xl">{guests}</p></div>
       </div>
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or email" className="mt-8 min-h-12 w-full rounded-xl border border-input bg-white px-4 text-base outline-none focus:border-clay focus:ring-3 focus:ring-clay/15" />
       {error && <div className="mt-6 max-w-3xl rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{error} <button onClick={() => void load()} className="underline">Try again</button></div>}
-      <div className="mt-6 divide-y divide-border border-y border-border">
+      <div className="mt-6 space-y-4">
         {loading && <p className="py-10 text-center text-muted-foreground">Loading sign-ups…</p>}
         {!loading && shown.length === 0 && <p className="py-10 text-center text-muted-foreground">No sign-ups yet. They'll appear here when someone fills the form.</p>}
         {shown.map((v) => (
-          <article key={v.id} className="py-6">
+          <article key={v.id} className="rounded-[24px] border border-border/70 bg-white p-5 shadow-[0_18px_45px_-38px_rgba(23,32,68,0.55)]">
             <div className="flex flex-wrap items-center gap-4">
               <div className="min-w-0 flex-1">
                 <p className="font-display text-xl">{v.name}</p>
@@ -727,12 +727,12 @@ function AdminRequests() {
       <p className="mt-2 text-muted-foreground">
         People who created an account and asked for admin access. Accept only people who should be allowed to edit the website.
       </p>
-      <div className="mt-8 grid grid-cols-2 divide-x divide-border border-y border-border">
-        <div className="py-5 pr-5">
+      <div className="mt-8 grid grid-cols-2 gap-3">
+        <div className="rounded-3xl border border-border/70 bg-white p-5 shadow-[0_18px_45px_-38px_rgba(23,32,68,0.55)]">
           <p className="eyebrow text-muted-foreground">Waiting</p>
           <p className="mt-1 font-display text-3xl">{pending}</p>
         </div>
-        <div className="py-5 pl-5">
+        <div className="rounded-3xl border border-border/70 bg-white p-5 shadow-[0_18px_45px_-38px_rgba(23,32,68,0.55)]">
           <p className="eyebrow text-muted-foreground">Accepted</p>
           <p className="mt-1 font-display text-3xl">{accepted}</p>
         </div>
@@ -742,7 +742,7 @@ function AdminRequests() {
           {error}
         </p>
       )}
-      <div className="mt-8 divide-y divide-border border-y border-border">
+      <div className="mt-8 space-y-4">
         {loading && <p className="text-muted-foreground">Loading requests…</p>}
         {!loading && requests.length === 0 && (
           <p className="py-10 text-center text-muted-foreground">
@@ -752,7 +752,7 @@ function AdminRequests() {
         {requests.map((request) => (
           <div
             key={request.user_id}
-            className="flex flex-wrap items-start gap-4 py-6"
+            className="flex flex-wrap items-start gap-4 rounded-[24px] border border-border/70 bg-white p-5 shadow-[0_18px_45px_-38px_rgba(23,32,68,0.55)]"
           >
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink font-display text-xl italic text-cream">
               {(request.full_name || request.email)[0]?.toUpperCase()}
@@ -817,68 +817,93 @@ function Overview({ go }: { go: (id: string) => void }) {
       const [visits, reqs, admins] = await Promise.all([
         supabase.from("visit_requests").select("id", { count: "exact", head: true }),
         supabase.from("ministry_requests").select("id", { count: "exact", head: true }),
-        supabase
-          .from("admin_requests")
-          .select("user_id", { count: "exact", head: true })
-          .eq("status", "pending"),
+        supabase.from("admin_requests").select("user_id", { count: "exact", head: true }).eq("status", "pending"),
       ]);
-      setCounts({
-        visits: visits.count ?? 0,
-        reqs: reqs.count ?? 0,
-        admins: admins.count ?? 0,
-      });
+      setCounts({ visits: visits.count ?? 0, reqs: reqs.count ?? 0, admins: admins.count ?? 0 });
     });
   }, []);
   const stats = [
-    { label: "Visit sign-ups", value: counts.visits, note: "People planning to come", id: VISITS },
-    { label: "Requests and messages", value: counts.reqs, note: "Prayer, counselling, baptism and appointments", id: REQS },
-    { label: "Admin requests", value: counts.admins, note: "People waiting for admin approval", id: ADMINS },
-    { label: "Sermons", value: sermonsFromContent(content["sermons-list"]).length, note: "Messages in the sermon library", id: "sermons-list" },
+    { label: "Visit sign-ups", value: counts.visits, note: "People planning to come", id: VISITS, icon: CalendarDays, tone: "bg-clay/12 text-clay" },
+    { label: "Requests", value: counts.reqs, note: "Prayer and messages", id: REQS, icon: MessagesSquare, tone: "bg-gold/18 text-gold" },
+    { label: "Admin requests", value: counts.admins, note: "Waiting for approval", id: ADMINS, icon: ShieldCheck, tone: "bg-ink/8 text-ink" },
+    { label: "Sermons", value: sermonsFromContent(content["sermons-list"]).length, note: "In the library", id: "sermons-list", icon: PlayCircle, tone: "bg-emerald-700/10 text-emerald-700" },
   ];
-  const pages = [...new Set(SECTIONS.map((s) => s.page))];
+  const quick = [
+    { label: "Add sermon", id: "sermons-list", icon: PlayCircle },
+    { label: "Add event", id: "events-list", icon: CalendarDays },
+    { label: "Homepage", id: "home-hero", icon: Church },
+    { label: "Giving", id: "giving-bank", icon: HandHeart },
+  ];
+  const pages = [...new Set(SECTIONS.map((section) => section.page))];
+  const pageIcon = (page: string) => page.includes("Mobile") ? Smartphone : page.includes("Giving") ? HandHeart : page.includes("Sermons") ? PlayCircle : page.includes("Events") ? CalendarDays : Church;
   const hour = new Date().getHours();
   return (
-    <main className="mx-auto w-full max-w-6xl px-5 pb-28 pt-8 md:px-10 md:pb-16 md:pt-12">
-      <section className="border-b border-border pb-8">
-        <p className="eyebrow text-clay">{hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"}</p>
-        <h1 className="mt-3 max-w-3xl font-display text-4xl leading-tight md:text-6xl">I love you, with the love of Christ.</h1>
-        <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">Choose what you want to check or update. Each section says exactly where its words and photos appear on the website.</p>
+    <main className="mx-auto w-full max-w-6xl px-4 pb-32 pt-5 sm:px-6 md:px-10 md:pb-16 md:pt-10">
+      <section className="grain relative overflow-hidden rounded-[28px] bg-ink px-6 py-8 text-cream shadow-lift md:px-10 md:py-12">
+        <div className="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-gold/25 blur-3xl" />
+        <div className="absolute -bottom-24 right-24 h-56 w-56 rounded-full bg-clay/35 blur-3xl" />
+        <img src={churchLogo} alt="" className="pointer-events-none absolute -right-8 top-1/2 hidden h-56 w-56 -translate-y-1/2 opacity-15 sm:block" />
+        <div className="relative max-w-2xl">
+          <p className="inline-flex items-center gap-2 rounded-full bg-cream/10 px-3 py-1.5 text-xs font-medium text-gold-soft"><Sparkles className="h-3.5 w-3.5" />{hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"}</p>
+          <h1 className="mt-5 font-display text-4xl leading-[1.05] md:text-6xl">I love you, with the love of Christ.</h1>
+          <p className="mt-4 max-w-xl leading-relaxed text-cream/72">Check new responses, update a page, or add fresh content. Every editor explains where its words and photos appear.</p>
+          <div className="mt-7 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {quick.map((item) => { const Icon = item.icon; return (
+              <button key={item.id} onClick={() => go(item.id)} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-cream px-4 text-sm font-semibold text-ink transition-transform hover:-translate-y-0.5">
+                <Icon className="h-4 w-4 text-clay" />{item.label}
+              </button>
+            ); })}
+          </div>
+        </div>
       </section>
 
-      <section aria-label="Website activity" className="grid border-b border-border sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((stat) => (
-          <button key={stat.label} onClick={() => go(stat.id)} className="group flex min-h-36 flex-col border-border py-6 text-left sm:odd:border-r sm:odd:pr-6 sm:even:pl-6 xl:border-r xl:px-6 xl:first:pl-0 xl:last:border-r-0">
-            <span className="flex items-center justify-between gap-3 text-sm font-medium">{stat.label}<ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1" /></span>
-            <span className="mt-3 font-display text-5xl leading-none">{stat.value}</span>
-            <span className="mt-2 text-sm leading-relaxed text-muted-foreground">{stat.note}</span>
+      <section aria-label="Website activity" className="mt-5 grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
+        {stats.map((stat) => { const Icon = stat.icon; return (
+          <button key={stat.label} onClick={() => go(stat.id)} className="group rounded-3xl border border-border/70 bg-white p-5 text-left shadow-[0_18px_45px_-32px_rgba(23,32,68,0.45)] transition-transform hover:-translate-y-1 md:p-6">
+            <span className="flex items-start justify-between gap-3">
+              <span className={`flex h-11 w-11 items-center justify-center rounded-2xl ${stat.tone}`}><Icon className="h-5 w-5" /></span>
+              <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1" />
+            </span>
+            <span className="mt-5 block font-display text-4xl leading-none md:text-5xl">{stat.value}</span>
+            <span className="mt-2 block text-sm font-semibold">{stat.label}</span>
+            <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{stat.note}</span>
           </button>
-        ))}
+        ); })}
       </section>
 
-      <section className="pt-10">
-        <p className="eyebrow text-clay">Website content</p>
-        <h2 className="mt-2 font-display text-3xl md:text-4xl">What do you want to edit?</h2>
-        <div className="mt-8 space-y-10">
+      <section className="mt-10">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="eyebrow text-clay">Website content</p>
+            <h2 className="mt-2 font-display text-3xl md:text-4xl">What do you want to edit?</h2>
+          </div>
+          <p className="text-sm text-muted-foreground">Choose a page, then a section.</p>
+        </div>
+        <div className="mt-6 grid gap-4 lg:grid-cols-2">
           {pages.map((page) => {
             const list = SECTIONS.filter((section) => section.page === page);
+            const Icon = pageIcon(page);
             return (
-              <div key={page}>
-                <div className="flex items-baseline justify-between gap-4">
-                  <h3 className="font-display text-2xl italic">{page}</h3>
-                  <span className="text-xs text-muted-foreground">{list.length} {list.length === 1 ? "section" : "sections"}</span>
-                </div>
-                <div className="mt-3 divide-y divide-border border-y border-border">
+              <section key={page} className="overflow-hidden rounded-[26px] border border-border/70 bg-white shadow-[0_18px_45px_-36px_rgba(23,32,68,0.5)]">
+                <header className="flex items-center gap-3 border-b border-border/70 px-5 py-4">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-muted text-clay"><Icon className="h-5 w-5" /></span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate font-display text-xl italic">{page}</h3>
+                    <p className="text-xs text-muted-foreground">{list.length} {list.length === 1 ? "section" : "sections"} to edit</p>
+                  </div>
+                </header>
+                <div className="divide-y divide-border/70 px-5">
                   {list.map((section) => (
-                    <button key={section.id} onClick={() => go(section.id)} className="group flex min-h-16 w-full items-center gap-4 py-3 text-left">
+                    <button key={section.id} onClick={() => go(section.id)} className="group flex min-h-16 w-full items-center gap-3 py-3 text-left">
                       <span className="min-w-0 flex-1">
-                        <span className="block font-medium">{section.title}</span>
-                        <span className="mt-0.5 line-clamp-2 block text-sm leading-relaxed text-muted-foreground">{section.hint}</span>
+                        <span className="block text-[15px] font-semibold">{section.title}</span>
+                        <span className="mt-0.5 line-clamp-1 block text-sm text-muted-foreground">{section.hint}</span>
                       </span>
-                      <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-clay" />
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors group-hover:bg-clay group-hover:text-cream"><ChevronRight className="h-4 w-4" /></span>
                     </button>
                   ))}
                 </div>
-              </div>
+              </section>
             );
           })}
         </div>
@@ -1115,9 +1140,9 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
   const group = active === OVERVIEW ? "Dashboard" : isVisits || active === REQS || active === ADMINS ? "Responses" : section.page;
 
   return (
-    <div className="min-h-dvh overflow-x-clip bg-background text-foreground lg:grid lg:grid-cols-[300px_minmax(0,1fr)]">
+    <div className="min-h-dvh overflow-x-clip bg-[linear-gradient(180deg,#f7f3ec_0%,#fbfaf7_42%,#f4f1ea_100%)] text-foreground lg:grid lg:grid-cols-[300px_minmax(0,1fr)]">
       {open && <div onClick={() => setOpen(false)} className="fixed inset-0 z-30 touch-none bg-ink/60 backdrop-blur-sm lg:hidden" />}
-      <aside className={`fixed inset-y-0 left-0 z-40 flex h-dvh max-h-dvh w-[min(290px,88vw)] flex-col bg-ink text-cream transition-transform duration-300 ease-out lg:sticky lg:top-0 lg:h-screen lg:max-h-none lg:w-[290px] lg:translate-x-0 ${open ? "translate-x-0" : "invisible -translate-x-full lg:visible"}`}>
+      <aside className={`fixed inset-y-0 left-0 z-40 flex h-dvh max-h-dvh w-[min(310px,88vw)] flex-col rounded-r-[28px] bg-[linear-gradient(180deg,#172044_0%,#111936_58%,#2a1d2e_100%)] text-cream shadow-lift lg:rounded-none transition-transform duration-300 ease-out lg:sticky lg:top-0 lg:h-screen lg:max-h-none lg:w-[290px] lg:translate-x-0 ${open ? "translate-x-0" : "invisible -translate-x-full lg:visible"}`}>
         <div className="flex items-center gap-3 px-5 py-5">
           <img src={churchLogo} alt="" className="h-11 w-11 shrink-0 rounded-xl bg-cream p-1 object-contain" />
           <div className="min-w-0 flex-1">
@@ -1162,7 +1187,7 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
       </aside>
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-20 flex min-h-16 items-center gap-3 border-b border-border bg-background/92 px-4 py-3 backdrop-blur-xl md:px-10">
+        <header className="sticky top-0 z-20 flex min-h-16 items-center gap-3 border-b border-border/70 bg-white/88 px-4 py-3 backdrop-blur-xl md:px-10">
           <button onClick={() => setOpen(true)} aria-label="Open menu" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-white text-ink lg:hidden"><Menu className="h-5 w-5" /></button>
           <div className="min-w-0 flex-1">
             <p className="eyebrow truncate text-[10px] text-clay">{group}</p>
@@ -1202,7 +1227,7 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
             </button>
           </div>
         </header>
-        {active === OVERVIEW ? <Overview go={go} /> : active === ADMINS ? <AdminRequests /> : active === REQS ? <Requests /> : isVisits ? <VisitRequests /> : <main className="mx-auto w-full max-w-4xl px-5 pb-36 pt-8 md:px-10 md:pb-20 md:pt-12">
+        {active === OVERVIEW ? <Overview go={go} /> : active === ADMINS ? <AdminRequests /> : active === REQS ? <Requests /> : isVisits ? <VisitRequests /> : <main className="mx-auto w-full max-w-4xl px-4 pb-44 pt-6 sm:px-6 md:px-10 md:pb-20 md:pt-12">
           <p className="eyebrow text-clay">{section.page}</p>
           <h1 className="mt-2 font-display text-4xl leading-tight md:text-5xl">{section.title}</h1>
           <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">{section.hint}</p>
@@ -1212,13 +1237,13 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
           </p>
           {contentError && <p className="mt-5 border-l-2 border-destructive bg-destructive/5 px-4 py-3 text-sm text-destructive">{contentError}</p>}
 
-          <div className="mt-10">
+          <div className="mt-8 rounded-[28px] border border-border/70 bg-white p-5 shadow-[0_22px_55px_-40px_rgba(23,32,68,0.55)] sm:p-7 md:p-9">
             {section.kind === "single" ? (
               <Fields fields={section.fields} value={value as Record<string, string>} onChange={update} uploadFolder={section.id} />
             ) : (
-              <div className="divide-y divide-border border-y border-border">
+              <div className="space-y-5">
                 {(value as Record<string, string>[]).map((item, i, arr) => (
-                  <section key={i} className="py-8 first:pt-6">
+                  <section key={i} className="rounded-[24px] border border-border/70 bg-background/70 p-4 sm:p-6">
                     <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                       <h2 className="flex items-center gap-3 font-display text-2xl italic">
                         <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-ink text-sm not-italic text-cream">{i + 1}</span>
@@ -1234,7 +1259,7 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
                   </section>
                 ))}
                 <button onClick={() => update([...(value as Record<string, string>[]), Object.fromEntries(section.fields.map((f) => [f.key, ""]))])}
-                  className="flex min-h-16 w-full items-center justify-center gap-2 py-4 font-medium text-clay hover:bg-clay/5">
+                  className="flex min-h-16 w-full items-center justify-center gap-2 rounded-[24px] border border-dashed border-clay/40 bg-clay/5 py-4 font-semibold text-clay hover:bg-clay/10">
                   <Plus className="h-5 w-5" /> Add another {section.itemLabel?.toLowerCase()}
                 </button>
               </div>
@@ -1247,7 +1272,7 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
             <iframe title="Church location preview" src={mapLinks((value as Record<string, string>)["address"] ?? DEFAULT_LOCATION).embed} className="aspect-[4/3] w-full rounded-2xl border border-border sm:aspect-video" />
           </div>}
 
-          <div className="fixed inset-x-0 bottom-16 z-20 border-t border-border bg-background/95 px-4 py-3 backdrop-blur-xl md:sticky md:bottom-5 md:mt-10 md:rounded-2xl md:border md:bg-ink md:px-5 md:py-4 md:text-cream md:shadow-lift">
+          <div className="fixed inset-x-3 bottom-[92px] z-20 rounded-[24px] border border-white/70 bg-white/94 px-3 py-3 shadow-[0_20px_55px_-24px_rgba(23,32,68,0.55)] backdrop-blur-xl md:sticky md:inset-x-auto md:bottom-5 md:mt-6 md:bg-ink md:px-5 md:py-4 md:text-cream">
             <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-3">
               <button disabled={saving || loadingContent || uploading > 0} onClick={() => void save()} className="min-h-12 flex-1 rounded-xl bg-clay px-6 font-medium text-cream hover:bg-ink disabled:opacity-60 sm:flex-none md:bg-gold md:text-ink md:hover:bg-gold-soft">{uploading > 0 ? "Uploading photo or video" : saving ? "Publishing" : "Publish to website"}</button>
               {publishedIds.has(section.id) && (
@@ -1257,11 +1282,11 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
             </div>
           </div>
         </main>}
-        <nav aria-label="Dashboard" className="fixed inset-x-0 bottom-0 z-30 grid h-16 grid-cols-4 border-t border-border bg-background/96 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
-          <button onClick={() => go(OVERVIEW)} className={`flex flex-col items-center justify-center gap-1 text-[11px] ${active === OVERVIEW ? "font-semibold text-clay" : "text-muted-foreground"}`}><LayoutDashboard className="h-5 w-5" />Overview</button>
-          <button onClick={() => go(REQS)} className={`flex flex-col items-center justify-center gap-1 text-[11px] ${active === REQS || isVisits || active === ADMINS ? "font-semibold text-clay" : "text-muted-foreground"}`}><Inbox className="h-5 w-5" />Responses</button>
-          <button onClick={() => setOpen(true)} className={`flex flex-col items-center justify-center gap-1 text-[11px] ${active !== OVERVIEW && active !== REQS && !isVisits && active !== ADMINS ? "font-semibold text-clay" : "text-muted-foreground"}`}><PencilLine className="h-5 w-5" />Edit site</button>
-          <button onClick={() => setOpen(true)} className="flex flex-col items-center justify-center gap-1 text-[11px] text-muted-foreground"><Menu className="h-5 w-5" />Menu</button>
+        <nav aria-label="Dashboard" className="fixed inset-x-3 bottom-3 z-30 grid h-[68px] grid-cols-4 rounded-[24px] border border-white/70 bg-white/94 p-1.5 shadow-[0_20px_55px_-24px_rgba(23,32,68,0.55)] backdrop-blur-xl lg:hidden">
+          <button onClick={() => go(OVERVIEW)} className={`flex flex-col items-center justify-center gap-1 rounded-[18px] text-[11px] ${active === OVERVIEW ? "bg-ink font-semibold text-cream" : "text-muted-foreground"}`}><LayoutDashboard className="h-5 w-5" />Overview</button>
+          <button onClick={() => go(REQS)} className={`flex flex-col items-center justify-center gap-1 rounded-[18px] text-[11px] ${active === REQS || isVisits || active === ADMINS ? "bg-ink font-semibold text-cream" : "text-muted-foreground"}`}><Inbox className="h-5 w-5" />Responses</button>
+          <button onClick={() => setOpen(true)} className={`flex flex-col items-center justify-center gap-1 rounded-[18px] text-[11px] ${active !== OVERVIEW && active !== REQS && !isVisits && active !== ADMINS ? "bg-ink font-semibold text-cream" : "text-muted-foreground"}`}><PencilLine className="h-5 w-5" />Edit site</button>
+          <button onClick={() => setOpen(true)} className="flex flex-col items-center justify-center gap-1 rounded-[18px] text-[11px] text-muted-foreground"><Menu className="h-5 w-5" />Menu</button>
         </nav>
       </div>
     </div>
@@ -1368,7 +1393,7 @@ function Fields({
   uploadFolder: string;
 }) {
   const cls =
-    "mt-2 min-h-12 w-full rounded-xl border border-input bg-white px-4 py-3 text-base outline-hidden transition-colors placeholder:text-muted-foreground/70 focus:border-clay focus:ring-3 focus:ring-clay/15";
+    "mt-2 min-h-12 w-full rounded-xl border border-input bg-background/70 px-4 py-3 text-base outline-hidden transition-colors placeholder:text-muted-foreground/70 focus:border-clay focus:ring-3 focus:ring-clay/15";
   return (
     <div className="grid gap-x-6 gap-y-7 sm:grid-cols-2">
       {fields.map((f) => {
