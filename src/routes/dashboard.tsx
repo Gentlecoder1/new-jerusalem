@@ -1,7 +1,7 @@
 import { REASONS } from "@/content/ministry";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronRight, ExternalLink, ImagePlus, Inbox, LayoutDashboard, Menu, PencilLine, Plus, Search, Trash2, X } from "lucide-react";
 import { churchLogo } from "@/content/photos";
 import {
   DEFAULT_SITE_CONTENT,
@@ -28,7 +28,6 @@ import {
   type VisitRequest,
 } from "@/lib/requests";
 import {
-  SITE_IMAGES_BUCKET,
   getSupabaseClient,
   requireSupabaseClient,
   safeUploadFilename,
@@ -51,7 +50,7 @@ export const Route = createFileRoute("/dashboard")({
   component: Dashboard,
 });
 
-type Field = { key: string; label: string; type?: "text" | "textarea" | "image" | "url" | "video" };
+type Field = { key: string; label: string; help?: string; placeholder?: string; type?: "text" | "textarea" | "image" | "url" | "video" };
 
 function youtubeId(v: string) {
   const m = v.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
@@ -75,16 +74,16 @@ function VideoField({ v, set, poster, cls }: { v: string; set: (x: string) => vo
     } finally { setBusy(false); window.dispatchEvent(new CustomEvent("dashboard-upload", { detail: -1 })); }
   };
   return (
-    <div className="mt-1 space-y-3">
+    <div className="mt-2 space-y-3">
       <div className="flex flex-col gap-3 sm:flex-row">
         <input value={v} onChange={(e) => set(e.target.value)} placeholder="Paste YouTube link, e.g. https://youtu.be/…" className={cls + " mt-0"} />
-        <label className={`eyebrow shrink-0 rounded-full border border-border px-4 py-2 text-center hover:border-clay ${busy ? "pointer-events-none opacity-50" : "cursor-pointer"}`}>
+        <label className={`inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-ink px-5 text-sm font-medium text-cream hover:bg-clay ${busy ? "pointer-events-none opacity-50" : "cursor-pointer"}`}>
           {busy ? "Uploading…" : "Upload video"}
           <input type="file" accept="video/mp4,video/webm,video/quicktime" className="hidden" disabled={busy} onChange={(e) => { const file=e.target.files?.[0]; e.target.value=""; if(file) void upload(file); }} />
         </label>
       </div>
       {error && <p className="text-sm text-destructive">{error}</p>}
-      <div className="aspect-video overflow-hidden rounded-lg bg-ink">
+      <div className="aspect-video overflow-hidden rounded-2xl bg-ink">
         {direct ? <video src={direct} poster={posterSrc} controls className="h-full w-full object-cover" /> : yt ? (
           <iframe src={`https://www.youtube.com/embed/${yt}`} title="Sermon preview" allowFullScreen className="h-full w-full" />
         ) : posterSrc ? (
@@ -126,222 +125,335 @@ const section = (
   initial: structuredClone(DEFAULT_SITE_CONTENT[id] ?? (kind === "list" ? [] : {})),
 });
 
-const heroFields: Field[] = [
-  { key: "image", label: "Hero image", type: "image" },
-  { key: "eyebrow", label: "Small line" },
-  { key: "script", label: "Accent line" },
-  { key: "title", label: "Title", type: "textarea" },
+const heroFields = (page: string): Field[] => [
+  { key: "image", label: `${page} top banner photo`, help: `The large photo behind the heading at the top of the ${page} page.`, type: "image" },
+  { key: "eyebrow", label: `${page} small line above the heading`, help: "The short line shown above the italic line and main heading.", placeholder: "For example: About us" },
+  { key: "script", label: `${page} italic line`, help: "The italic line shown just above the main heading.", placeholder: "For example: our story" },
+  { key: "title", label: `${page} main heading`, help: "The biggest words in the top banner.", type: "textarea", placeholder: "For example: Rooted in grace" },
 ];
 
-
-const copyFields = (keys: string[]): Field[] => keys.map((key) => ({ key, label: key.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase()), type: /text|desc|heading|success|members|involvedText|previewText/i.test(key) ? "textarea" : "text" }));
+type CopyField = [key: string, label: string, help: string, type?: Field["type"]];
+const copyFields = (fields: CopyField[]): Field[] =>
+  fields.map(([key, label, help, type]) => ({ key, label, help, type: type ?? "text" }));
 
 const SECTIONS: Section[] = [
-  section(LOCATION_SECTION, "Every page", "Church location, maps & footer", "Address used by maps, directions, footer and Plan a visit.", "single", [
-    { key: "address", label: "Church address / Google Maps search location", type: "textarea" },
+  section(LOCATION_SECTION, "Every page", "Church address and map", "This address is used for the map, Get directions button, footer and Plan a visit page.", "single", [
+    { key: "address", label: "Church address shown on the website and map", help: "Write the full address exactly as visitors should see it. The map searches for this address.", type: "textarea", placeholder: "For example: The New Jerusalem City, Upogo, Checkpoint, Okene, Kogi State" },
   ]),
-  section("home-hero", "Home page", "Hero, background slideshow", "Slides shown at the top of the homepage. ", "list", [
-    { key: "image", label: "Image", type: "image" },
-    { key: "caption", label: "Accent caption" },
-  ], "Slide"),
-  section("home-hero-text", "Home page", "Hero, headline & buttons", "Words and buttons over the homepage slideshow.", "single", [
-    { key: "eyebrow", label: "Small line" },
-    { key: "headline", label: "Headline" },
-    { key: "sub", label: "Supporting text", type: "textarea" },
-    { key: "cta", label: "Main button text" },
-    { key: "secondaryCta", label: "Second button text" },
+  section("home-hero", "Home page", "Homepage top photos", "These photos change one after another at the very top of the homepage. The first photo shows first.", "list", [
+    { key: "image", label: "Homepage top photo", help: "Use a wide, clear photo. It fills the top of the homepage.", type: "image" },
+    { key: "caption", label: "Short words shown on this photo", help: "Shown in italic near the bottom of this photo.", placeholder: "For example: Lift your voice" },
+  ], "Homepage photo"),
+  section("home-hero-text", "Home page", "Homepage welcome words and buttons", "These words and buttons appear over the photos at the top of the homepage.", "single", [
+    { key: "eyebrow", label: "Small welcome line", help: "The small line above the church name.", placeholder: "For example: Welcome home" },
+    { key: "headline", label: "Big homepage heading", help: "The largest words at the top of the homepage.", placeholder: "For example: New Jerusalem" },
+    { key: "sub", label: "Sentence under the big heading", help: "A short welcome sentence under the church name.", type: "textarea" },
+    { key: "cta", label: "First button words", help: "This button takes visitors to the Plan a visit page.", placeholder: "For example: Plan your visit" },
+    { key: "secondaryCta", label: "Second button words", help: "This button takes visitors to the Sermons page.", placeholder: "For example: Watch online" },
   ]),
-  section("home-welcome", "Home page", "Welcome section", "Intro text and collage images below the hero.", "single", [
-    { key: "eyebrow", label: "Small line" },
-    { key: "heading", label: "Heading", type: "textarea" },
-    { key: "body", label: "Body", type: "textarea" },
-    { key: "linkText", label: "Link text" },
-    { key: "image", label: "Main image", type: "image" },
-    { key: "secondaryImage", label: "Second image", type: "image" },
-    { key: "script", label: "Accent text" },
+  section("home-welcome", "Home page", "Welcome message below the top photos", "This is the first message and photo section after the top of the homepage.", "single", [
+    { key: "eyebrow", label: "Small line above the welcome heading", placeholder: "For example: Welcome home" },
+    { key: "heading", label: "Welcome heading", type: "textarea" },
+    { key: "body", label: "Welcome message", help: "The paragraph under the welcome heading.", type: "textarea" },
+    { key: "linkText", label: "Link words under the welcome message", help: "This link opens the About page.", placeholder: "For example: Our story" },
+    { key: "image", label: "Large welcome photo", type: "image" },
+    { key: "secondaryImage", label: "Small photo beside the large welcome photo", type: "image" },
+    { key: "script", label: "Italic words on the welcome photo", placeholder: "For example: since 2016" },
   ]),
-  section("home-marquee", "Home page", "Scrolling words strip", "Words separated by commas.", "single", [
-    { key: "words", label: "Words", type: "textarea" },
+  section("home-marquee", "Home page", "Moving words strip", "These words move across the homepage in a strip.", "single", [
+    { key: "words", label: "Words in the moving strip", help: "Separate each word or short phrase with a comma.", type: "textarea", placeholder: "For example: Worship, Word, Wonder, Welcome" },
   ]),
-  section("home-gatherings", "Home page", "Weekly gatherings", "Gathering rows on Home, Plan a visit and the mobile app.", "list", [
-    { key: "day", label: "Day" },
-    { key: "name", label: "Name" },
-    { key: "time", label: "Time" },
-    { key: "text", label: "Description", type: "textarea" },
-    { key: "image", label: "Image", type: "image" },
-  ], "Gathering"),
-  section("home-ministries", "Home page", "Ministries bento grid", "Ministry tiles on the homepage. ", "list", [
-    { key: "name", label: "Name" },
-    { key: "text", label: "Short text", type: "textarea" },
-    { key: "image", label: "Image", type: "image" },
-  ], "Ministry"),
-  section("home-scripture", "Home page", "Scripture interlude", "Large scripture section on the homepage.", "single", [
-    { key: "quote", label: "Quote", type: "textarea" },
-    { key: "reference", label: "Reference" },
-    { key: "image", label: "Background image", type: "image" },
+  section("home-gatherings", "Home page", "Weekly service and meeting times", "These meetings appear on the homepage, Plan a visit page and mobile app. Keep them in the order visitors should see them.", "list", [
+    { key: "day", label: "Day of this meeting", placeholder: "For example: Sunday" },
+    { key: "name", label: "Name of this meeting", placeholder: "For example: Worship and Teachings" },
+    { key: "time", label: "Time of this meeting", placeholder: "For example: 8:00 and 10:30 AM" },
+    { key: "text", label: "Short description of this meeting", type: "textarea" },
+    { key: "image", label: "Photo for this meeting", type: "image" },
+  ], "Weekly meeting"),
+  section("home-ministries", "Home page", "Ministry groups on the homepage", "Each item becomes a photo tile in the Life together section on the homepage.", "list", [
+    { key: "name", label: "Ministry group name", placeholder: "For example: Youth Collective" },
+    { key: "text", label: "Short sentence about this ministry group", help: "Shown under the group name on its photo tile.", type: "textarea" },
+    { key: "image", label: "Photo for this ministry group", type: "image" },
+  ], "Ministry group"),
+  section("home-scripture", "Home page", "Large Bible verse on the homepage", "This verse appears over a large photo lower down the homepage.", "single", [
+    { key: "quote", label: "Bible verse words", type: "textarea" },
+    { key: "reference", label: "Bible book, chapter and verse", placeholder: "For example: Matthew 11:28" },
+    { key: "image", label: "Photo behind this Bible verse", type: "image" },
   ]),
-  section("about-hero", "About page", "Page hero", "Top banner on the About page.", "single", heroFields),
-  section("about-story", "About page", "Our story intro", "Opening story text on the About page.", "single", [
-    { key: "heading", label: "Heading / story", type: "textarea" },
-    { key: "body", label: "Extra body text", type: "textarea" },
-    { key: "image", label: "Image", type: "image" },
+  section("about-hero", "About page", "About page top banner", "The photo and heading at the top of the About page.", "single", heroFields("About")),
+  section("about-story", "About page", "Opening church story", "The first story words and photo after the top banner on the About page.", "single", [
+    { key: "heading", label: "Main church story words", help: "The large story paragraph near the top of the About page.", type: "textarea" },
+    { key: "body", label: "Extra story paragraph", help: "Optional. Shown under the main story words.", type: "textarea" },
+    { key: "image", label: "Photo under the church story", type: "image" },
   ]),
-  section("about-timeline", "About page", "Timeline", "Journey entries on the About page.", "list", [
-    { key: "year", label: "Year" },
-    { key: "text", label: "Text", type: "textarea" },
-    { key: "image", label: "Image", type: "image" },
-  ], "Timeline entry"),
-  section("about-beliefs", "About page", "What we believe", "Pinned belief cards on the About page.", "list", [
-    { key: "title", label: "Title" },
-    { key: "text", label: "Text", type: "textarea" },
-    { key: "image", label: "Image", type: "image" },
+  section("about-timeline", "About page", "Church history by year", "Each item is one year in the church journey on the About page.", "list", [
+    { key: "year", label: "Year", placeholder: "For example: 2016" },
+    { key: "text", label: "What happened in this year", type: "textarea" },
+    { key: "image", label: "Photo for this year", type: "image" },
+  ], "History year"),
+  section("about-beliefs", "About page", "What we believe", "Each item is one belief shown in the sideways-moving section on the About page.", "list", [
+    { key: "title", label: "Belief heading", placeholder: "For example: Scripture" },
+    { key: "text", label: "Short explanation of this belief", type: "textarea" },
+    { key: "image", label: "Photo for this belief", type: "image" },
   ], "Belief"),
-  section("home-testimonies", "About page", "Testimonies", "Testimony cards. ", "list", [
-    { key: "quote", label: "Quote", type: "textarea" },
-    { key: "name", label: "Name" },
-    { key: "since", label: "Member since / caption" },
-    { key: "image", label: "Photo", type: "image" },
+  section("home-testimonies", "About page", "Member testimonies", "Each item is one person story in the Stories of grace section on the About page.", "list", [
+    { key: "quote", label: "Person testimony words", type: "textarea" },
+    { key: "name", label: "Person name", placeholder: "For example: Chioma A." },
+    { key: "since", label: "Line under the person name", placeholder: "For example: Member since 2022" },
+    { key: "image", label: "Photo for this testimony", type: "image" },
   ], "Testimony"),
-  section("about-team", "About page", "Leadership team", "First person is shown as the lead; add more leaders below.", "list", [
-    { key: "name", label: "Name" },
-    { key: "role", label: "Role" },
-    { key: "bio", label: "Bio", type: "textarea" },
-    { key: "image", label: "Photo", type: "image" },
+  section("about-team", "About page", "Leadership team", "The first person is shown as the main leader. Add the other leaders after that person.", "list", [
+    { key: "name", label: "Leader full name" },
+    { key: "role", label: "Leader role in the church", placeholder: "For example: Lead pastor" },
+    { key: "bio", label: "Short introduction about this leader", type: "textarea" },
+    { key: "image", label: "Leader photo", type: "image" },
   ], "Leader"),
-  section("sermons-hero", "Sermons page", "Page hero", "Top banner on the Sermons page.", "single", heroFields),
-  section("sermons-featured", "Sermons page", "Featured sermon", "Slug of the sermon to feature. Leave blank to feature the first sermon.", "single", [
-    { key: "slug", label: "Sermon slug" },
+  section("sermons-hero", "Sermons page", "Sermons page top banner", "The photo and heading at the top of the Sermons page.", "single", heroFields("Sermons")),
+  section("sermons-featured", "Sermons page", "Main sermon at the top", "Choose which sermon is shown first in the large featured area. Leave this blank to use the first sermon in the sermon list.", "single", [
+    { key: "slug", label: "Website name of the featured sermon", help: "Use the sermon website name from the sermon list below. Most people can leave this blank.", placeholder: "Leave blank to feature the first sermon" },
   ]),
-  section("sermons-list", "Sermons page", "Sermons", "Home shows the first three. The published list is used on Home, Sermons, sermon pages and the mobile app.", "list", [
-    { key: "t", label: "Title" },
-    { key: "slug", label: "Slug (optional, generated from title)" },
-    { key: "s", label: "Series" },
-    { key: "sp", label: "Speaker" },
-    { key: "d", label: "Date" },
-    { key: "len", label: "Length" },
-    { key: "desc", label: "Description", type: "textarea" },
-    { key: "img", label: "Cover image (upload)", type: "image" },
-    { key: "video", label: "YouTube link or video ID", type: "video" },
-    { key: "facebook", label: "Facebook post link", type: "url" },
-    { key: "instagram", label: "Instagram post link", type: "url" },
-    { key: "youtube", label: "YouTube post link", type: "url" },
-    { key: "x", label: "X post link", type: "url" },
+  section("sermons-list", "Sermons page", "Sermon library", "Add sermons in the order they should appear. The homepage shows the first three, and the mobile app uses this same list.", "list", [
+    { key: "t", label: "Sermon title" },
+    { key: "slug", label: "Sermon website name", help: "Optional. This becomes part of the sermon page web address. Leave blank and the website will make it from the title.", placeholder: "For example: the-weight-of-glory" },
+    { key: "s", label: "Sermon series name", help: "The teaching series this sermon belongs to.", placeholder: "For example: Kingdom Life" },
+    { key: "sp", label: "Speaker name" },
+    { key: "d", label: "Sermon date", placeholder: "For example: Nov 30, 2026" },
+    { key: "len", label: "Sermon length", placeholder: "For example: 42 min" },
+    { key: "desc", label: "Short sermon description", help: "Shown on the sermon page under the title.", type: "textarea" },
+    { key: "img", label: "Sermon cover photo", type: "image" },
+    { key: "video", label: "Sermon video", help: "Paste a YouTube link, or upload an MP4, WebM or MOV video file.", type: "video" },
+    { key: "facebook", label: "Facebook link for this sermon", help: "Optional. Shown under Find this message on.", type: "url" },
+    { key: "instagram", label: "Instagram link for this sermon", help: "Optional. Shown under Find this message on.", type: "url" },
+    { key: "youtube", label: "YouTube link for this sermon", help: "Optional. Shown under Find this message on.", type: "url" },
+    { key: "x", label: "X link for this sermon", help: "Optional. Shown under Find this message on.", type: "url" },
   ], "Sermon"),
-  section("events-hero", "Events page", "Page hero", "Top banner on the Events page.", "single", heroFields),
-  section("events-list", "Events page", "Upcoming events", "First event is featured; all events appear as cards and on Home.", "list", [
-    { key: "title", label: "Title" },
-    { key: "date", label: "Date (e.g. Dec 24, 2026)" },
-    { key: "time", label: "Time" },
-    { key: "place", label: "Location" },
-    { key: "text", label: "Description", type: "textarea" },
-    { key: "image", label: "Image", type: "image" },
-    { key: "link", label: "Registration link", type: "url" },
+  section("events-hero", "Events page", "Events page top banner", "The photo and heading at the top of the Events page.", "single", heroFields("Events")),
+  section("events-list", "Events page", "Upcoming church events", "The first event is shown in the large Featured gathering area. Every event also appears in Coming up next, and the homepage shows the first four.", "list", [
+    { key: "title", label: "Event name" },
+    { key: "date", label: "Event date", placeholder: "For example: Dec 24, 2026" },
+    { key: "time", label: "Event start time", placeholder: "For example: 7:00 PM" },
+    { key: "place", label: "Event venue or place", placeholder: "For example: Main Sanctuary" },
+    { key: "text", label: "Short event description", type: "textarea" },
+    { key: "image", label: "Event photo", type: "image" },
+    { key: "link", label: "Registration link", help: "Optional. If you add a link, the event button opens it. If blank, the button says Save the date.", type: "url" },
   ], "Event"),
-  section("giving-hero", "Giving page", "Page hero", "Top banner on the Giving page.", "single", heroFields),
-  section("giving-intro", "Giving page", "Giving introduction", "Heading, message and scripture on the Giving page.", "single", [
-    { key: "eyebrow", label: "Small line" },
-    { key: "heading", label: "Heading", type: "textarea" },
-    { key: "body", label: "Message", type: "textarea" },
-    { key: "quote", label: "Scripture quote", type: "textarea" },
-    { key: "reference", label: "Reference" },
+  section("giving-hero", "Giving page", "Giving page top banner", "The photo and heading at the top of the Giving page.", "single", heroFields("Giving")),
+  section("giving-intro", "Giving page", "Why we give message", "The heading, message and Bible verse near the top of the Giving page.", "single", [
+    { key: "eyebrow", label: "Small line above the giving heading", placeholder: "For example: Why we give" },
+    { key: "heading", label: "Giving heading", type: "textarea" },
+    { key: "body", label: "Giving message paragraph", type: "textarea" },
+    { key: "quote", label: "Bible verse about giving", type: "textarea" },
+    { key: "reference", label: "Bible book, chapter and verse", placeholder: "For example: 2 Corinthians 9:7" },
   ]),
-  section("giving-options", "Giving page", "Amounts & funds", "Comma-separated giving amounts and fund names.", "single", [
-    { key: "amounts", label: "Amounts", type: "textarea" },
-    { key: "funds", label: "Funds", type: "textarea" },
+  section("giving-options", "Giving page", "Giving amounts and purposes", "These choices appear in the Give online area and in the mobile app.", "single", [
+    { key: "amounts", label: "Giving amount choices in naira", help: "Separate each amount with a comma. Do not add the naira sign.", type: "textarea", placeholder: "For example: 5000, 10000, 25000, 50000" },
+    { key: "funds", label: "Giving purpose choices", help: "Separate each purpose with a comma.", type: "textarea", placeholder: "For example: Tithe and Offering, Building Fund, Missions" },
   ]),
-  section("giving-bank", "Giving page", "Bank transfer details", "Shown on the Giving page and mobile app.", "single", [
-    { key: "bank", label: "Bank name" },
-    { key: "accountName", label: "Account name" },
-    { key: "accountNumber", label: "Account number" },
+  section("giving-bank", "Giving page", "Bank account for transfers", "These exact details are shown on the Giving page and in the mobile app. Check every digit before publishing.", "single", [
+    { key: "bank", label: "Bank name", placeholder: "For example: GTBank" },
+    { key: "accountName", label: "Account name exactly as the bank has it" },
+    { key: "accountNumber", label: "Account number", help: "Type only the account number. Check it carefully before publishing." },
   ]),
-  section("giving-impact", "Giving page", "Impact numbers", "Stats showing what giving achieves.", "list", [
-    { key: "value", label: "Number" },
-    { key: "label", label: "Label" },
-    { key: "image", label: "Image", type: "image" },
-  ], "Stat"),
-  section("visit-hero", "Plan a visit page", "Page hero", "Top banner on Plan a visit.", "single", heroFields),
-  section("visit-expect", "Plan a visit page", "What to expect", "Arrive, Worship, Kids and any other visit steps.", "list", [
-    { key: "title", label: "Title" },
-    { key: "text", label: "Text", type: "textarea" },
-    { key: "image", label: "Image", type: "image" },
-  ], "Step"),
-  section("ministry-hero", "Ministry page", "Page hero", "Top banner on the Ministry page.", "single", heroFields),
-  section("ministry-intro", "Ministry page", "Who we are", "Mission and doctrine intro.", "single", [
-    { key: "eyebrow", label: "Small line" },
-    { key: "heading", label: "Heading", type: "textarea" },
-    { key: "mission", label: "Mission", type: "textarea" },
-    { key: "doctrine", label: "Doctrine", type: "textarea" },
+  section("giving-impact", "Giving page", "Results of giving", "Each item is one number and photo showing what giving has helped the ministry do.", "list", [
+    { key: "value", label: "Result number", placeholder: "For example: 214" },
+    { key: "label", label: "Words under the result number", placeholder: "For example: new lives baptised" },
+    { key: "image", label: "Photo for this result", type: "image" },
+  ], "Giving result"),
+  section("visit-hero", "Plan a visit page", "Plan a visit top banner", "The photo and heading at the top of the Plan a visit page.", "single", heroFields("Plan a visit")),
+  section("visit-expect", "Plan a visit page", "What first-time visitors should expect", "Each item is one step, such as Arrive, Worship or Kids.", "list", [
+    { key: "title", label: "Step heading", placeholder: "For example: Arrive" },
+    { key: "text", label: "What happens in this step", type: "textarea" },
+    { key: "image", label: "Photo for this step", type: "image" },
+  ], "Visitor step"),
+  section("ministry-hero", "Ministry page", "Ministry page top banner", "The photo and heading at the top of the Ministry page.", "single", heroFields("Ministry")),
+  section("ministry-intro", "Ministry page", "Who we are, mission and doctrine", "The opening ministry message under the top banner.", "single", [
+    { key: "eyebrow", label: "Small line above the ministry heading", placeholder: "For example: Who we are" },
+    { key: "heading", label: "Ministry opening heading", type: "textarea" },
+    { key: "mission", label: "Ministry mission words", help: "Shown after the words Our mission is on the Ministry page.", type: "textarea" },
+    { key: "doctrine", label: "Ministry doctrine words", help: "Shown after the words Our doctrine is on the Ministry page.", type: "textarea" },
   ]),
-  section("ministry-identity", "Ministry page", "Identity facts", "Fact grid on the Ministry page.", "list", [
-    { key: "label", label: "Label" },
-    { key: "value", label: "Value" },
-  ], "Fact"),
-  section("ministry-words", "Ministry page", "Daily words", "Scriptures rotated by day on the Ministry page.", "list", [
-    { key: "quote", label: "Quote", type: "textarea" },
-  ], "Word"),
-  section("ministry-activities", "Ministry page", "What we do", "Activity cards on the Ministry page.", "list", [
-    { key: "title", label: "Title" },
-    { key: "image", label: "Image", type: "image" },
-  ], "Activity"),
-  section("ministry-leaders", "Ministry page", "Trustees, leaders & ministers", "Leader cards on the Ministry page.", "list", [
-    { key: "role", label: "Role" },
-    { key: "name", label: "Name" },
-    { key: "image", label: "Photo", type: "image" },
-  ], "Leader"),
-  section("ministry-media", "Ministry page", "Media & resources", "Media cards on the Ministry page.", "list", [
-    { key: "title", label: "Title" },
-    { key: "text", label: "Description", type: "textarea" },
-    { key: "image", label: "Image", type: "image" },
-    { key: "link", label: "Link", type: "url" },
+  section("ministry-identity", "Ministry page", "Ministry identity facts", "Each item is one fact in the identity list on the Ministry page.", "list", [
+    { key: "label", label: "Fact name", placeholder: "For example: Foundation and greeting" },
+    { key: "value", label: "Fact details", type: "textarea" },
+  ], "Identity fact"),
+  section("ministry-words", "Ministry page", "Daily Bible words", "The Ministry page shows one of these Bible words each day.", "list", [
+    { key: "quote", label: "Bible word and reference", help: "Include the Bible reference in the same box.", type: "textarea", placeholder: "For example: Behold, I make all things new. Revelation 21:5" },
+  ], "Daily Bible word"),
+  section("ministry-activities", "Ministry page", "What the ministry does", "Each item is one photo tile in the What we do section.", "list", [
+    { key: "title", label: "Ministry work heading", placeholder: "For example: Healing and deliverance" },
+    { key: "image", label: "Photo for this ministry work", type: "image" },
+  ], "Ministry work"),
+  section("ministry-leaders", "Ministry page", "Trustees, leaders and ministers", "Each item is one person card in The people who serve section.", "list", [
+    { key: "role", label: "Person role", placeholder: "For example: Trustee" },
+    { key: "name", label: "Person name" },
+    { key: "image", label: "Person photo", type: "image" },
+  ], "Ministry leader"),
+  section("ministry-media", "Ministry page", "Media and resources", "Each item is one media card, such as books, music, videos or the mobile app.", "list", [
+    { key: "title", label: "Media card heading", placeholder: "For example: Books by this ministry" },
+    { key: "text", label: "Short media card description", type: "textarea" },
+    { key: "image", label: "Media card photo", type: "image" },
+    { key: "link", label: "Link opened when this card is tapped", help: "Optional. Leave blank if the card should not open anything.", type: "url" },
   ], "Media card"),
-  section("ministry-actions", "Ministry page", "Get involved actions", "Links into the Connect form. Reason must match a Connect reason.", "list", [
-    { key: "label", label: "Label" },
-    { key: "reason", label: "Connect reason" },
-  ], "Action"),
-  section("connect-hero", "Connect page", "Page hero", "Top banner on Connect.", "single", heroFields),
-  section("connect-intro", "Connect page", "Connect introduction", "Text beside the Connect form.", "single", [
-    { key: "eyebrow", label: "Small line" },
-    { key: "heading", label: "Heading", type: "textarea" },
-    { key: "body", label: "Body", type: "textarea" },
-    { key: "script", label: "Accent line" },
+  section("ministry-actions", "Ministry page", "Get involved choices", "Each choice opens the Connect form with the matching reason already selected.", "list", [
+    { key: "label", label: "Choice words shown to visitors", placeholder: "For example: I want to be baptized" },
+    { key: "reason", label: "Connect form reason opened by this choice", help: "This must match one reason in the Connect form exactly, including spelling." },
+  ], "Get involved choice"),
+  section("connect-hero", "Connect page", "Connect page top banner", "The photo and heading at the top of the Connect page.", "single", heroFields("Connect")),
+  section("connect-intro", "Connect page", "Words beside the Connect form", "This message appears beside the prayer, counselling and appointment form.", "single", [
+    { key: "eyebrow", label: "Small line above the Connect heading", placeholder: "For example: One form, every need" },
+    { key: "heading", label: "Connect heading", type: "textarea" },
+    { key: "body", label: "Message explaining the Connect form", type: "textarea" },
+    { key: "script", label: "Italic line under the Connect message", placeholder: "For example: Let love flow." },
   ]),
-  section("mobile-daily", "Mobile app", "Daily bread", "Daily scripture in the mobile app.", "single", [
-    { key: "quote", label: "Quote", type: "textarea" },
-    { key: "reference", label: "Reference" },
+  section("mobile-daily", "Mobile app", "Daily Bible verse in the app", "This verse appears in the Daily bread area of the mobile app.", "single", [
+    { key: "quote", label: "Daily Bible verse words", type: "textarea" },
+    { key: "reference", label: "Bible book, chapter and verse", placeholder: "For example: 1 John 4:7" },
   ]),
-  section("mobile-live", "Mobile app", "Live stream", "YouTube channel used for live services in the mobile app.", "single", [
-    { key: "youtubeChannelId", label: "YouTube channel ID" },
+  section("mobile-live", "Mobile app", "Live service video channel", "The mobile app uses this YouTube channel for live services.", "single", [
+    { key: "youtubeChannelId", label: "YouTube channel ID", help: "This is the long channel code starting with UC, not the channel name or video link." },
   ]),
-
-  section("site-identity", "Every page", "Header, navigation & footer labels", "Brand, menu and footer wording.", "single", copyFields(["brandName","tagline","aboutLabel","aboutUsLabel","aboutUsDesc","ministryLabel","ministryDesc","connectLabel","connectDesc","visitLabel","visitDesc","sermonsLabel","eventsLabel","giveLabel","givingLabel","mobileChurchHeading","mobileMoreHeading","footerVisit","footerExplore","footerContact","footerSocials","adminLabel","findUs","directions"])),
-  section("home-copy", "Home page", "Section headings & labels", "Headings and labels between homepage sections.", "single", copyFields(["gatheringsEyebrow","gatheringsHeading","sermonsHeading","allSermons","listenNow","ministriesHeading","ministriesText","joinLabel","eventsEyebrow","eventsHeading","detailsLabel"])),
-  section("about-copy", "About page", "Section headings & labels", "Journey, beliefs, marquee and testimonies wording.", "single", copyFields(["journeyEyebrow","beliefsEyebrow","beliefsHeading","marqueeWords","testimoniesEyebrow","testimoniesHeading"])),
-  section("sermons-copy", "Sermons page", "Section headings & labels", "Featured, archive and sermon-page wording.", "single", copyFields(["playLabel","featuredLabel","archiveHeading","watchLabel","findMessage","keepListening","allSermons","backLabel"])),
-  section("events-copy", "Events page", "Section headings & labels", "Featured event, marquee and event-card wording.", "single", copyFields(["featuredLabel","venueName","marqueeWords","heading","registerLabel","saveDateLabel"])),
-  section("giving-copy", "Giving page", "Section headings & labels", "Giving form and impact-section wording.", "single", copyFields(["onlineHeading","frequencies","customAmount","directGift","impactHeading","otherWays","inPerson"])),
-  section("visit-copy", "Plan a visit page", "Section headings & labels", "Visit-page headings, form and success wording.", "single", copyFields(["expectEyebrow","expectHeading","findUs","formHeading","success","question","questionLink"])),
-  section("ministry-copy", "Ministry page", "Section headings, labels & image", "Ministry-page headings, marquee, buttons and get-involved image.", "single", [...copyFields(["wordEyebrow","wordLink","activitiesHeading","marqueeWords","leadersEyebrow","leadersHeading","membersText","mediaHeading","involvedEyebrow","involvedHeading","involvedText","connectLabel","donationLabel","visitLabel"]), { key: "involvedImage", label: "Get involved image", type: "image" }]),
-  section("connect-copy", "Connect page", "Form success message", "Message shown after a request is sent.", "single", copyFields(["success"])),
-  section("mobile-copy", "Mobile app", "App headings & labels", "Mobile app preview, auth and screen wording.", "single", copyFields(["previewEyebrow","previewHeading","previewText","authTitle","authText","nextService","dailyBread","latestMessage","gatheringsHeading","sermonsTitle","sermonsSub","liveTitle","liveSub","giveTitle","giveSub","profileTitle","profileSub","requestHeading","giveButton"])),
-  section("cta", "Every page", "“Come as you are” banner", "Zoom banner above the footer.", "single", [
-    { key: "script", label: "Accent line" },
-    { key: "heading", label: "Heading", type: "textarea" },
-    { key: "text", label: "Extra text", type: "textarea" },
-    { key: "image", label: "Background image", type: "image" },
-    { key: "button", label: "Button text" },
+  section("site-identity", "Every page", "Church name, menus and footer headings", "These words appear in the top menu, mobile menu, map area and footer on every page.", "single", copyFields([
+    ["brandName", "Church short name in the top menu", "Shown beside the logo at the top of every page."],
+    ["tagline", "Small words under the church short name", "Shown under the church name beside the logo."],
+    ["aboutLabel", "Top menu About button", "The desktop menu button that opens About us, The ministry, Connect and Plan a visit."],
+    ["aboutUsLabel", "About us menu link", "Shown in the About menu, mobile menu and footer."],
+    ["aboutUsDesc", "Sentence under About us in the desktop menu", "Explains what visitors will find on the About page.", "textarea"],
+    ["ministryLabel", "The ministry menu link", "Shown in the About menu, mobile menu and footer."],
+    ["ministryDesc", "Sentence under The ministry in the desktop menu", "Explains what visitors will find on the Ministry page.", "textarea"],
+    ["connectLabel", "Connect menu link", "Shown in the About menu and mobile menu."],
+    ["connectDesc", "Sentence under Connect in the desktop menu", "Explains the prayer, counselling and appointment form.", "textarea"],
+    ["visitLabel", "Plan a visit menu link", "Shown in the About menu and mobile menu."],
+    ["visitDesc", "Sentence under Plan a visit in the desktop menu", "Explains service times, address and directions.", "textarea"],
+    ["sermonsLabel", "Sermons menu link", "Shown in the top menu, mobile menu and footer."],
+    ["eventsLabel", "Events menu link", "Shown in the top menu, mobile menu and footer."],
+    ["giveLabel", "Give button in the top menu", "The outlined button at the top right on desktop."],
+    ["givingLabel", "Giving link in the mobile menu", "Shown in the mobile website menu."],
+    ["mobileChurchHeading", "First heading in the mobile menu", "Shown above About us, The ministry, Connect and Plan a visit."],
+    ["mobileMoreHeading", "Second heading in the mobile menu", "Shown above Sermons, Events and Giving."],
+    ["footerVisit", "Footer visit heading", "Shown above the church name and address in the footer."],
+    ["footerExplore", "Footer page links heading", "Shown above the page links in the footer."],
+    ["footerContact", "Footer contact heading", "Shown above the email and phone number in the footer."],
+    ["footerSocials", "Footer social media heading", "Shown above Facebook, Instagram, YouTube and X in the footer."],
+    ["adminLabel", "Admin link in the footer", "The footer link that opens the admin sign-in page."],
+    ["findUs", "Small line above the church address and map", "Shown in the Find us map area."],
+    ["directions", "Get directions button words", "This button opens directions to the church address."],
+  ])),
+  section("home-copy", "Home page", "Homepage section headings and links", "These are the headings and link words between the homepage sections.", "single", copyFields([
+    ["gatheringsEyebrow", "Small line above weekly meetings", "Shown above the Ways to gather heading."],
+    ["gatheringsHeading", "Weekly meetings heading", "The heading above Sunday, Wednesday and Friday meetings.", "textarea"],
+    ["sermonsHeading", "Recent sermons heading", "The heading above the first three sermons on the homepage.", "textarea"],
+    ["allSermons", "All sermons link", "This link opens the full Sermons page."],
+    ["listenNow", "Words on each homepage sermon photo", "Shown when a visitor points at a sermon photo."],
+    ["ministriesHeading", "Ministry groups heading", "The heading above the ministry photo tiles.", "textarea"],
+    ["ministriesText", "Sentence beside the ministry groups heading", "A short invitation to join a ministry group.", "textarea"],
+    ["joinLabel", "Join words on ministry photos", "Shown when a visitor points at a ministry photo."],
+    ["eventsEyebrow", "Small line above homepage events", "Shown above the Gather with us heading."],
+    ["eventsHeading", "Homepage events heading", "The heading above upcoming events on the homepage.", "textarea"],
+    ["detailsLabel", "Event details words", "Shown beside homepage events on larger screens."],
+  ])),
+  section("about-copy", "About page", "About page section headings", "These headings appear above the church journey, beliefs, moving words and testimonies.", "single", copyFields([
+    ["journeyEyebrow", "Small line above church history", "Shown above the years in the church journey."],
+    ["beliefsEyebrow", "Small line above what we believe", "Shown above the beliefs heading."],
+    ["beliefsHeading", "What we believe heading", "The heading above the belief cards.", "textarea"],
+    ["marqueeWords", "Moving words on the About page", "Separate each word or short phrase with a comma.", "textarea"],
+    ["testimoniesEyebrow", "Small line above testimonies", "Shown above the Stories of grace heading."],
+    ["testimoniesHeading", "Testimonies heading", "The heading above member testimonies.", "textarea"],
+  ])),
+  section("sermons-copy", "Sermons page", "Sermon page headings and buttons", "These words appear on the Sermons page and each sermon page.", "single", copyFields([
+    ["playLabel", "Play button on the featured sermon", "Shown on the large featured sermon photo."],
+    ["featuredLabel", "Featured sermon label", "Shown beside the featured sermon series name."],
+    ["archiveHeading", "All sermons heading", "The heading above the full sermon list.", "textarea"],
+    ["watchLabel", "Watch words on sermon cards", "Shown with the sermon length on each sermon card."],
+    ["findMessage", "Heading above sermon social links", "Shown above Facebook, Instagram, YouTube and X links on a sermon page."],
+    ["keepListening", "More sermons heading", "Shown above other sermons at the bottom of a sermon page."],
+    ["allSermons", "Back to all sermons link", "Shown at the top of each sermon page."],
+    ["backLabel", "Back button when a sermon is not found", "Shown if someone opens a sermon link that no longer exists."],
+  ])),
+  section("events-copy", "Events page", "Events page headings and buttons", "These words appear around the featured event and Coming up next list.", "single", copyFields([
+    ["featuredLabel", "Featured event heading", "Shown above the large featured event."],
+    ["venueName", "Church name beside the featured event date", "Shown at the top right of the featured event area."],
+    ["marqueeWords", "Moving words on the Events page", "Separate each word or short phrase with a comma.", "textarea"],
+    ["heading", "Upcoming events heading", "The heading above the event list.", "textarea"],
+    ["registerLabel", "Event registration button", "Shown when an event has a registration link."],
+    ["saveDateLabel", "Event button when there is no registration link", "Shown when the registration link box is blank."],
+  ])),
+  section("giving-copy", "Giving page", "Giving form headings and choices", "These words appear in the Give online area and below it.", "single", copyFields([
+    ["onlineHeading", "Give online heading", "The italic heading above the giving choices."],
+    ["frequencies", "How often giving choices", "Separate each choice with a comma.", "textarea"],
+    ["customAmount", "Words above the custom amount box", "Shown where visitors type their own amount."],
+    ["directGift", "Words above giving purpose choices", "Shown where visitors choose what their gift supports."],
+    ["impactHeading", "Results of giving heading", "The heading above the result numbers and photos.", "textarea"],
+    ["otherWays", "Other ways to give heading", "Shown above bank transfer and in-person giving details.", "textarea"],
+    ["inPerson", "Sentence after the bank account details", "Shown after the bank name and account number.", "textarea"],
+  ])),
+  section("visit-copy", "Plan a visit page", "Plan a visit headings and form words", "These words appear around the visitor steps, map and visit form.", "single", copyFields([
+    ["expectEyebrow", "Small line above visitor steps", "Shown above the What to expect heading."],
+    ["expectHeading", "Visitor steps heading", "The heading above Arrive, Worship, Kids and other steps.", "textarea"],
+    ["findUs", "Small line above the visit map", "Shown above the church address and map."],
+    ["formHeading", "Visit form heading", "Shown above the name, email and guests form."],
+    ["success", "Message after the visit form is sent", "Shown after a visitor successfully tells the church they are coming.", "textarea"],
+    ["question", "Question line under the visit form", "Shown above the Get to know us link."],
+    ["questionLink", "Link under the visit form", "This link opens the About page."],
+  ])),
+  section("ministry-copy", "Ministry page", "Ministry page headings, buttons and photo", "These words and the photo appear around the daily word, activities, leaders, media and Get involved sections.", "single", [...copyFields([
+    ["wordEyebrow", "Small line above the daily Bible word", "Shown above the Bible word for today."],
+    ["wordLink", "Link under the daily Bible word", "This link opens the Connect form for personal prayer."],
+    ["activitiesHeading", "What we do heading", "The heading above ministry activity photos.", "textarea"],
+    ["marqueeWords", "Moving words on the Ministry page", "Separate each word or short phrase with a comma.", "textarea"],
+    ["leadersEyebrow", "Small line above ministry leaders", "Shown above The people who serve heading."],
+    ["leadersHeading", "Ministry leaders heading", "The heading above trustee, leader and minister cards.", "textarea"],
+    ["membersText", "Sentence under ministry leaders", "Shown below the leader cards.", "textarea"],
+    ["mediaHeading", "Media and resources heading", "The heading above media cards.", "textarea"],
+    ["involvedEyebrow", "Small line above Get involved", "Shown above the Get involved heading."],
+    ["involvedHeading", "Get involved heading", "The large heading above the Connect choices.", "textarea"],
+    ["involvedText", "Sentence under the Get involved heading", "Explains how visitors can reach the ministry.", "textarea"],
+    ["connectLabel", "Small Connect label on each choice", "Shown above each Get involved choice."],
+    ["donationLabel", "Donation button words", "This button opens the Giving page."],
+    ["visitLabel", "Visit button words", "This button opens the Plan a visit page."],
+  ]), { key: "involvedImage", label: "Photo beside Get involved choices", help: "Shown on larger screens beside the Get involved message.", type: "image" }]),
+  section("connect-copy", "Connect page", "Message after the Connect form is sent", "Visitors see this message after their prayer, counselling or appointment request is sent.", "single", copyFields([
+    ["success", "Thank you message after sending the form", "Shown in place of the Connect form after a successful submission.", "textarea"],
+  ])),
+  section("mobile-copy", "Mobile app", "Mobile app headings and labels", "These words appear on the app preview page and inside the mobile app screens.", "single", copyFields([
+    ["previewEyebrow", "Small line on the app preview page", "Shown above the app preview heading."],
+    ["previewHeading", "App preview heading", "The large heading beside the phone preview.", "textarea"],
+    ["previewText", "Sentence under the app preview heading", "Explains what people can do in the app.", "textarea"],
+    ["authTitle", "App welcome heading", "Shown on the first app sign-in screen."],
+    ["authText", "Sentence under the app welcome heading", "Shown on the first app sign-in screen.", "textarea"],
+    ["nextService", "Next service label in the app", "Shown above the next weekly meeting."],
+    ["dailyBread", "Daily Bible verse label in the app", "Shown above the daily verse."],
+    ["latestMessage", "Latest sermon label in the app", "Shown above the newest sermon."],
+    ["gatheringsHeading", "Weekly meetings heading in the app", "Shown above weekly meetings on the live screen."],
+    ["sermonsTitle", "Sermons screen heading in the app", "The main heading on the app Sermons screen."],
+    ["sermonsSub", "Sentence under the app Sermons heading", "The smaller line under Sermons."],
+    ["liveTitle", "Live service screen heading in the app", "The main heading on the app Live screen."],
+    ["liveSub", "Sentence under the app Live heading", "The smaller line under Live service."],
+    ["giveTitle", "Giving screen heading in the app", "The main heading on the app Giving screen."],
+    ["giveSub", "Sentence under the app Giving heading", "The smaller line under Giving."],
+    ["profileTitle", "Profile screen heading in the app", "The main heading on the app Profile screen."],
+    ["profileSub", "Sentence under the app Profile heading", "The smaller line under Profile."],
+    ["requestHeading", "Send a request heading in the app", "Shown above the request form on the Profile screen."],
+    ["giveButton", "Give button words in the app", "Shown before the selected amount on the giving button."],
+  ])),
+  section("cta", "Every page", "Come as you are banner", "This large banner appears above the footer and grows as visitors scroll.", "single", [
+    { key: "script", label: "Italic line in the banner", placeholder: "For example: Come as you are" },
+    { key: "heading", label: "Main banner heading", type: "textarea" },
+    { key: "text", label: "Extra sentence in the banner", help: "Optional. Shown under the main heading.", type: "textarea" },
+    { key: "image", label: "Banner background photo", type: "image" },
+    { key: "button", label: "Banner button words", help: "This button opens the Plan a visit page.", placeholder: "For example: Plan a visit" },
   ]),
-  section("footer-contact", "Footer", "Visit & contact details", "Church name, address, email, phone and verse in the footer.", "single", [
-    { key: "name", label: "Church name" },
-    { key: "address", label: "Address", type: "textarea" },
-    { key: "email", label: "Email" },
-    { key: "phone", label: "Phone" },
-    { key: "verse", label: "Footer verse", type: "textarea" },
+  section("footer-contact", "Footer", "Footer church and contact details", "These details appear at the bottom of every website page. The address shown there comes from Church address and map.", "single", [
+    { key: "name", label: "Full church name in the footer", help: "Shown in the Visit area and copyright line." },
+    { key: "address", label: "Saved footer address", help: "The footer now uses Church address and map, so update that section for the address visitors see.", type: "textarea" },
+    { key: "email", label: "Church email in the footer" },
+    { key: "phone", label: "Church phone number in the footer" },
+    { key: "verse", label: "Bible verse in the footer", type: "textarea" },
   ]),
-  section("footer-socials", "Footer", "Social media links", "Church pages linked in the footer.", "single", [
-    { key: "facebook", label: "Facebook", type: "url" },
-    { key: "instagram", label: "Instagram", type: "url" },
-    { key: "youtube", label: "YouTube", type: "url" },
-    { key: "x", label: "X", type: "url" },
+  section("footer-socials", "Footer", "Church social media links", "Paste the full link to each church page. Leave a box blank to hide that social link.", "single", [
+    { key: "facebook", label: "Church Facebook page link", type: "url", placeholder: "https://facebook.com/your-church-page" },
+    { key: "instagram", label: "Church Instagram page link", type: "url", placeholder: "https://instagram.com/your-church-page" },
+    { key: "youtube", label: "Church YouTube channel link", type: "url", placeholder: "https://youtube.com/@your-church-channel" },
+    { key: "x", label: "Church X page link", type: "url", placeholder: "https://x.com/your-church-page" },
   ]),
 ];
 
@@ -400,7 +512,7 @@ function Requests() {
 
   const shown = list.filter((r) => f === "All" || r.reason === f);
   return (
-    <main className="p-6 md:p-12">
+    <main className="mx-auto w-full max-w-4xl px-5 pb-28 pt-8 md:px-10 md:pb-16 md:pt-12">
       <p className="eyebrow text-clay">Responses</p>
       <h1 className="mt-2 font-display text-4xl">Requests & messages</h1>
       <p className="mt-2 text-muted-foreground">Everything sent through the Connect page and mobile app, baptism, counselling, prayer, minister visits, appointments, pillars, work, emergencies and suggestions.</p>
@@ -412,11 +524,11 @@ function Requests() {
         ))}
       </div>
       {error && <div className="mt-6 max-w-3xl rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{error} <button onClick={() => void load()} className="underline">Try again</button></div>}
-      <div className="mt-6 max-w-3xl space-y-3">
-        {loading && <p className="rounded-lg border border-dashed border-border p-8 text-center text-muted-foreground">Loading requests…</p>}
-        {!loading && shown.length === 0 && <p className="rounded-lg border border-dashed border-border p-8 text-center text-muted-foreground">Nothing here yet.</p>}
+      <div className="mt-6 divide-y divide-border border-y border-border">
+        {loading && <p className="py-10 text-center text-muted-foreground">Loading requests…</p>}
+        {!loading && shown.length === 0 && <p className="py-10 text-center text-muted-foreground">Nothing here yet.</p>}
         {shown.map((r) => (
-          <div key={r.id} className="rounded-lg border border-border bg-card p-5">
+          <article key={r.id} className="py-6">
             <div className="flex flex-wrap items-center gap-3">
               <span className={`rounded-full px-3 py-1 text-xs ${r.reason.startsWith("Emergency") ? "bg-gold text-cream" : "bg-secondary"}`}>{withoutEmDashes(r.reason)}</span>
               <span className="rounded-full border border-border px-2.5 py-1 text-xs">{statusLabel(r.status)}</span>
@@ -432,7 +544,7 @@ function Requests() {
               {r.status !== "new" && <button disabled={busyId === r.id} onClick={() => void changeStatus(r, "new")} className="text-clay disabled:opacity-50">Reopen</button>}
               <button disabled={busyId === r.id} onClick={() => void remove(r)} className="text-destructive disabled:opacity-50">Remove</button>
             </div>
-          </div>
+          </article>
         ))}
       </div>
       <p className="mt-8 text-sm text-muted-foreground">Only approved admins can read these requests.</p>
@@ -492,21 +604,21 @@ function VisitRequests() {
   const shown = list.filter((v) => (v.name + v.email).toLowerCase().includes(q.toLowerCase()));
   const guests = list.reduce((n, v) => n + v.guests, 0);
   return (
-    <main className="p-6 md:p-12">
+    <main className="mx-auto w-full max-w-4xl px-5 pb-28 pt-8 md:px-10 md:pb-16 md:pt-12">
       <p className="eyebrow text-clay">Responses</p>
       <h1 className="mt-2 font-display text-4xl">Plan a visit sign-ups</h1>
       <p className="mt-2 text-muted-foreground">People who filled the “Let us know you're coming” form on the Plan a visit page.</p>
-      <div className="mt-8 grid max-w-3xl grid-cols-2 gap-4">
-        <div className="rounded-lg border border-border bg-card p-5"><p className="eyebrow text-muted-foreground">Sign-ups</p><p className="mt-1 font-display text-3xl">{list.length}</p></div>
-        <div className="rounded-lg border border-border bg-card p-5"><p className="eyebrow text-muted-foreground">Total guests</p><p className="mt-1 font-display text-3xl">{guests}</p></div>
+      <div className="mt-8 grid grid-cols-2 divide-x divide-border border-y border-border">
+        <div className="py-5 pr-5"><p className="eyebrow text-muted-foreground">Sign-ups</p><p className="mt-1 font-display text-3xl">{list.length}</p></div>
+        <div className="py-5 pl-5"><p className="eyebrow text-muted-foreground">Total guests</p><p className="mt-1 font-display text-3xl">{guests}</p></div>
       </div>
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or email" className="mt-8 w-full max-w-3xl rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:border-clay" />
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or email" className="mt-8 min-h-12 w-full rounded-xl border border-input bg-white px-4 text-base outline-none focus:border-clay focus:ring-3 focus:ring-clay/15" />
       {error && <div className="mt-6 max-w-3xl rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{error} <button onClick={() => void load()} className="underline">Try again</button></div>}
-      <div className="mt-6 max-w-3xl space-y-3">
-        {loading && <p className="rounded-lg border border-dashed border-border p-8 text-center text-muted-foreground">Loading sign-ups…</p>}
-        {!loading && shown.length === 0 && <p className="rounded-lg border border-dashed border-border p-8 text-center text-muted-foreground">No sign-ups yet. They'll appear here when someone fills the form.</p>}
+      <div className="mt-6 divide-y divide-border border-y border-border">
+        {loading && <p className="py-10 text-center text-muted-foreground">Loading sign-ups…</p>}
+        {!loading && shown.length === 0 && <p className="py-10 text-center text-muted-foreground">No sign-ups yet. They'll appear here when someone fills the form.</p>}
         {shown.map((v) => (
-          <div key={v.id} className="rounded-lg border border-border bg-card p-5">
+          <article key={v.id} className="py-6">
             <div className="flex flex-wrap items-center gap-4">
               <div className="min-w-0 flex-1">
                 <p className="font-display text-xl">{v.name}</p>
@@ -522,10 +634,10 @@ function VisitRequests() {
               {v.status !== "new" && <button disabled={busyId === v.id} onClick={() => void changeStatus(v, "new")} className="text-clay disabled:opacity-50">Reopen</button>}
               <button disabled={busyId === v.id} onClick={() => void remove(v)} className="text-destructive disabled:opacity-50">Remove</button>
             </div>
-          </div>
+          </article>
         ))}
       </div>
-      <p className="mt-8 text-sm text-muted-foreground">Live from Supabase. Only approved admins can read these sign-ups.</p>
+      <p className="mt-8 text-sm text-muted-foreground">Only approved admins can read these sign-ups.</p>
     </main>
   );
 }
@@ -609,19 +721,18 @@ function AdminRequests() {
   const accepted = requests.filter((request) => request.status === "accepted").length;
 
   return (
-    <main className="p-6 md:p-12">
+    <main className="mx-auto w-full max-w-4xl px-5 pb-28 pt-8 md:px-10 md:pb-16 md:pt-12">
       <p className="eyebrow text-clay">Responses</p>
       <h1 className="mt-2 font-display text-4xl">Admin requests</h1>
       <p className="mt-2 text-muted-foreground">
-        People who created an account and asked for admin access. Accepting adds them to the
-        Supabase admin list, which is what allows dashboard and image-upload access.
+        People who created an account and asked for admin access. Accept only people who should be allowed to edit the website.
       </p>
-      <div className="mt-8 grid max-w-3xl gap-4 sm:grid-cols-2">
-        <div className="rounded-lg border border-border bg-card p-5">
+      <div className="mt-8 grid grid-cols-2 divide-x divide-border border-y border-border">
+        <div className="py-5 pr-5">
           <p className="eyebrow text-muted-foreground">Waiting</p>
           <p className="mt-1 font-display text-3xl">{pending}</p>
         </div>
-        <div className="rounded-lg border border-border bg-card p-5">
+        <div className="py-5 pl-5">
           <p className="eyebrow text-muted-foreground">Accepted</p>
           <p className="mt-1 font-display text-3xl">{accepted}</p>
         </div>
@@ -631,17 +742,17 @@ function AdminRequests() {
           {error}
         </p>
       )}
-      <div className="mt-8 max-w-3xl space-y-4">
+      <div className="mt-8 divide-y divide-border border-y border-border">
         {loading && <p className="text-muted-foreground">Loading requests…</p>}
         {!loading && requests.length === 0 && (
-          <p className="rounded-lg border border-dashed border-border p-8 text-center text-muted-foreground">
+          <p className="py-10 text-center text-muted-foreground">
             No admin requests yet.
           </p>
         )}
         {requests.map((request) => (
           <div
             key={request.user_id}
-            className="flex flex-wrap items-start gap-4 rounded-lg border border-border bg-card p-5"
+            className="flex flex-wrap items-start gap-4 py-6"
           >
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink font-display text-xl italic text-cream">
               {(request.full_name || request.email)[0]?.toUpperCase()}
@@ -719,47 +830,51 @@ function Overview({ go }: { go: (id: string) => void }) {
     });
   }, []);
   const stats = [
-    { label: "Visit sign-ups", value: counts.visits, note: "People planning to come", id: VISITS, tone: "bg-clay text-cream" },
-    { label: "Requests & messages", value: counts.reqs, note: "Prayer, counselling, baptism…", id: REQS, tone: "bg-gold text-cream" },
-    { label: "Admin requests", value: counts.admins, note: "Waiting for your answer", id: ADMINS, tone: "bg-ink text-cream" },
-    { label: "Sermons", value: sermonsFromContent(content["sermons-list"]).length, note: "In the sermon library", id: "sermons-list", tone: "bg-card text-foreground border border-border" },
+    { label: "Visit sign-ups", value: counts.visits, note: "People planning to come", id: VISITS },
+    { label: "Requests and messages", value: counts.reqs, note: "Prayer, counselling, baptism and appointments", id: REQS },
+    { label: "Admin requests", value: counts.admins, note: "People waiting for admin approval", id: ADMINS },
+    { label: "Sermons", value: sermonsFromContent(content["sermons-list"]).length, note: "Messages in the sermon library", id: "sermons-list" },
   ];
   const pages = [...new Set(SECTIONS.map((s) => s.page))];
   const hour = new Date().getHours();
   return (
-    <main className="space-y-8 p-5 md:p-10">
-      <section className="grain relative overflow-hidden rounded-2xl bg-ink p-8 text-cream md:p-10">
-        <img src={churchLogo} alt="" className="pointer-events-none absolute -right-10 -top-10 h-64 w-64 opacity-15" />
-        <p className="eyebrow text-gold-soft">{hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"}</p>
-        <h1 className="mt-3 font-display text-4xl italic md:text-5xl">I love you, with the love of Christ.</h1>
-        <p className="mt-3 max-w-xl text-cream/70">Here is what is happening across the website today. Pick a card or a page below to start editing.</p>
+    <main className="mx-auto w-full max-w-6xl px-5 pb-28 pt-8 md:px-10 md:pb-16 md:pt-12">
+      <section className="border-b border-border pb-8">
+        <p className="eyebrow text-clay">{hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"}</p>
+        <h1 className="mt-3 max-w-3xl font-display text-4xl leading-tight md:text-6xl">I love you, with the love of Christ.</h1>
+        <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">Choose what you want to check or update. Each section says exactly where its words and photos appear on the website.</p>
       </section>
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((s) => (
-          <button key={s.label} onClick={() => go(s.id)} className={`group rounded-2xl p-6 text-left shadow-lift transition-transform hover:-translate-y-1 ${s.tone}`}>
-            <p className="eyebrow opacity-80">{s.label}</p>
-            <p className="mt-4 font-display text-6xl leading-none">{s.value}</p>
-            <p className="mt-3 text-sm opacity-75">{s.note}</p>
-            <p className="eyebrow mt-5 opacity-70 transition-opacity group-hover:opacity-100">Open →</p>
+
+      <section aria-label="Website activity" className="grid border-b border-border sm:grid-cols-2 xl:grid-cols-4">
+        {stats.map((stat) => (
+          <button key={stat.label} onClick={() => go(stat.id)} className="group flex min-h-36 flex-col border-border py-6 text-left sm:odd:border-r sm:odd:pr-6 sm:even:pl-6 xl:border-r xl:px-6 xl:first:pl-0 xl:last:border-r-0">
+            <span className="flex items-center justify-between gap-3 text-sm font-medium">{stat.label}<ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1" /></span>
+            <span className="mt-3 font-display text-5xl leading-none">{stat.value}</span>
+            <span className="mt-2 text-sm leading-relaxed text-muted-foreground">{stat.note}</span>
           </button>
         ))}
       </section>
-      <section className="rounded-2xl border border-border bg-card p-6 md:p-8">
-        <p className="eyebrow text-clay">Website pages</p>
-        <h2 className="mt-1 font-display text-3xl">Edit by page</h2>
-        <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {pages.map((p) => {
-            const list = SECTIONS.filter((s) => s.page === p);
+
+      <section className="pt-10">
+        <p className="eyebrow text-clay">Website content</p>
+        <h2 className="mt-2 font-display text-3xl md:text-4xl">What do you want to edit?</h2>
+        <div className="mt-8 space-y-10">
+          {pages.map((page) => {
+            const list = SECTIONS.filter((section) => section.page === page);
             return (
-              <div key={p} className="rounded-xl border border-border bg-background p-5">
-                <div className="flex items-baseline justify-between gap-3">
-                  <p className="font-display text-xl italic">{p}</p>
-                  <span className="eyebrow text-[10px] text-muted-foreground">{list.length} sections</span>
+              <div key={page}>
+                <div className="flex items-baseline justify-between gap-4">
+                  <h3 className="font-display text-2xl italic">{page}</h3>
+                  <span className="text-xs text-muted-foreground">{list.length} {list.length === 1 ? "section" : "sections"}</span>
                 </div>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {list.map((s) => (
-                    <button key={s.id} onClick={() => go(s.id)} className="rounded-full bg-muted px-3 py-1.5 text-xs text-foreground transition-colors hover:bg-clay hover:text-cream">
-                      {s.title.split(", ")[0]}
+                <div className="mt-3 divide-y divide-border border-y border-border">
+                  {list.map((section) => (
+                    <button key={section.id} onClick={() => go(section.id)} className="group flex min-h-16 w-full items-center gap-4 py-3 text-left">
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-medium">{section.title}</span>
+                        <span className="mt-0.5 line-clamp-2 block text-sm leading-relaxed text-muted-foreground">{section.hint}</span>
+                      </span>
+                      <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-clay" />
                     </button>
                   ))}
                 </div>
@@ -990,8 +1105,8 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
 
   const navBtn = (id: string, label: string, sub?: string) => (
     <button key={id} onClick={() => go(id)}
-      className={`group relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-all ${active === id ? "bg-cream/10 text-cream" : "text-cream/65 hover:bg-cream/5 hover:text-cream"}`}>
-      <span className={`h-5 w-1 shrink-0 rounded-full transition-colors ${active === id ? "bg-gold" : "bg-transparent group-hover:bg-cream/20"}`} />
+      className={`group relative flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors ${active === id ? "bg-cream text-ink" : "text-cream/70 hover:bg-cream/8 hover:text-cream"}`}>
+      <span className={`h-5 w-1 shrink-0 rounded-full transition-colors ${active === id ? "bg-clay" : "bg-transparent group-hover:bg-cream/25"}`} />
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {sub && <span className="shrink-0 rounded-full bg-gold/90 px-2 py-0.5 text-[10px] text-cream">{sub}</span>}
     </button>
@@ -1000,7 +1115,7 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
   const group = active === OVERVIEW ? "Dashboard" : isVisits || active === REQS || active === ADMINS ? "Responses" : section.page;
 
   return (
-    <div className="min-h-dvh overflow-x-clip bg-muted/60 text-foreground lg:grid lg:grid-cols-[290px_minmax(0,1fr)]">
+    <div className="min-h-dvh overflow-x-clip bg-background text-foreground lg:grid lg:grid-cols-[300px_minmax(0,1fr)]">
       {open && <div onClick={() => setOpen(false)} className="fixed inset-0 z-30 touch-none bg-ink/60 backdrop-blur-sm lg:hidden" />}
       <aside className={`fixed inset-y-0 left-0 z-40 flex h-dvh max-h-dvh w-[min(290px,88vw)] flex-col bg-ink text-cream transition-transform duration-300 ease-out lg:sticky lg:top-0 lg:h-screen lg:max-h-none lg:w-[290px] lg:translate-x-0 ${open ? "translate-x-0" : "invisible -translate-x-full lg:visible"}`}>
         <div className="flex items-center gap-3 px-5 py-5">
@@ -1012,8 +1127,11 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
           <button onClick={() => setOpen(false)} aria-label="Close menu" className="rounded-full p-1.5 text-cream/70 hover:text-cream lg:hidden"><X className="h-6 w-6" /></button>
         </div>
         <div className="px-4 pb-3">
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a section…" aria-label="Find a section"
-            className="w-full rounded-lg border border-cream/10 bg-cream/5 px-3 py-2 text-sm text-cream outline-hidden placeholder:text-cream/40 focus:border-gold/60" />
+          <label className="relative block">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cream/45" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search what you want to edit" aria-label="Search what you want to edit"
+              className="min-h-12 w-full rounded-xl border border-cream/12 bg-cream/6 py-3 pl-10 pr-3 text-base text-cream outline-hidden placeholder:text-cream/45 focus:border-gold/70" />
+          </label>
         </div>
         <nav className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-3 py-3">
           <div className="space-y-1">
@@ -1036,28 +1154,29 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
             );
           })}
         </nav>
-        <div className="m-3 rounded-xl bg-cream/5 p-4">
-          <p className="text-sm text-cream/80">Manage website content, requests and visit sign-ups.</p>
-          <Link to="/" className="eyebrow mt-3 inline-block text-gold-soft hover:text-cream">View website →</Link>
+        <div className="border-t border-cream/12 px-5 py-4">
+          <Link to="/" className="flex min-h-11 items-center justify-between gap-3 text-sm font-medium text-cream/85 hover:text-cream">
+            View website <ExternalLink className="h-4 w-4 text-gold-soft" />
+          </Link>
         </div>
       </aside>
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-20 flex items-center gap-4 bg-ink px-5 py-4 text-cream md:px-10">
-          <button onClick={() => setOpen(true)} aria-label="Open menu" className="rounded-full p-1.5 text-cream hover:text-gold-soft lg:hidden"><Menu className="h-6 w-6" /></button>
+        <header className="sticky top-0 z-20 flex min-h-16 items-center gap-3 border-b border-border bg-background/92 px-4 py-3 backdrop-blur-xl md:px-10">
+          <button onClick={() => setOpen(true)} aria-label="Open menu" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-white text-ink lg:hidden"><Menu className="h-5 w-5" /></button>
           <div className="min-w-0 flex-1">
-            <p className="eyebrow truncate text-[10px] text-cream/50">{group}</p>
-            <p className="truncate font-display text-xl italic">{crumb}</p>
+            <p className="eyebrow truncate text-[10px] text-clay">{group}</p>
+            <p className="truncate font-display text-xl italic text-ink">{crumb}</p>
           </div>
           <div ref={accountRef} className="relative flex shrink-0 items-center gap-3">
-            <span className="hidden max-w-52 text-right text-xs leading-tight text-cream/60 sm:block">Signed in as<br /><span className="block truncate text-cream">{adminEmail ?? "Church admin"}</span></span>
+            <span className="hidden max-w-52 text-right text-xs leading-tight text-muted-foreground sm:block">Signed in as<br /><span className="block truncate font-medium text-ink">{adminEmail ?? "Church admin"}</span></span>
             <button
               type="button"
               aria-label="Account menu"
               aria-expanded={accountOpen}
               aria-haspopup="menu"
               onClick={() => setAccountOpen((value) => !value)}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-gold font-display text-lg italic text-cream sm:pointer-events-none"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-ink font-display text-lg italic text-cream ring-2 ring-gold/50 sm:pointer-events-none"
             >
               {(adminEmail ?? "A")[0]?.toUpperCase()}
             </button>
@@ -1077,68 +1196,73 @@ function DashboardContent({ adminEmail }: { adminEmail: string | null }) {
             <button
               type="button"
               onClick={() => void signOut().then(() => { window.location.href = "/admin"; })}
-              className="eyebrow hidden rounded-full border border-cream/20 px-4 py-2 text-cream/80 hover:border-gold hover:text-cream sm:block"
+              className="eyebrow hidden min-h-11 rounded-full border border-border bg-white px-4 py-2 text-ink hover:border-clay sm:block"
             >
               Sign out
             </button>
           </div>
         </header>
-        {active === OVERVIEW ? <Overview go={go} /> : active === ADMINS ? <AdminRequests /> : active === REQS ? <Requests /> : isVisits ? <VisitRequests /> : <main className="p-5 md:p-10">
-          <div className="rounded-2xl border border-border bg-card p-6 shadow-lift md:p-10">
+        {active === OVERVIEW ? <Overview go={go} /> : active === ADMINS ? <AdminRequests /> : active === REQS ? <Requests /> : isVisits ? <VisitRequests /> : <main className="mx-auto w-full max-w-4xl px-5 pb-36 pt-8 md:px-10 md:pb-20 md:pt-12">
           <p className="eyebrow text-clay">{section.page}</p>
-          <h1 className="mt-2 font-display text-4xl">{section.title}</h1>
-          <p className="mt-2 max-w-2xl text-muted-foreground">{section.hint}</p>
-          <p className="mt-4 inline-flex rounded-full border border-border px-3 py-1 text-xs">
-            {loadingContent
-              ? "Loading published content…"
-              : publishedIds.has(section.id)
-                ? "Published"
-                : section.kind === "list"
-                  ? "Not published yet"
-                  : "Not published yet"}
+          <h1 className="mt-2 font-display text-4xl leading-tight md:text-5xl">{section.title}</h1>
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">{section.hint}</p>
+          <p className="mt-5 inline-flex items-center gap-2 text-sm text-muted-foreground">
+            <span className={`h-2 w-2 rounded-full ${publishedIds.has(section.id) ? "bg-emerald-600" : "bg-gold"}`} />
+            {loadingContent ? "Loading the current website content" : publishedIds.has(section.id) ? "This section is published on the website" : "This section has not been published yet"}
           </p>
-          {contentError && <p className="mt-4 max-w-3xl rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{contentError}</p>}
+          {contentError && <p className="mt-5 border-l-2 border-destructive bg-destructive/5 px-4 py-3 text-sm text-destructive">{contentError}</p>}
 
-          <div className="mt-10 max-w-3xl space-y-6">
+          <div className="mt-10">
             {section.kind === "single" ? (
               <Fields fields={section.fields} value={value as Record<string, string>} onChange={update} uploadFolder={section.id} />
             ) : (
-              <>
+              <div className="divide-y divide-border border-y border-border">
                 {(value as Record<string, string>[]).map((item, i, arr) => (
-                  <div key={i} className="rounded-xl border border-border bg-background p-6">
-                    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                      <p className="font-display text-xl italic"><span className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-clay text-sm not-italic text-cream">{i + 1}</span>{section.itemLabel}</p>
-                      <div className="flex gap-3 text-sm text-muted-foreground">
-                        <button disabled={i === 0} onClick={() => { const a = [...arr]; const current = a[i]; const previous = a[i - 1]; if (!current || !previous) return; a[i - 1] = current; a[i] = previous; update(a); }} className="hover:text-foreground disabled:opacity-30">Move up</button>
-                        <button disabled={i === arr.length - 1} onClick={() => { const a = [...arr]; const current = a[i]; const next = a[i + 1]; if (!current || !next) return; a[i + 1] = current; a[i] = next; update(a); }} className="hover:text-foreground disabled:opacity-30">Move down</button>
-                        <button onClick={() => update(arr.filter((_, j) => j !== i))} className="text-destructive">Remove</button>
+                  <section key={i} className="py-8 first:pt-6">
+                    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+                      <h2 className="flex items-center gap-3 font-display text-2xl italic">
+                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-ink text-sm not-italic text-cream">{i + 1}</span>
+                        {section.itemLabel}
+                      </h2>
+                      <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                        <button aria-label={`Move ${section.itemLabel} ${i + 1} up`} disabled={i === 0} onClick={() => { const a = [...arr]; const current = a[i]; const previous = a[i - 1]; if (!current || !previous) return; a[i - 1] = current; a[i] = previous; update(a); }} className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-muted hover:text-foreground disabled:opacity-30"><ArrowUp className="h-4 w-4" /></button>
+                        <button aria-label={`Move ${section.itemLabel} ${i + 1} down`} disabled={i === arr.length - 1} onClick={() => { const a = [...arr]; const current = a[i]; const next = a[i + 1]; if (!current || !next) return; a[i + 1] = current; a[i] = next; update(a); }} className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-muted hover:text-foreground disabled:opacity-30"><ArrowDown className="h-4 w-4" /></button>
+                        <button onClick={() => update(arr.filter((_, j) => j !== i))} className="ml-1 inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-destructive hover:bg-destructive/5"><Trash2 className="h-4 w-4" />Remove</button>
                       </div>
                     </div>
                     <Fields fields={section.fields} value={item} onChange={(v) => update(arr.map((x, j) => (j === i ? v : x)))} uploadFolder={section.id} />
-                  </div>
+                  </section>
                 ))}
                 <button onClick={() => update([...(value as Record<string, string>[]), Object.fromEntries(section.fields.map((f) => [f.key, ""]))])}
-                  className="w-full rounded-xl border border-dashed border-border py-4 text-muted-foreground hover:border-clay hover:text-clay">
-                  + Add {section.itemLabel?.toLowerCase()}
+                  className="flex min-h-16 w-full items-center justify-center gap-2 py-4 font-medium text-clay hover:bg-clay/5">
+                  <Plus className="h-5 w-5" /> Add another {section.itemLabel?.toLowerCase()}
                 </button>
-              </>
+              </div>
             )}
           </div>
 
-          {section.id === LOCATION_SECTION && <div className="mt-8 max-w-3xl">
-            <p className="mb-3 text-sm text-muted-foreground">Map preview, publish to update the website.</p>
-            <iframe title="Church location preview" src={mapLinks((value as Record<string, string>)["address"] ?? DEFAULT_LOCATION).embed} className="aspect-video w-full rounded-xl border border-border" />
+          {section.id === LOCATION_SECTION && <div className="mt-10">
+            <h2 className="font-display text-2xl italic">Map preview</h2>
+            <p className="mb-4 mt-1 text-sm text-muted-foreground">Check that the pin is in the right place before publishing.</p>
+            <iframe title="Church location preview" src={mapLinks((value as Record<string, string>)["address"] ?? DEFAULT_LOCATION).embed} className="aspect-[4/3] w-full rounded-2xl border border-border sm:aspect-video" />
           </div>}
-          </div>
 
-          <div className="sticky bottom-4 mt-6 flex flex-wrap items-center gap-4 rounded-2xl bg-ink px-5 py-4 text-cream shadow-lift">
-            <button disabled={saving || loadingContent || uploading > 0} onClick={() => void save()} className="eyebrow rounded-full bg-gold px-8 py-3 text-cream hover:bg-gold-soft hover:text-ink disabled:opacity-60">{uploading > 0 ? "Uploading…" : saving ? "Publishing…" : "Publish to website"}</button>
-            {publishedIds.has(section.id) && (
-              <button disabled={saving} onClick={() => void clearPublished()} className="eyebrow text-cream/70 hover:text-cream disabled:opacity-50">Clear published content</button>
-            )}
-            {saved && <span className="text-sm text-cream/60">Published at {saved}, refresh the website to see it.</span>}
+          <div className="fixed inset-x-0 bottom-16 z-20 border-t border-border bg-background/95 px-4 py-3 backdrop-blur-xl md:sticky md:bottom-5 md:mt-10 md:rounded-2xl md:border md:bg-ink md:px-5 md:py-4 md:text-cream md:shadow-lift">
+            <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-3">
+              <button disabled={saving || loadingContent || uploading > 0} onClick={() => void save()} className="min-h-12 flex-1 rounded-xl bg-clay px-6 font-medium text-cream hover:bg-ink disabled:opacity-60 sm:flex-none md:bg-gold md:text-ink md:hover:bg-gold-soft">{uploading > 0 ? "Uploading photo or video" : saving ? "Publishing" : "Publish to website"}</button>
+              {publishedIds.has(section.id) && (
+                <button disabled={saving} onClick={() => void clearPublished()} className="min-h-12 rounded-xl px-3 text-sm text-muted-foreground hover:text-destructive disabled:opacity-50 md:text-cream/70 md:hover:text-cream">Clear published content</button>
+              )}
+              {saved && <span className="w-full text-sm text-muted-foreground md:w-auto md:text-cream/65">Published at {saved}. Refresh the website to see it.</span>}
+            </div>
           </div>
         </main>}
+        <nav aria-label="Dashboard" className="fixed inset-x-0 bottom-0 z-30 grid h-16 grid-cols-4 border-t border-border bg-background/96 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+          <button onClick={() => go(OVERVIEW)} className={`flex flex-col items-center justify-center gap-1 text-[11px] ${active === OVERVIEW ? "font-semibold text-clay" : "text-muted-foreground"}`}><LayoutDashboard className="h-5 w-5" />Overview</button>
+          <button onClick={() => go(REQS)} className={`flex flex-col items-center justify-center gap-1 text-[11px] ${active === REQS || isVisits || active === ADMINS ? "font-semibold text-clay" : "text-muted-foreground"}`}><Inbox className="h-5 w-5" />Responses</button>
+          <button onClick={() => setOpen(true)} className={`flex flex-col items-center justify-center gap-1 text-[11px] ${active !== OVERVIEW && active !== REQS && !isVisits && active !== ADMINS ? "font-semibold text-clay" : "text-muted-foreground"}`}><PencilLine className="h-5 w-5" />Edit site</button>
+          <button onClick={() => setOpen(true)} className="flex flex-col items-center justify-center gap-1 text-[11px] text-muted-foreground"><Menu className="h-5 w-5" />Menu</button>
+        </nav>
       </div>
     </div>
   );
@@ -1179,50 +1303,55 @@ function ImageField({
   };
 
   return (
-    <div className="mt-1">
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="h-14 w-20 shrink-0 overflow-hidden rounded bg-muted">
-          {preview ? (
-            <img src={preview} alt="" className="h-full w-full object-cover" />
-          ) : null}
+    <div className="mt-2">
+      <div className="relative aspect-[16/10] min-h-56 overflow-hidden rounded-2xl bg-muted sm:min-h-72">
+        {preview ? (
+          <img src={preview} alt="Selected website photo preview" className="h-full w-full object-cover" />
+        ) : (
+          <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center text-muted-foreground">
+            <ImagePlus className="h-10 w-10" />
+            <p className="max-w-xs text-sm leading-relaxed">No photo selected yet. Upload a clear photo to see it here.</p>
+          </div>
+        )}
+        <div className="absolute inset-x-3 bottom-3 flex flex-wrap items-center gap-2 sm:inset-x-4 sm:bottom-4">
+          <label
+            className={`inline-flex min-h-12 items-center gap-2 rounded-xl bg-ink/92 px-5 font-medium text-cream shadow-lift backdrop-blur hover:bg-clay ${busy ? "pointer-events-none opacity-60" : "cursor-pointer"}`}
+          >
+            <ImagePlus className="h-5 w-5" />
+            {busy ? "Uploading photo" : preview ? "Change photo" : "Upload photo"}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+              className="hidden"
+              disabled={busy}
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (file) void upload(file);
+              }}
+            />
+          </label>
+          {value && (
+            <button
+              type="button"
+              onClick={() => set("")}
+              className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-white/92 px-4 font-medium text-destructive shadow-lift backdrop-blur hover:bg-white"
+            >
+              <Trash2 className="h-4 w-4" /> Remove
+            </button>
+          )}
         </div>
+      </div>
+      <label className="mt-4 block">
+        <span className="text-sm font-medium">Or paste an image link</span>
         <input
           value={value.startsWith("data:") ? "Uploaded image" : value}
           onChange={(event) => set(event.target.value)}
-          placeholder="Paste image link or upload to Supabase"
-          className={cls + " mt-0 min-w-52 flex-1"}
+          placeholder="Paste an image link"
+          className={cls}
         />
-        <label
-          className={`eyebrow shrink-0 rounded-full border border-border px-4 py-2 hover:border-clay ${busy ? "pointer-events-none opacity-50" : "cursor-pointer"}`}
-        >
-          {busy ? "Uploading…" : "Upload"}
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
-            className="hidden"
-            disabled={busy}
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.target.value = "";
-              if (file) void upload(file);
-            }}
-          />
-        </label>
-        {value && (
-          <button
-            type="button"
-            onClick={() => set("")}
-            className="text-sm text-destructive"
-          >
-            Clear
-          </button>
-        )}
-      </div>
+      </label>
       {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
-      <p className="mt-2 text-xs text-muted-foreground">
-        Uploads go to your Supabase <code>{SITE_IMAGES_BUCKET}</code> bucket. Publish the
-        section afterwards so the website uses this image.
-      </p>
     </div>
   );
 }
@@ -1239,38 +1368,41 @@ function Fields({
   uploadFolder: string;
 }) {
   const cls =
-    "mt-1 w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm outline-hidden transition-colors focus:border-clay focus:ring-3 focus:ring-clay/15";
+    "mt-2 min-h-12 w-full rounded-xl border border-input bg-white px-4 py-3 text-base outline-hidden transition-colors placeholder:text-muted-foreground/70 focus:border-clay focus:ring-3 focus:ring-clay/15";
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid gap-x-6 gap-y-7 sm:grid-cols-2">
       {fields.map((f) => {
         const v = value[f.key] ?? "";
         const set = (x: string) => onChange({ ...value, [f.key]: x });
+        const wide = f.type === "textarea" || f.type === "image" || f.type === "video";
         return (
-          <label
-            key={f.key}
-            className={`block ${f.type === "textarea" || f.type === "image" || f.type === "video" ? "sm:col-span-2" : ""}`}
-          >
-            <span className="text-sm font-medium">{f.label}</span>
-            {f.type === "textarea" ? (
-              <textarea
-                rows={3}
-                value={v}
-                onChange={(e) => set(e.target.value)}
-                className={cls}
-              />
-            ) : f.type === "video" ? (
-              <VideoField v={v} set={set} poster={value["img"] ?? ""} cls={cls} />
-            ) : f.type === "image" ? (
-              <ImageField value={v} set={set} cls={cls} uploadFolder={uploadFolder} />
-            ) : (
-              <input
-                type={f.type === "url" ? "url" : "text"}
-                value={v}
-                onChange={(e) => set(e.target.value)}
-                className={cls}
-              />
-            )}
-          </label>
+          <div key={f.key} className={wide ? "sm:col-span-2" : ""}>
+            <div>
+              <span className="block text-[15px] font-semibold leading-snug text-ink">{f.label}</span>
+              {f.help && <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{f.help}</span>}
+              {f.type === "textarea" ? (
+                <textarea
+                  rows={4}
+                  value={v}
+                  onChange={(e) => set(e.target.value)}
+                  placeholder={f.placeholder}
+                  className={cls + " leading-relaxed"}
+                />
+              ) : f.type === "video" ? (
+                <VideoField v={v} set={set} poster={value["img"] ?? ""} cls={cls} />
+              ) : f.type === "image" ? (
+                <ImageField value={v} set={set} cls={cls} uploadFolder={uploadFolder} />
+              ) : (
+                <input
+                  type={f.type === "url" ? "url" : "text"}
+                  value={v}
+                  onChange={(e) => set(e.target.value)}
+                  placeholder={f.placeholder}
+                  className={cls}
+                />
+              )}
+            </div>
+          </div>
         );
       })}
     </div>
